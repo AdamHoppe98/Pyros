@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.2, approved.** M0, M1 and M2 are done.
+Status: **v0.3, approved.** M0, M1, M2 and M3 are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -92,7 +92,10 @@ and any levels gained. Then you go back to the start screen.
 - **Movement:** WASD / arrow keys.
 - **Auto-attack:** fireball on a fixed interval, aimed at the boss while it's in range, otherwise at the nearest monster. Fireballs aimed at the boss fly through monsters, so they always reach it.
 - **Abilities:** fire on hotkeys and have cooldowns. They're unlocked through the talent tree's 1-cost nodes.
-  - You start with one ability, **Flame Dash (Space)**, because boss dodging is a core mechanic from the first run. Talent abilities go on **Q / E / R** **[PROPOSAL]**.
+  - You start with two abilities:
+    - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
+    - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball, or straight ahead when nothing is in range. It exists so a level-1 player can clear a path and win a run.
+  - Talent abilities go on **E / R / F** **[PROPOSAL]**.
   - Cooldowns are shown in a HUD bar.
 - **Healing:** no built-in regen. HP only comes back from **chests** and from **talents** (lifesteal, heal-on-burn, a self-heal ability and so on).
 - **Pause:** Esc.
@@ -101,8 +104,9 @@ and any levels gained. Then you go back to the start screen.
 
 ### 6.1 XP and levels
 
-- You earn XP from monster kills, bosses and chests during a run.
+- You earn XP from monster kills, bosses and chests during a run. Starting values: 2 per ghoul; 50 / 100 / 200 for bosses 1 / 2 / 3; chests come with M5.
 - XP is banked when the run ends: **100% on a win, 50% on a loss [PROPOSAL for the exact %]**.
+- The save stores only lifetime XP. Level and progress are calculated from it.
 - Max level is **30**. **1 talent point per level gained** (29 points at max level).
 - Leveling is fast early and slower later. **[PROPOSAL]** XP needed for the next level = `round(50 × L^1.6)`:
 
@@ -186,9 +190,9 @@ Each one ends with something you can play.
 | M0 | Project setup | `npm run dev` opens a blank Phaser game, tests run, git is set up |
 | M1 | Core loop | Move around the map, auto-fireball, one monster type spawns, HP bar, you can die |
 | M2 | Run structure | Countdown, Flame Dash, 3 placeholder bosses with telegraphed attacks, +3:00 on kill, win/lose, results screen |
-| M3 | Progression | XP, levels, save/load, talent tree UI with placeholder talents that actually work |
+| M3 | Progression | XP, levels, save/load, results screen with level-ups, Great Fireball on Q. (Talent tree moved to M5: we design its contents first.) |
 | M4 | Start screen and difficulty | Full menu flow, difficulty settings affect the run |
-| M5 | Content | 3 monster types, real boss abilities, chests and shield, a first real talent tree |
+| M5 | Content | 3 monster types, real boss abilities, chests and shield, the talent tree (screen, spending points, first real talents). Test mode (`?test`) unlocks every talent ability without spending points. |
 | M6 | Art | Swap shapes for pixel art and VFX |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 

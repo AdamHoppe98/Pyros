@@ -23,7 +23,7 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 ## Commands
 
 - `npm run dev`: start the dev server (http://localhost:5173)
-  - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`)
+  - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`). Every new ability must be unlocked in test mode without spending talent points.
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building
 - `npm run build`: type-check, then build into `dist/`
@@ -32,9 +32,10 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 
 - `src/main.ts`: Phaser game config and the scene list
 - `src/scenes/`: Phaser scenes plus pooled game objects (`Monster`, `Fireball`) and placeholder textures
+- `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
-- `src/config/tuning.ts`: every balance number
+- `src/config/tuning.ts`: every balance number. `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
 - `public/`: static files served as-is (sprites and audio go here later)
 - `assets/`: source art (e.g. Aseprite files), not shipped directly
 

@@ -25,12 +25,21 @@ export const TUNING = {
     lifetimeSeconds: 1.4,
     radius: 6,
   },
+  /** Starting ability on Q: big, piercing, one-shots a ghoul. Auto-aimed like the fireball. */
+  greatFireball: {
+    cooldownSeconds: 10,
+    damage: 40,
+    speed: 420,
+    radius: 16,
+    lifetimeSeconds: 1.8,
+  },
   monsters: {
     ghoul: {
       hp: 30,
       speed: 90,
       contactDamage: 10,
       radius: 14,
+      xp: 2,
     },
   },
   bossAttacks: {
@@ -44,6 +53,7 @@ export const TUNING = {
   bosses: [
     {
       name: 'The Charger',
+      xp: 50,
       color: 0x8a3b2e,
       hp: 500,
       radius: 40,
@@ -59,6 +69,7 @@ export const TUNING = {
     },
     {
       name: 'The Caster',
+      xp: 100,
       color: 0x5b3a8a,
       hp: 900,
       radius: 36,
@@ -73,6 +84,7 @@ export const TUNING = {
     },
     {
       name: 'The Warlord',
+      xp: 200,
       color: 0x2e2e2e,
       hp: 1400,
       radius: 48,

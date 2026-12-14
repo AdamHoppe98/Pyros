@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { xpToNextLevel } from './progression';
+import { levelInfo, xpKept, xpToNextLevel } from './progression';
 
 describe('xpToNextLevel', () => {
   it('matches the table in SPEC.md §6.1', () => {
@@ -13,5 +13,39 @@ describe('xpToNextLevel', () => {
     for (let level = 1; level < 30; level++) {
       expect(xpToNextLevel(level + 1)).toBeGreaterThan(xpToNextLevel(level));
     }
+  });
+});
+
+describe('levelInfo', () => {
+  it('starts at level 1 with no XP', () => {
+    expect(levelInfo(0)).toEqual({ level: 1, xpIntoLevel: 0, xpForNext: 50 });
+  });
+
+  it('levels up exactly at the threshold', () => {
+    expect(levelInfo(49).level).toBe(1);
+    expect(levelInfo(50)).toEqual({ level: 2, xpIntoLevel: 0, xpForNext: xpToNextLevel(2) });
+  });
+
+  it('carries leftover XP into the next level', () => {
+    const info = levelInfo(50 + xpToNextLevel(2) + 7);
+    expect(info.level).toBe(3);
+    expect(info.xpIntoLevel).toBe(7);
+  });
+
+  it('stops at the max level', () => {
+    const info = levelInfo(10_000_000);
+    expect(info.level).toBe(30);
+    expect(info.xpForNext).toBeNull();
+    expect(info.xpIntoLevel).toBe(0);
+  });
+});
+
+describe('xpKept', () => {
+  it('keeps everything on a win', () => {
+    expect(xpKept(120, 'won')).toBe(120);
+  });
+
+  it('keeps half on a loss, rounded down', () => {
+    expect(xpKept(121, 'lost')).toBe(60);
   });
 });

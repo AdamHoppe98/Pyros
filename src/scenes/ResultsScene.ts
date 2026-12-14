@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { LevelInfo } from '../logic/progression';
+import { TUNING } from '../config/tuning';
 import { formatTime } from './format';
 
 export interface RunSummary {
@@ -8,6 +10,10 @@ export interface RunSummary {
   kills: number;
   bossesKilled: number;
   bossCount: number;
+  xpEarned: number;
+  xpKept: number;
+  levelBefore: LevelInfo;
+  levelAfter: LevelInfo;
 }
 
 const TITLES = {
@@ -16,6 +22,9 @@ const TITLES = {
   killed: { text: 'YOU DIED', color: '#ff5a00' },
 };
 
+const FONT = 'monospace';
+const XP_BAR = { width: 420, height: 14 };
+
 export class ResultsScene extends Phaser.Scene {
   constructor() {
     super('Results');
@@ -23,27 +32,55 @@ export class ResultsScene extends Phaser.Scene {
 
   create(summary: RunSummary): void {
     const { width, height } = this.scale;
+    const cx = width / 2;
     const title = summary.outcome === 'won' ? TITLES.won : TITLES[summary.lossReason ?? 'killed'];
 
-    this.add.text(width / 2, height / 2 - 140, title.text, { fontFamily: 'monospace', fontSize: '72px', color: title.color }).setOrigin(0.5);
+    this.add.text(cx, 110, title.text, { fontFamily: FONT, fontSize: '72px', color: title.color }).setOrigin(0.5);
+
+    const keptNote =
+      summary.outcome === 'won' ? '' : `   (${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss)`;
     this.add
       .text(
-        width / 2,
-        height / 2 - 40,
+        cx,
+        190,
         [
           `Time survived   ${formatTime(summary.elapsed)}`,
           `Kills           ${summary.kills}`,
           `Bosses killed   ${summary.bossesKilled}/${summary.bossCount}`,
+          '',
+          `XP earned       ${summary.xpEarned}`,
+          `XP kept         ${summary.xpKept}${keptNote}`,
         ].join('\n'),
-        { fontFamily: 'monospace', fontSize: '26px', color: '#ffd08a', lineSpacing: 12 },
+        { fontFamily: FONT, fontSize: '24px', color: '#ffd08a', lineSpacing: 10 },
       )
       .setOrigin(0.5, 0);
+
+    this.drawLevel(cx, 470, summary.levelBefore, summary.levelAfter);
+
     this.add
-      .text(width / 2, height - 120, 'Press ENTER or R to play again', { fontFamily: 'monospace', fontSize: '22px', color: '#ffd08a' })
+      .text(cx, height - 60, 'Press ENTER or R to play again', { fontFamily: FONT, fontSize: '22px', color: '#ffd08a' })
       .setOrigin(0.5);
 
     const again = () => this.scene.start('Game');
     this.input.keyboard!.once('keydown-ENTER', again);
     this.input.keyboard!.once('keydown-R', again);
+  }
+
+  private drawLevel(cx: number, y: number, before: LevelInfo, after: LevelInfo): void {
+    const gained = after.level - before.level;
+    const label = gained > 0 ? `LEVEL UP!  ${before.level} → ${after.level}` : `Level ${after.level}`;
+    this.add
+      .text(cx, y, label, { fontFamily: FONT, fontSize: gained > 0 ? '34px' : '26px', color: gained > 0 ? '#ffc23d' : '#ffd08a' })
+      .setOrigin(0.5);
+
+    const barY = y + 36;
+    const x = cx - XP_BAR.width / 2;
+    const ratio = after.xpForNext === null ? 1 : after.xpIntoLevel / after.xpForNext;
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.7).fillRect(x - 2, barY - 2, XP_BAR.width + 4, XP_BAR.height + 4);
+    g.fillStyle(0xffc23d).fillRect(x, barY, XP_BAR.width * ratio, XP_BAR.height);
+
+    const progress = after.xpForNext === null ? 'MAX LEVEL' : `${after.xpIntoLevel} / ${after.xpForNext} XP to level ${after.level + 1}`;
+    this.add.text(cx, barY + 26, progress, { fontFamily: FONT, fontSize: '16px', color: '#ffd08a' }).setOrigin(0.5, 0);
   }
 }

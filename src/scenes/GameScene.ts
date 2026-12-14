@@ -6,6 +6,8 @@ import { cooldownProgress, isReady } from '../logic/cooldown';
 import { applyDamage, isDead, type Vitals } from '../logic/health';
 import { bossKilled, bossSpawned, createRun, playerDied, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPoint, spawnIntervalAt, viewAround } from '../logic/spawning';
+import { levelInfo, xpKept } from '../logic/progression';
+import { loadSave, writeSave } from '../logic/save';
 import { pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -14,9 +16,10 @@ import { Hud } from './Hud';
 import { Monster } from './Monster';
 import { Projectile } from './Projectile';
 import type { RunSummary } from './ResultsScene';
+import { browserStore } from './storage';
 import { bossTexture, Tex } from './textures';
 
-type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space', Phaser.Input.Keyboard.Key>;
+type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
 /** Pause between the run ending and the results screen. */
@@ -29,6 +32,7 @@ export class GameScene extends Phaser.Scene {
   private bosses!: Phaser.Physics.Arcade.Group;
   private fireballs!: Phaser.Physics.Arcade.Group;
   private bossShots!: Phaser.Physics.Arcade.Group;
+  private greatFireballs!: Phaser.Physics.Arcade.Group;
   private keys!: Keys;
   private hpBar!: Phaser.GameObjects.Graphics;
   private telegraphs!: Phaser.GameObjects.Graphics;
@@ -41,8 +45,12 @@ export class GameScene extends Phaser.Scene {
   private lastHitAt = 0;
   private lastDashAt = 0;
   private dashUntil = 0;
+  private lastGreatFireballAt = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
   private kills = 0;
+  /** XP earned this run, before the loss penalty. */
+  private runXp = 0;
+  private level = 1;
   private ended = false;
 
   constructor() {
@@ -56,8 +64,11 @@ export class GameScene extends Phaser.Scene {
     this.lastHitAt = -Infinity;
     this.lastDashAt = -Infinity;
     this.dashUntil = 0;
+    this.lastGreatFireballAt = -Infinity;
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
+    this.runXp = 0;
+    this.level = levelInfo(loadSave(browserStore()).totalXp).level;
     this.ended = false;
 
     const { width, height } = TUNING.world;
@@ -74,6 +85,7 @@ export class GameScene extends Phaser.Scene {
     this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
     this.fireballs = this.physics.add.group({ classType: Projectile, maxSize: 100 });
     this.bossShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
+    this.greatFireballs = this.physics.add.group({ classType: Projectile, maxSize: 5 });
 
     this.physics.add.collider(this.monsters, this.monsters); // keeps monsters from stacking into one blob
     this.physics.add.overlap(
@@ -83,6 +95,13 @@ export class GameScene extends Phaser.Scene {
       (f) => !(f as Projectile).piercesMonsters,
     );
     this.physics.add.overlap(this.fireballs, this.bosses, (f, b) => this.onFireballHitBoss(f as Projectile, b as Boss));
+    // Great Fireballs fly through everything and hit each target once.
+    this.physics.add.overlap(this.greatFireballs, this.monsters, (g, m) => {
+      if ((g as Projectile).firstHit(m)) this.damageMonster(m as Monster, (g as Projectile).damage);
+    });
+    this.physics.add.overlap(this.greatFireballs, this.bosses, (g, b) => {
+      if ((g as Projectile).firstHit(b)) this.damageBoss(b as Boss, (g as Projectile).damage);
+    });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => this.damagePlayer((m as Monster).contactDamage));
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
@@ -94,10 +113,11 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
     this.keys = this.input.keyboard!.addKeys({
-      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE',
+      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE', q: 'Q',
     }) as Keys;
-    // Event, not polling: a tap shorter than one frame never shows up in JustDown.
+    // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.space.on('down', () => this.tryDash(this.time.now));
+    this.keys.q.on('down', () => this.tryGreatFireball(this.time.now));
 
     this.hpBar = this.add.graphics().setDepth(11);
     this.hud = new Hud(this);
@@ -210,10 +230,16 @@ export class GameScene extends Phaser.Scene {
   private onFireballHitMonster(fireball: Projectile, monster: Monster): void {
     if (!fireball.active || !monster.active) return;
     fireball.kill();
-    monster.hp -= fireball.damage;
+    this.damageMonster(monster, fireball.damage);
+  }
+
+  private damageMonster(monster: Monster, amount: number): void {
+    if (!monster.active) return;
+    monster.hp -= amount;
     if (monster.hp <= 0) {
       monster.kill();
       this.kills++;
+      this.runXp += monster.xp;
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
@@ -258,8 +284,13 @@ export class GameScene extends Phaser.Scene {
   private onFireballHitBoss(fireball: Projectile, boss: Boss): void {
     if (!fireball.active || !boss.active) return;
     fireball.kill();
+    this.damageBoss(boss, fireball.damage);
+  }
+
+  private damageBoss(boss: Boss, amount: number): void {
+    if (!boss.active) return;
     const before = boss.hp / boss.def.hp;
-    boss.hp -= fireball.damage;
+    boss.hp -= amount;
     const after = boss.hp / boss.def.hp;
 
     for (const _ of crossedThresholds(before, after, boss.def.summonAtHpFractions)) this.summonAround(boss);
@@ -268,6 +299,7 @@ export class GameScene extends Phaser.Scene {
       boss.kill();
       this.telegraphs.clear();
       this.run = bossKilled(this.run);
+      this.runXp += boss.def.xp;
       this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
       if (this.run.outcome === 'running') {
         this.hud.showBanner(`${boss.def.name.toUpperCase()} defeated\n+${formatTime(TUNING.run.bossKillBonusSeconds)}`, '#ffc23d');
@@ -309,8 +341,26 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.FireballCast);
   }
 
+  /** Q: a big piercing fireball, auto-aimed like the normal one, or straight ahead when nothing is in range. */
+  private tryGreatFireball(now: number): void {
+    const stats = TUNING.greatFireball;
+    if (this.ended || !isReady(now / 1000, this.lastGreatFireballAt / 1000, stats.cooldownSeconds)) return;
+    const orb = this.greatFireballs.get() as Projectile | null;
+    if (!orb) return;
+
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
+    const angle = target
+      ? Math.atan2(target.y - this.player.y, target.x - this.player.x)
+      : Math.atan2(this.facing.y, this.facing.x);
+
+    orb.setTexture(Tex.GreatFireball).setDepth(8);
+    orb.launch(this.player, angle, now, stats);
+    this.lastGreatFireballAt = now;
+    this.events.emit(GameEvent.GreatFireballCast);
+  }
+
   private expireProjectiles(now: number): void {
-    for (const group of [this.fireballs, this.bossShots]) {
+    for (const group of [this.fireballs, this.bossShots, this.greatFireballs]) {
       for (const p of group.getChildren() as Projectile[]) {
         if (p.active && p.isExpired(now)) p.kill();
       }
@@ -330,13 +380,23 @@ export class GameScene extends Phaser.Scene {
     const text = won ? 'VICTORY' : this.run.lossReason === 'time' ? "TIME'S UP" : 'YOU DIED';
     this.hud.showBanner(text, won ? '#ffc23d' : '#ff3b2a');
 
+    const outcome = won ? 'won' : 'lost';
+    const store = browserStore();
+    const save = loadSave(store);
+    const kept = xpKept(this.runXp, outcome);
+    writeSave(store, { ...save, totalXp: save.totalXp + kept });
+
     const summary: RunSummary = {
-      outcome: won ? 'won' : 'lost',
+      outcome,
       lossReason: this.run.lossReason,
       elapsed: this.run.elapsed,
       kills: this.kills,
       bossesKilled: this.run.bossesKilled,
       bossCount: this.run.rules.bossCount,
+      xpEarned: this.runXp,
+      xpKept: kept,
+      levelBefore: levelInfo(save.totalXp),
+      levelAfter: levelInfo(save.totalXp + kept),
     };
     this.time.delayedCall(END_DELAY_MS, () => this.scene.start('Results', summary));
   }
@@ -362,7 +422,12 @@ export class GameScene extends Phaser.Scene {
       bossCount: this.run.rules.bossCount,
       monstersAlive: this.monsters.countActive(),
       boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.def.hp } : null,
-      dashReady: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds),
+      level: this.level,
+      runXp: this.runXp,
+      abilities: [
+        { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
+        { key: 'Q', ready: cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, TUNING.greatFireball.cooldownSeconds) },
+      ],
     });
   }
 
