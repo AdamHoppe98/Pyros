@@ -33,14 +33,39 @@ export const TUNING = {
     radius: 16,
     lifetimeSeconds: 1.8,
   },
+  /**
+   * Balance target (SPEC.md §6, "barely winnable at level 1 on Normal"): monster HP
+   * arriving per second starts near 14 and reaches ~50 by boss 3, against ~35–45
+   * HP/s of killing power at level 1 (fireball + Great Fireball).
+   */
   monsters: {
-    ghoul: {
-      hp: 30,
-      speed: 90,
-      contactDamage: 10,
-      radius: 14,
-      xp: 2,
-    },
+    ghoul: { hp: 20, speed: 90, contactDamage: 10, radius: 14, xp: 2, color: 0x5f7a4a, packSize: 1 },
+    /** Faster than you and fragile (one fireball): you can't just outrun them. Comes in packs. */
+    imp: { hp: 10, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 3 },
+    /** Slow, tanky, hits hard. */
+    brute: { hp: 100, speed: 60, contactDamage: 25, radius: 22, xp: 8, color: 0x6b5a4a, packSize: 1 },
+    /** Monster HP grows this much per minute of the run (bosses excluded). */
+    hpGrowthPerMinute: 0.06,
+    /** Spawn weights over the run. */
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 1, imp: 0, brute: 0 } },
+      { fromSeconds: 45, weights: { ghoul: 3, imp: 1, brute: 0 } },
+      { fromSeconds: 90, weights: { ghoul: 11, imp: 5, brute: 4 } },
+      { fromSeconds: 240, weights: { ghoul: 9, imp: 6, brute: 5 } },
+    ],
+  },
+  chests: {
+    firstAtSeconds: 30,
+    intervalSeconds: 60,
+    maxOnMap: 3,
+    heal: 30,
+    shield: 30,
+    xp: 15,
+    /** Spawn far enough away that you have to go and get it. */
+    minDistance: 500,
+    maxDistance: 1100,
+    edgeMargin: 80,
+    radius: 16,
   },
   bossAttacks: {
     windupSeconds: 0.8,
@@ -86,7 +111,8 @@ export const TUNING = {
       name: 'The Warlord',
       xp: 200,
       color: 0x2e2e2e,
-      hp: 1400,
+      // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
+      hp: 1300,
       radius: 48,
       speed: 85,
       contactDamage: 30,
@@ -99,11 +125,15 @@ export const TUNING = {
     },
   ],
   spawning: {
-    startIntervalSeconds: 1.0,
-    minIntervalSeconds: 0.25,
-    rampSeconds: 300,
+    startIntervalSeconds: 1.4,
+    minIntervalSeconds: 1.1,
+    rampSeconds: 480,
     /** How far outside the camera view monsters appear. */
     marginPx: 64,
+    /** Share of spawns placed ahead of you while you move, so running away leads into new monsters. */
+    aheadChance: 0.3,
+    /** How far from straight ahead those spawns may land, in radians (±). */
+    aheadSpreadRadians: 0.7,
     maxAlive: 300,
   },
   run: {

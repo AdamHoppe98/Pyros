@@ -7,6 +7,8 @@ export const GameEvent = {
   PlayerDied: 'player_died',
   DashUsed: 'dash_used',
   GreatFireballCast: 'great_fireball_cast',
+  ChestSpawned: 'chest_spawned',
+  ChestOpened: 'chest_opened',
   BossSpawned: 'boss_spawned',
   BossAttack: 'boss_attack',
   BossHit: 'boss_hit',

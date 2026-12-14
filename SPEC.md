@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.4, approved.** M0 to M4 are done.
+Status: **v0.5, approved.** M0 to M4 and M5a are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -57,14 +57,32 @@ A slow player runs out of time.
 ### 4.2 Regular monsters
 
 - Spawn continuously just outside the camera view, always inside the map bounds.
-- Spawn rate and monster toughness go up over the run.
+- Spawn rate and monster toughness go up over the run: the mix shifts toward
+  tougher types, and monster HP grows 6% per minute (bosses excluded).
 - The difficulty settings scale the rate, the amount and the HP (section 9).
-- First version has **3 monster types [PROPOSAL]**:
-  - **Ghoul:** basic chaser, average speed and HP.
-  - **Imp:** fast, low HP, comes in packs.
-  - **Brute:** slow, tanky, hits hard.
+- **3 monster types** (stats in `TUNING.monsters`):
+  - **Ghoul:** basic chaser. 20 HP, average speed. From the start.
+  - **Imp:** **slightly faster than you** (230 vs 220), 10 HP (one fireball), hits for 3, comes in packs of 3. From 0:45. You can't outrun imps forever; kill them or dash away (the dash is faster).
+  - **Brute:** slow, 100 HP, hits for 25. From 1:30.
   - Later: a ranged type that shoots projectiles.
-- Monsters damage the player on contact.
+- Monsters damage the player on contact. You outrun ghouls and brutes, but not imps.
+- While you move, 30% of spawns land just off-screen **ahead of you** (within ±40° of your
+  direction), so running away leads into new monsters. The rest spawn anywhere off-screen.
+- Why: in playtests with a bot, monsters that were all slower than the player plus
+  spawning only behind made circling 100% safe. The bot never took damage in 9 minutes.
+- **Bot playtests at level 1 on Normal (2026-12-14),** with a simple bot that only kites
+  and never dashes on purpose:
+  - Without fast imps or ahead spawns, it never got hit and lost on time with boss 3
+    at 10–200 HP left.
+  - With imps at 245 speed and 5 damage plus 40% ahead spawns, it died at about 2:00,
+    because imps swarm during boss fights while every fireball goes to the boss.
+  - With the current values, it kills boss 1 and dies between 3:30 and 5:00, and
+    imps do most of the damage.
+  - A human who dashes out of swarms should get further. Next step: tune from the
+    user's own playtests.
+- **Balance target: a level-1 player can barely win on Normal.** Monster HP arriving
+  per second starts near 14 and reaches about 50 by boss 3. A level-1 player can kill
+  about 35–45 per second, so early fights are comfortable and the end gets tight.
 
 ### 4.3 Bosses
 
@@ -78,8 +96,12 @@ A slow player runs out of time.
 ### 4.4 Chests
 
 - Give **HP + shield + XP** when you walk into them.
-- **[PROPOSAL]** One chest spawns somewhere on the map about every 60 s, marked with an arrow on the edge of the screen. Each boss always drops a chest.
-- **Shield** absorbs damage before HP and shows as an overlay on the HP bar. **[PROPOSAL]** Shield doesn't decay and is capped at max HP.
+- A chest gives **+30 HP** (up to max), **+30 shield** and **+15 XP**.
+- The first chest appears at 0:30, then one every 60 s, 500–1100 px away from you so you
+  have to go and get it, at most 3 on the map. A gold arrow at the screen edge points to
+  each one that's off-screen. Each boss drops a chest where it dies.
+- **Shield** absorbs damage before HP and shows as a blue bar just above the HP bar.
+  It doesn't decay and is capped at max HP.
 
 ### 4.5 End of run
 
@@ -104,7 +126,7 @@ and any levels gained. Then you go back to the start screen.
 
 ### 6.1 XP and levels
 
-- You earn XP from monster kills, bosses and chests during a run. Starting values: 2 per ghoul; 50 / 100 / 200 for bosses 1 / 2 / 3; chests come with M5.
+- You earn XP from monster kills, bosses and chests during a run: ghoul 2, imp 1, brute 8, chest 15, bosses 50 / 100 / 200.
 - XP is banked when the run ends: **100% on a win, 50% on a loss [PROPOSAL for the exact %]**.
 - The save stores only lifetime XP. Level and progress are calculated from it.
 - Max level is **30**. **1 talent point per level gained** (29 points at max level).
@@ -137,7 +159,7 @@ and any levels gained. Then you go back to the start screen.
 
 ## 8. Screens
 
-1. **Start screen:** level and XP bar, Start Run, Difficulty, Reset Progress (with a confirm step). Talent Tree comes with M5, Settings (volume) with M7. Keyboard (↑/↓, Enter) and mouse both work.
+1. **Start screen:** level and XP bar, Start Run, Difficulty, Reset Progress (with a confirm step). Talent Tree comes with M5c, Settings (volume) with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** spend and refund points, see level and XP progress.
 3. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns, player HP/shield).
 4. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
@@ -196,7 +218,9 @@ Each one ends with something you can play.
 | M2 | Run structure | Countdown, Flame Dash, 3 placeholder bosses with telegraphed attacks, +3:00 on kill, win/lose, results screen |
 | M3 | Progression | XP, levels, save/load, results screen with level-ups, Great Fireball on Q. (Talent tree moved to M5: we design its contents first.) |
 | M4 | Start screen and difficulty | Full menu flow, difficulty settings affect the run |
-| M5 | Content | 3 monster types, real boss abilities, chests and shield, the talent tree (screen, spending points, first real talents). Test mode (`?test`) unlocks every talent ability without spending points. |
+| M5a | Content | Imp and Brute, chests and shield, balance pass for "barely winnable at level 1" |
+| M5b | Talent tree design | Design session with the user: rows, nodes, abilities (E/R/F), healing. Result goes into this spec |
+| M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) unlocks every talent ability without spending points |
 | M6 | Art | Swap shapes for pixel art and VFX |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 

@@ -1,14 +1,17 @@
 import Phaser from 'phaser';
+import type { MonsterType } from '../logic/monsters';
 
 /** A pooled monster. Reset with `spawn` instead of creating a new one. */
 export class Monster extends Phaser.Physics.Arcade.Sprite {
+  type: MonsterType = 'ghoul';
   hp = 0;
   speed = 0;
   contactDamage = 0;
   xp = 0;
 
-  spawn(x: number, y: number, stats: { hp: number; speed: number; contactDamage: number; radius: number; xp: number }): void {
+  spawn(type: MonsterType, x: number, y: number, stats: { hp: number; speed: number; contactDamage: number; radius: number; xp: number }): void {
     this.enableBody(true, x, y, true, true);
+    this.type = type;
     this.hp = stats.hp;
     this.speed = stats.speed;
     this.contactDamage = stats.contactDamage;

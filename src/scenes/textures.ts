@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { TUNING } from '../config/tuning';
+import type { MonsterType } from '../logic/monsters';
 
 // Placeholder art (SPEC.md §11): plain shapes until milestone M6.
 export const Tex = {
   Player: 'player',
-  Ghoul: 'ghoul',
   Fireball: 'fireball',
   GreatFireball: 'great-fireball',
   BossShot: 'boss-shot',
@@ -12,6 +12,8 @@ export const Tex = {
 } as const;
 
 export const bossTexture = (index: number) => `boss-${index}`;
+export const monsterTexture = (type: MonsterType) => `monster-${type}`;
+export const ChestTex = { Chest: 'chest', Arrow: 'chest-arrow' } as const;
 
 export function createPlaceholderTextures(scene: Phaser.Scene): void {
   const g = scene.make.graphics({}, false);
@@ -24,7 +26,25 @@ export function createPlaceholderTextures(scene: Phaser.Scene): void {
   };
 
   circle(Tex.Player, TUNING.player.radius, 0xff7a1a, 0xffd08a);
-  circle(Tex.Ghoul, TUNING.monsters.ghoul.radius, 0x5f7a4a, 0x2b3a22);
+  for (const type of ['ghoul', 'imp', 'brute'] as const) {
+    const m = TUNING.monsters[type];
+    circle(monsterTexture(type), m.radius, m.color, 0x1a1310);
+  }
+
+  // Chest: a gold box with a dark lid line.
+  const c = TUNING.chests.radius * 2;
+  g.clear();
+  g.fillStyle(0x8a5a1a).fillRect(0, 4, c, c - 4);
+  g.fillStyle(0xffc23d).fillRect(2, 6, c - 4, c - 8);
+  g.fillStyle(0x5a3a10).fillRect(0, c / 2 - 1, c, 3);
+  g.fillStyle(0xfff0b0).fillRect(c / 2 - 3, c / 2 - 3, 6, 7);
+  g.generateTexture(ChestTex.Chest, c, c);
+
+  // Arrow at the screen edge, pointing right (rotated when drawn).
+  g.clear();
+  g.fillStyle(0xffc23d).fillTriangle(0, 0, 24, 12, 0, 24);
+  g.lineStyle(2, 0x5a3a10).strokeTriangle(0, 0, 24, 12, 0, 24);
+  g.generateTexture(ChestTex.Arrow, 24, 24);
   circle(Tex.Fireball, TUNING.fireball.radius, 0xffc23d, 0xff5a00);
   // Great Fireball: hot core with a soft outer glow.
   const r = TUNING.greatFireball.radius;

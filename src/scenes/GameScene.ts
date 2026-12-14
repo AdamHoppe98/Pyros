@@ -2,11 +2,14 @@ import Phaser from 'phaser';
 import { TUNING } from '../config/tuning';
 import { runRulesFor } from '../config/testMode';
 import { GameEvent } from '../events';
+import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
 import { applyDamage, isDead, type Vitals } from '../logic/health';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
+import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
+import { hpScaleAt, pickMonsterType, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, writeSave } from '../logic/save';
 import { pickTarget } from '../logic/targeting';
@@ -18,11 +21,13 @@ import { Monster } from './Monster';
 import { Projectile } from './Projectile';
 import type { RunSummary } from './ResultsScene';
 import { browserStore } from './storage';
-import { bossTexture, Tex } from './textures';
+import { bossTexture, ChestTex, monsterTexture, Tex } from './textures';
 
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
+/** How far inside the screen edge the chest arrows sit. */
+const CHEST_ARROW_MARGIN = 28;
 /** Monsters in one spawn appear this close together. */
 const PACK_SPREAD_PX = 40;
 /** Pause between the run ending and the results screen. */
@@ -36,6 +41,7 @@ export class GameScene extends Phaser.Scene {
   private fireballs!: Phaser.Physics.Arcade.Group;
   private bossShots!: Phaser.Physics.Arcade.Group;
   private greatFireballs!: Phaser.Physics.Arcade.Group;
+  private chests!: Phaser.Physics.Arcade.Group;
   private keys!: Keys;
   private hpBar!: Phaser.GameObjects.Graphics;
   private telegraphs!: Phaser.GameObjects.Graphics;
@@ -47,6 +53,7 @@ export class GameScene extends Phaser.Scene {
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
+  private nextChestAt = 0;
   private fireTimer = 0;
   private lastHitAt = 0;
   private lastDashAt = 0;
@@ -67,6 +74,7 @@ export class GameScene extends Phaser.Scene {
     this.run = createRun(runRulesFor(TUNING.run));
     this.spawnTimer = 0;
     this.spawnCarry = 0;
+    this.nextChestAt = TUNING.chests.firstAtSeconds;
     this.fireTimer = 0;
     this.lastHitAt = -Infinity;
     this.lastDashAt = -Infinity;
@@ -95,6 +103,8 @@ export class GameScene extends Phaser.Scene {
     this.fireballs = this.physics.add.group({ classType: Projectile, maxSize: 100 });
     this.bossShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
     this.greatFireballs = this.physics.add.group({ classType: Projectile, maxSize: 5 });
+    // Timed chests plus one per boss.
+    this.chests = this.physics.add.group({ maxSize: TUNING.chests.maxOnMap + TUNING.bosses.length, allowGravity: false, immovable: true });
 
     this.physics.add.collider(this.monsters, this.monsters); // keeps monsters from stacking into one blob
     this.physics.add.overlap(
@@ -118,6 +128,7 @@ export class GameScene extends Phaser.Scene {
       this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
     });
     this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShotHit(s as Projectile));
+    this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Image));
 
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
@@ -149,6 +160,7 @@ export class GameScene extends Phaser.Scene {
     this.chasePlayer();
     this.updateBoss(dt, time);
     this.spawnMonsters(dt);
+    this.spawnTimedChest();
     this.autoFire(dt, time);
     this.expireProjectiles(time);
 
@@ -228,23 +240,38 @@ export class GameScene extends Phaser.Scene {
     const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning) / this.difficulty.spawnFrequency;
     while (this.spawnTimer >= interval) {
       this.spawnTimer -= interval;
-      const pack = takeWhole(this.spawnCarry, this.difficulty.monsterAmount);
+      const type = pickMonsterType(this.run.elapsed, TUNING.monsters.mix, Math.random);
+      const pack = takeWhole(this.spawnCarry, this.difficulty.monsterAmount * TUNING.monsters[type].packSize);
       this.spawnCarry = pack.carry;
-      const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, TUNING.spawning.marginPx, Math.random);
+      const p = this.pickMonsterSpawnPoint();
       for (let i = 0; i < pack.count; i++) {
         const x = Phaser.Math.Clamp(p.x + Phaser.Math.Between(-PACK_SPREAD_PX, PACK_SPREAD_PX), 0, TUNING.world.width);
         const y = Phaser.Math.Clamp(p.y + Phaser.Math.Between(-PACK_SPREAD_PX, PACK_SPREAD_PX), 0, TUNING.world.height);
-        if (!this.spawnGhoul(x, y)) return; // pool is full
+        if (!this.spawnMonster(type, x, y)) return; // pool is full
       }
     }
   }
 
-  private spawnGhoul(x: number, y: number): boolean {
+  /** Usually anywhere just off-screen; sometimes ahead of you while you move. */
+  private pickMonsterSpawnPoint() {
+    const { marginPx, aheadChance, aheadSpreadRadians } = TUNING.spawning;
+    const view = this.playerView();
+    const world = this.physics.world.bounds;
+    if (Math.random() < aheadChance && !this.isDashing(this.time.now)) {
+      const v = this.player.body!.velocity;
+      const ahead = pickSpawnPointAhead(view, world, marginPx, v, aheadSpreadRadians, Math.random);
+      if (ahead) return ahead;
+    }
+    return pickSpawnPoint(view, world, marginPx, Math.random);
+  }
+
+  private spawnMonster(type: MonsterType, x: number, y: number): boolean {
     const monster = this.monsters.get() as Monster | null;
     if (!monster) return false;
-    const ghoul = TUNING.monsters.ghoul;
-    monster.setTexture(Tex.Ghoul);
-    monster.spawn(x, y, { ...ghoul, hp: Math.round(ghoul.hp * this.difficulty.monsterHp) });
+    const stats = TUNING.monsters[type];
+    const hp = Math.round(stats.hp * this.difficulty.monsterHp * hpScaleAt(this.run.elapsed, TUNING.monsters.hpGrowthPerMinute));
+    monster.setTexture(monsterTexture(type));
+    monster.spawn(type, x, y, { ...stats, hp });
     return true;
   }
 
@@ -321,6 +348,7 @@ export class GameScene extends Phaser.Scene {
       this.telegraphs.clear();
       this.run = bossKilled(this.run);
       this.runXp += boss.def.xp;
+      this.spawnChest(boss.x, boss.y);
       this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
       if (this.run.outcome === 'running') {
         this.hud.showBanner(`${boss.def.name.toUpperCase()} defeated\n+${formatTime(TUNING.run.bossKillBonusSeconds)}`, '#ffc23d');
@@ -338,8 +366,40 @@ export class GameScene extends Phaser.Scene {
       const a = (Math.PI * 2 * i) / count;
       const x = Phaser.Math.Clamp(boss.x + Math.cos(a) * radius, 0, TUNING.world.width);
       const y = Phaser.Math.Clamp(boss.y + Math.sin(a) * radius, 0, TUNING.world.height);
-      this.spawnGhoul(x, y);
+      this.spawnMonster('ghoul', x, y);
     }
+  }
+
+  // ── Chests ────────────────────────────────────────────────────────────
+
+  private spawnTimedChest(): void {
+    if (this.run.elapsed < this.nextChestAt) return;
+    this.nextChestAt += TUNING.chests.intervalSeconds;
+    if (this.chests.countActive() >= TUNING.chests.maxOnMap) return;
+    const p = pickChestPoint(this.player, this.physics.world.bounds, TUNING.chests, Math.random);
+    this.spawnChest(p.x, p.y);
+  }
+
+  private spawnChest(x: number, y: number): void {
+    const chest = this.chests.get(x, y, ChestTex.Chest) as Phaser.Physics.Arcade.Image | null;
+    if (!chest) return;
+    chest.enableBody(true, x, y, true, true).setDepth(5);
+    this.events.emit(GameEvent.ChestSpawned, x, y);
+  }
+
+  private onChestOpened(chest: Phaser.Physics.Arcade.Image): void {
+    if (!chest.active || this.ended) return;
+    chest.disableBody(true, true);
+    const { heal, shield, xp } = TUNING.chests;
+    this.vitals = openChest(this.vitals, { heal, shield });
+    this.runXp += xp;
+    this.events.emit(GameEvent.ChestOpened);
+
+    const text = this.add
+      .text(chest.x, chest.y - 20, `+${heal} HP  +${shield} shield  +${xp} XP`, { fontFamily: 'monospace', fontSize: '16px', color: '#ffc23d' })
+      .setOrigin(0.5)
+      .setDepth(20);
+    this.tweens.add({ targets: text, y: text.y - 40, alpha: 0, duration: 1400, onComplete: () => text.destroy() });
   }
 
   // ── Fireballs ─────────────────────────────────────────────────────────
@@ -446,6 +506,12 @@ export class GameScene extends Phaser.Scene {
     this.hpBar.clear();
     this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 1, width + 2, height + 2);
     this.hpBar.fillStyle(ratio > 0.3 ? 0x4ccf4c : 0xe0402a).fillRect(x, y, width * ratio, height);
+    // Shield: a blue bar just above the HP bar, on the same scale.
+    if (this.vitals.shield > 0) {
+      const shieldRatio = Math.min(1, this.vitals.shield / this.vitals.maxHp);
+      this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 6, width + 2, 5);
+      this.hpBar.fillStyle(0x7fd8ff).fillRect(x, y - 5, width * shieldRatio, 3);
+    }
   }
 
   private updateHud(now: number): void {
@@ -457,6 +523,10 @@ export class GameScene extends Phaser.Scene {
       bossCount: this.run.rules.bossCount,
       monstersAlive: this.monsters.countActive(),
       boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.maxHp } : null,
+      chestArrows: (this.chests.getChildren() as Phaser.Physics.Arcade.Image[])
+        .filter((c) => c.active)
+        .map((c) => edgeIndicator(this.cameras.main.worldView, c, CHEST_ARROW_MARGIN))
+        .filter((a) => a !== null),
       level: this.level,
       runXp: this.runXp,
       abilities: [

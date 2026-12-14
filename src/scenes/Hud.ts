@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TEST_MODE } from '../config/testMode';
+import { ChestTex } from './textures';
 import { formatTime } from './format';
 
 const FONT = 'monospace';
@@ -15,6 +16,7 @@ export class Hud {
   private bars: Phaser.GameObjects.Graphics;
   private banner: Phaser.GameObjects.Text;
   private abilityLabels: Phaser.GameObjects.Text[] = [];
+  private arrows: Phaser.GameObjects.Image[] = [];
 
   constructor(private scene: Phaser.Scene) {
     const { width } = scene.scale;
@@ -38,6 +40,8 @@ export class Hud {
     bossCount: number;
     monstersAlive: number;
     boss: { name: string; hp: number; maxHp: number } | null;
+    /** Screen positions for arrows pointing at off-screen chests. */
+    chestArrows: { x: number; y: number; angle: number }[];
     level: number;
     runXp: number;
     /** `ready` goes from 0 (just used) to 1 (ready). */
@@ -53,6 +57,7 @@ export class Hud {
     this.bars.clear();
     this.drawBossBar(state.boss);
     this.drawAbilities(state.abilities);
+    this.drawChestArrows(state.chestArrows);
   }
 
   showBanner(text: string, color = '#ff5a00'): void {
@@ -85,6 +90,15 @@ export class Hud {
       this.bars.lineStyle(2, 0xffd08a).strokeRect(x, y, size, size);
       this.abilityLabel(i).setText(ability.key).setPosition(x + size / 2, height - 8);
     });
+  }
+
+  private drawChestArrows(arrows: { x: number; y: number; angle: number }[]): void {
+    const pulse = 0.75 + 0.25 * Math.sin(this.scene.time.now / 200);
+    arrows.forEach((a, i) => {
+      this.arrows[i] ??= this.scene.add.image(0, 0, ChestTex.Arrow).setScrollFactor(0).setDepth(100);
+      this.arrows[i].setVisible(true).setPosition(a.x, a.y).setRotation(a.angle).setAlpha(pulse);
+    });
+    for (let i = arrows.length; i < this.arrows.length; i++) this.arrows[i]!.setVisible(false);
   }
 
   private abilityLabel(i: number): Phaser.GameObjects.Text {
