@@ -13,8 +13,12 @@ brainstorm notes; the spec replaces them.
 ## Stack
 
 Phaser 4 + TypeScript (strict) + Vite. Vitest for tests. Save data goes in `localStorage`.
-Phaser 4 is fairly new, so check the API against the installed version in
-`node_modules/phaser` instead of assuming Phaser 3 examples still work.
+Phaser 4 is fairly new, so check the API against the installed version instead of
+assuming Phaser 3 examples still work. Phaser ships its own guides in
+`node_modules/phaser/skills/` (start with `v3-to-v4-migration/` and `physics-arcade/`),
+and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differences:
+`setTintFill` is gone (use `setTint(c).setTintMode(Phaser.TintModes.FILL)`), and
+`group.children` is a native `Set`.
 
 ## Commands
 
@@ -26,7 +30,8 @@ Phaser 4 is fairly new, so check the API against the installed version in
 ## Layout
 
 - `src/main.ts`: Phaser game config and the scene list
-- `src/scenes/`: Phaser scenes (input, rendering, wiring)
+- `src/scenes/`: Phaser scenes plus pooled game objects (`Monster`, `Fireball`) and placeholder textures
+- `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
 - `src/config/tuning.ts`: every balance number
 - `public/`: static files served as-is (sprites and audio go here later)

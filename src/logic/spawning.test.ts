@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import type { Rect } from './geometry';
+import { pickSpawnPoint, spawnIntervalAt } from './spawning';
+
+const world: Rect = { x: 0, y: 0, width: 4000, height: 4000 };
+const margin = 64;
+
+function inside(r: Rect, p: { x: number; y: number }): boolean {
+  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+}
+
+/** Deterministic pseudo-random sequence so the tests cover many spawn points. */
+function seededRng(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+describe('pickSpawnPoint', () => {
+  const views: Record<string, Rect> = {
+    'middle of the map': { x: 1500, y: 1500, width: 1280, height: 720 },
+    'top-left corner': { x: 0, y: 0, width: 1280, height: 720 },
+    'bottom-right corner': { x: 2720, y: 3280, width: 1280, height: 720 },
+  };
+
+  for (const [name, view] of Object.entries(views)) {
+    it(`spawns off-screen and inside the map (${name})`, () => {
+      const rng = seededRng(42);
+      for (let i = 0; i < 500; i++) {
+        const p = pickSpawnPoint(view, world, margin, rng);
+        expect(inside(world, p)).toBe(true);
+        expect(inside(view, p)).toBe(false);
+      }
+    });
+  }
+
+  it('never uses a side that lies outside the map', () => {
+    const view = views['top-left corner']!;
+    const rng = seededRng(7);
+    for (let i = 0; i < 500; i++) {
+      const p = pickSpawnPoint(view, world, margin, rng);
+      const right = p.x > view.x + view.width;
+      const below = p.y > view.y + view.height;
+      expect(right || below).toBe(true);
+    }
+  });
+});
+
+describe('spawnIntervalAt', () => {
+  const ramp = { startIntervalSeconds: 1, minIntervalSeconds: 0.25, rampSeconds: 300 };
+
+  it('starts at the start interval', () => {
+    expect(spawnIntervalAt(0, ramp)).toBe(1);
+  });
+
+  it('is halfway between at half the ramp', () => {
+    expect(spawnIntervalAt(150, ramp)).toBeCloseTo(0.625);
+  });
+
+  it('stays at the minimum after the ramp', () => {
+    expect(spawnIntervalAt(10_000, ramp)).toBe(0.25);
+  });
+});

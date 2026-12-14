@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.2, approved.** M0 is done.
+Status: **v0.2, approved.** M0 and M1 are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
