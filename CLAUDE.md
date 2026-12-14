@@ -31,7 +31,8 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 ## Layout
 
 - `src/main.ts`: Phaser game config and the scene list
-- `src/scenes/`: Phaser scenes plus pooled game objects (`Monster`, `Fireball`) and placeholder textures
+- `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Difficulty, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
+- `src/scenes/ui/MenuList.ts`: the keyboard-and-mouse menu used by every menu screen
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
@@ -50,8 +51,10 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 ## How we work
 
 - Build milestone by milestone (`SPEC.md` §13). Each milestone has to end playable.
+- **Commit when a piece of work is done and verified** (tests, typecheck, build and a browser check pass). Don't ask first. Then ask the user whether everything looks good and lay out the plan for what's next.
 - Use **placeholder shapes** until milestone M6. Don't block on art.
 - Test-first for game logic. Check gameplay changes by running the game, not only the tests.
+- Scene event listeners (`this.events.on`) survive `scene.restart()`/`start()`; remove them on `shutdown`. Keyboard listeners are cleaned up by Phaser.
 - In dev builds the running game is on `window.__pyros` (a `Phaser.Game`). Browser scripts use it to reach scene state, e.g. `__pyros.scene.getScene('Game').run`, to fast-forward the clock or give the player extra HP while testing bosses.
 - Keyboard actions that must never be missed (dash, abilities) listen to key `down` events. `JustDown` polling drops taps shorter than one frame.
 - Ask before changing anything the spec marks as decided. Items marked [PROPOSAL] are defaults that the user can override.

@@ -8,6 +8,6 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     createPlaceholderTextures(this);
-    this.scene.start('Game');
+    this.scene.start('Menu');
   }
 }

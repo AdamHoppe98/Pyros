@@ -13,13 +13,16 @@ const NO_CHARGE = { speed: 0, durationSeconds: 0 };
 export class Boss extends Phaser.Physics.Arcade.Sprite {
   def!: BossDef;
   hp = 0;
+  /** Starting HP: the boss's base HP times the difficulty's HP multiplier. */
+  maxHp = 0;
   private brain: BrainState = createBrain();
 
-  spawn(x: number, y: number, def: BossDef, textureKey: string): void {
+  spawn(x: number, y: number, def: BossDef, textureKey: string, hpMultiplier: number): void {
     this.setTexture(textureKey);
     this.enableBody(true, x, y, true, true);
     this.def = def;
-    this.hp = def.hp;
+    this.maxHp = Math.round(def.hp * hpMultiplier);
+    this.hp = this.maxHp;
     this.brain = createBrain();
     this.setCircle(def.radius).setCollideWorldBounds(true).setDepth(9);
     this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);

@@ -50,3 +50,13 @@ export function viewAround(center: Point, size: { width: number; height: number 
   const y = Math.min(world.y + world.height - size.height, Math.max(world.y, center.y - size.height / 2));
   return { x, y, width: size.width, height: size.height };
 }
+
+/**
+ * Turns a fractional amount per spawn into whole monsters: 0.5 spawns one monster
+ * every other time, 2 spawns a pack of two. Returns the leftover fraction to carry.
+ */
+export function takeWhole(carry: number, amount: number): { count: number; carry: number } {
+  const total = carry + amount;
+  const count = Math.floor(total);
+  return { count, carry: total - count };
+}

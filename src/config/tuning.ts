@@ -113,6 +113,20 @@ export const TUNING = {
     nextBossDelaySeconds: 120,
     bossCount: 3,
   },
+  /**
+   * Start-screen difficulty (SPEC.md §9). Each setting picks one step from its list;
+   * index 2 is Normal. Spawn frequency multiplies the spawn rate.
+   */
+  difficulty: {
+    steps: ['Very low', 'Low', 'Normal', 'High', 'Very high'],
+    monsterAmount: [0.5, 0.75, 1, 1.5, 2],
+    spawnFrequency: [0.6, 0.8, 1, 1.25, 1.6],
+    monsterHp: [0.5, 0.75, 1, 1.5, 2],
+    /** XP multiplier = (amount × frequency × HP) ^ exponent, clamped. */
+    xpExponent: 0.5,
+    xpMultiplierMin: 0.25,
+    xpMultiplierMax: 3,
+  },
   progression: {
     maxLevel: 30,
     xpCurveBase: 50,

@@ -5,11 +5,15 @@ import { formatTime } from './format';
 
 export interface RunSummary {
   outcome: 'won' | 'lost';
-  lossReason: 'time' | 'killed' | null;
+  lossReason: 'time' | 'killed' | 'quit' | null;
   elapsed: number;
   kills: number;
   bossesKilled: number;
   bossCount: number;
+  /** XP from kills and bosses, before difficulty. */
+  xpRaw: number;
+  xpMultiplier: number;
+  /** After difficulty, before the loss penalty. */
   xpEarned: number;
   xpKept: number;
   levelBefore: LevelInfo;
@@ -20,6 +24,7 @@ const TITLES = {
   won: { text: 'VICTORY', color: '#ffc23d' },
   time: { text: "TIME'S UP", color: '#ff3b2a' },
   killed: { text: 'YOU DIED', color: '#ff5a00' },
+  quit: { text: 'RUN ABANDONED', color: '#a8896a' },
 };
 
 const FONT = 'monospace';
@@ -48,7 +53,9 @@ export class ResultsScene extends Phaser.Scene {
           `Kills           ${summary.kills}`,
           `Bosses killed   ${summary.bossesKilled}/${summary.bossCount}`,
           '',
-          `XP earned       ${summary.xpEarned}`,
+          summary.xpMultiplier === 1
+            ? `XP earned       ${summary.xpEarned}`
+            : `XP earned       ${summary.xpRaw} × ${summary.xpMultiplier.toFixed(2)} difficulty = ${summary.xpEarned}`,
           `XP kept         ${summary.xpKept}${keptNote}`,
         ].join('\n'),
         { fontFamily: FONT, fontSize: '24px', color: '#ffd08a', lineSpacing: 10 },
@@ -58,12 +65,13 @@ export class ResultsScene extends Phaser.Scene {
     this.drawLevel(cx, 470, summary.levelBefore, summary.levelAfter);
 
     this.add
-      .text(cx, height - 60, 'Press ENTER or R to play again', { fontFamily: FONT, fontSize: '22px', color: '#ffd08a' })
+      .text(cx, height - 60, 'ENTER or R play again · ESC menu', { fontFamily: FONT, fontSize: '22px', color: '#ffd08a' })
       .setOrigin(0.5);
 
     const again = () => this.scene.start('Game');
     this.input.keyboard!.once('keydown-ENTER', again);
     this.input.keyboard!.once('keydown-R', again);
+    this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
   }
 
   private drawLevel(cx: number, y: number, before: LevelInfo, after: LevelInfo): void {

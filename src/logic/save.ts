@@ -1,13 +1,19 @@
+import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
+
 // Persistent progress (SPEC.md §10). Stored as versioned JSON; bump SAVE_VERSION
 // and add a migration in `loadSave` whenever the shape changes.
+//
+// v1: { totalXp }
+// v2: + difficulty
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: number;
   /** Lifetime XP banked. Level and progress are derived from it. */
   totalXp: number;
+  difficulty: DifficultySettings;
 }
 
 /** The part of `localStorage` we use, so tests can pass a fake. */
@@ -17,7 +23,7 @@ export interface KeyValueStore {
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, totalXp: 0 };
+  return { version: SAVE_VERSION, totalXp: 0, difficulty: { ...NORMAL_DIFFICULTY } };
 }
 
 /** Never throws: missing, broken or unknown data gives a fresh save. */
@@ -26,8 +32,14 @@ export function loadSave(store: KeyValueStore): SaveData {
     const raw = store.getItem(SAVE_KEY);
     if (!raw) return defaultSave();
     const data: unknown = JSON.parse(raw);
-    if (!isSaveV1(data)) return defaultSave();
-    return { version: SAVE_VERSION, totalXp: data.totalXp };
+    if (typeof data !== 'object' || data === null) return defaultSave();
+    const d = data as Record<string, unknown>;
+
+    if (d.version !== 1 && d.version !== 2) return defaultSave();
+    if (!isValidXp(d.totalXp)) return defaultSave();
+    // v1 had no difficulty; a broken difficulty isn't worth losing XP over.
+    const difficulty = d.version === 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
+    return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty };
   } catch {
     return defaultSave();
   }
@@ -42,8 +54,11 @@ export function writeSave(store: KeyValueStore, data: SaveData): void {
   }
 }
 
-function isSaveV1(data: unknown): data is SaveData {
-  if (typeof data !== 'object' || data === null) return false;
-  const d = data as Record<string, unknown>;
-  return d.version === 1 && typeof d.totalXp === 'number' && Number.isFinite(d.totalXp) && d.totalXp >= 0;
+/** "Reset Progress": level and XP go back to zero; settings such as difficulty stay. */
+export function resetProgress(save: SaveData): SaveData {
+  return { ...defaultSave(), difficulty: save.difficulty };
+}
+
+function isValidXp(xp: unknown): xp is number {
+  return typeof xp === 'number' && Number.isFinite(xp) && xp >= 0;
 }

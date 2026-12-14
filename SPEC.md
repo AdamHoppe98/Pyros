@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.3, approved.** M0, M1, M2 and M3 are done.
+Status: **v0.4, approved.** M0 to M4 are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -137,28 +137,32 @@ and any levels gained. Then you go back to the start screen.
 
 ## 8. Screens
 
-1. **Start screen:** Start Run, Talent Tree, Difficulty, Settings (volume later).
+1. **Start screen:** level and XP bar, Start Run, Difficulty, Reset Progress (with a confirm step). Talent Tree comes with M5, Settings (volume) with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** spend and refund points, see level and XP progress.
 3. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns, player HP/shield).
-4. **Pause** overlay.
+4. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 5. **Results** screen.
 
 ## 9. Difficulty settings (start screen)
 
-Sliders or steps for:
-- Monster **spawn amount** (how many per wave)
-- Monster **spawn frequency** (how often)
-- Monster **HP multiplier**
+Five steps each (Very low, Low, Normal, High, Very high), Normal by default:
+- Monster **amount**: monsters per spawn, ×0.5 to ×2 (above 1 they come in packs)
+- **Spawn frequency**: how often spawns happen, ×0.6 to ×1.6
+- Monster **HP**: ×0.5 to ×2. This also scales the **bosses**.
+
+The values live in `TUNING.difficulty`. The save stores the step, not the value, so retuning doesn't break saves.
 
 Harder settings increase the XP you earn and easier settings reduce it, so
-players can't farm XP on easy mode. The XP multiplier is calculated from the
-three settings, and the formula goes in the tuning file.
+players can't farm XP on easy mode. XP multiplier = (amount × frequency × HP) ^ 0.5,
+kept between ×0.25 and ×3: all Very high gives ×2.53, all Very low gives ×0.39. The
+multiplier is shown on the start and difficulty screens and on the results screen.
+It applies to the run's XP before the loss penalty.
 
 ## 10. Save data
 
-- Stored in `localStorage`: level, XP, spent talent points, difficulty settings, best results.
+- Stored in `localStorage`: lifetime XP and difficulty settings (save version 2). Spent talent points and best results come later.
 - Versioned format, so later changes can migrate old saves instead of wiping them.
-- A "Reset progress" button with a confirm step.
+- A "Reset Progress" button with a confirm step. It clears level and XP and keeps the difficulty settings.
 
 ## 11. Art and assets
 

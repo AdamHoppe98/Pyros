@@ -3,9 +3,10 @@ import { TUNING } from '../config/tuning';
 import { runRulesFor } from '../config/testMode';
 import { GameEvent } from '../events';
 import { cooldownProgress, isReady } from '../logic/cooldown';
+import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
 import { applyDamage, isDead, type Vitals } from '../logic/health';
-import { bossKilled, bossSpawned, createRun, playerDied, tick, type RunState } from '../logic/runClock';
-import { pickSpawnPoint, spawnIntervalAt, viewAround } from '../logic/spawning';
+import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
+import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, writeSave } from '../logic/save';
 import { pickTarget } from '../logic/targeting';
@@ -22,6 +23,8 @@ import { bossTexture, Tex } from './textures';
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
+/** Monsters in one spawn appear this close together. */
+const PACK_SPREAD_PX = 40;
 /** Pause between the run ending and the results screen. */
 const END_DELAY_MS = 1500;
 
@@ -40,7 +43,10 @@ export class GameScene extends Phaser.Scene {
 
   // Run state. Set in create() because scene.start() reuses this instance.
   private run!: RunState;
+  private difficulty!: ResolvedDifficulty;
   private spawnTimer = 0;
+  /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
+  private spawnCarry = 0;
   private fireTimer = 0;
   private lastHitAt = 0;
   private lastDashAt = 0;
@@ -60,6 +66,7 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     this.run = createRun(runRulesFor(TUNING.run));
     this.spawnTimer = 0;
+    this.spawnCarry = 0;
     this.fireTimer = 0;
     this.lastHitAt = -Infinity;
     this.lastDashAt = -Infinity;
@@ -68,7 +75,9 @@ export class GameScene extends Phaser.Scene {
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
     this.runXp = 0;
-    this.level = levelInfo(loadSave(browserStore()).totalXp).level;
+    const save = loadSave(browserStore());
+    this.level = levelInfo(save.totalXp).level;
+    this.difficulty = resolveDifficulty(save.difficulty);
     this.ended = false;
 
     const { width, height } = TUNING.world;
@@ -118,6 +127,11 @@ export class GameScene extends Phaser.Scene {
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.space.on('down', () => this.tryDash(this.time.now));
     this.keys.q.on('down', () => this.tryGreatFireball(this.time.now));
+    this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
+
+    // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
+    this.events.on('quit-run', this.quitRun, this);
+    this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
     this.hud = new Hud(this);
@@ -211,19 +225,26 @@ export class GameScene extends Phaser.Scene {
 
   private spawnMonsters(dt: number): void {
     this.spawnTimer += dt;
-    const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning);
+    const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning) / this.difficulty.spawnFrequency;
     while (this.spawnTimer >= interval) {
       this.spawnTimer -= interval;
+      const pack = takeWhole(this.spawnCarry, this.difficulty.monsterAmount);
+      this.spawnCarry = pack.carry;
       const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, TUNING.spawning.marginPx, Math.random);
-      if (!this.spawnGhoul(p.x, p.y)) return; // pool is full
+      for (let i = 0; i < pack.count; i++) {
+        const x = Phaser.Math.Clamp(p.x + Phaser.Math.Between(-PACK_SPREAD_PX, PACK_SPREAD_PX), 0, TUNING.world.width);
+        const y = Phaser.Math.Clamp(p.y + Phaser.Math.Between(-PACK_SPREAD_PX, PACK_SPREAD_PX), 0, TUNING.world.height);
+        if (!this.spawnGhoul(x, y)) return; // pool is full
+      }
     }
   }
 
   private spawnGhoul(x: number, y: number): boolean {
     const monster = this.monsters.get() as Monster | null;
     if (!monster) return false;
+    const ghoul = TUNING.monsters.ghoul;
     monster.setTexture(Tex.Ghoul);
-    monster.spawn(x, y, TUNING.monsters.ghoul);
+    monster.spawn(x, y, { ...ghoul, hp: Math.round(ghoul.hp * this.difficulty.monsterHp) });
     return true;
   }
 
@@ -255,7 +276,7 @@ export class GameScene extends Phaser.Scene {
     const boss = this.bosses.get() as Boss | null;
     if (!def || !boss) return;
     const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, def.radius + TUNING.spawning.marginPx, Math.random);
-    boss.spawn(p.x, p.y, def, bossTexture(index));
+    boss.spawn(p.x, p.y, def, bossTexture(index), this.difficulty.monsterHp);
     this.run = bossSpawned(this.run);
     this.hud.showBanner(`${def.name.toUpperCase()}\nhas arrived`);
     this.events.emit(GameEvent.BossSpawned, index);
@@ -289,9 +310,9 @@ export class GameScene extends Phaser.Scene {
 
   private damageBoss(boss: Boss, amount: number): void {
     if (!boss.active) return;
-    const before = boss.hp / boss.def.hp;
+    const before = boss.hp / boss.maxHp;
     boss.hp -= amount;
-    const after = boss.hp / boss.def.hp;
+    const after = boss.hp / boss.maxHp;
 
     for (const _ of crossedThresholds(before, after, boss.def.summonAtHpFractions)) this.summonAround(boss);
 
@@ -367,7 +388,17 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  // ── Run end ───────────────────────────────────────────────────────────
+  // ── Pause and run end ─────────────────────────────────────────────────
+
+  private pauseRun(): void {
+    if (this.ended) return;
+    this.scene.pause();
+    this.scene.launch('Pause');
+  }
+
+  private quitRun(): void {
+    this.run = playerQuit(this.run);
+  }
 
   private endRun(): void {
     this.ended = true;
@@ -377,13 +408,15 @@ export class GameScene extends Phaser.Scene {
     const won = this.run.outcome === 'won';
     this.events.emit(won ? GameEvent.RunWon : GameEvent.RunLost);
 
-    const text = won ? 'VICTORY' : this.run.lossReason === 'time' ? "TIME'S UP" : 'YOU DIED';
+    const text = won ? 'VICTORY' : this.run.lossReason === 'time' ? "TIME'S UP" : this.run.lossReason === 'quit' ? 'RUN ABANDONED' : 'YOU DIED';
     this.hud.showBanner(text, won ? '#ffc23d' : '#ff3b2a');
 
     const outcome = won ? 'won' : 'lost';
     const store = browserStore();
     const save = loadSave(store);
-    const kept = xpKept(this.runXp, outcome);
+    // Difficulty scales the XP (SPEC.md §9), then a loss keeps only part of it.
+    const earned = Math.round(this.runXp * this.difficulty.xpMultiplier);
+    const kept = xpKept(earned, outcome);
     writeSave(store, { ...save, totalXp: save.totalXp + kept });
 
     const summary: RunSummary = {
@@ -393,7 +426,9 @@ export class GameScene extends Phaser.Scene {
       kills: this.kills,
       bossesKilled: this.run.bossesKilled,
       bossCount: this.run.rules.bossCount,
-      xpEarned: this.runXp,
+      xpRaw: this.runXp,
+      xpMultiplier: this.difficulty.xpMultiplier,
+      xpEarned: earned,
       xpKept: kept,
       levelBefore: levelInfo(save.totalXp),
       levelAfter: levelInfo(save.totalXp + kept),
@@ -421,7 +456,7 @@ export class GameScene extends Phaser.Scene {
       bossesKilled: this.run.bossesKilled,
       bossCount: this.run.rules.bossCount,
       monstersAlive: this.monsters.countActive(),
-      boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.def.hp } : null,
+      boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.maxHp } : null,
       level: this.level,
       runXp: this.runXp,
       abilities: [

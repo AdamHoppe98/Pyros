@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rect } from './geometry';
-import { pickSpawnPoint, spawnIntervalAt, viewAround } from './spawning';
+import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from './spawning';
 
 const world: Rect = { x: 0, y: 0, width: 4000, height: 4000 };
 const margin = 64;
@@ -73,5 +73,23 @@ describe('viewAround', () => {
 
   it('stops at the map edges, like the camera does', () => {
     expect(viewAround({ x: 10, y: 3990 }, size, world)).toEqual({ x: 0, y: 3280, width: 1280, height: 720 });
+  });
+});
+
+describe('takeWhole', () => {
+  it('spawns whole monsters and carries the fraction over', () => {
+    let carry = 0;
+    const counts: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const r = takeWhole(carry, 0.5);
+      counts.push(r.count);
+      carry = r.carry;
+    }
+    expect(counts).toEqual([0, 1, 0, 1]);
+  });
+
+  it('spawns a pack when the amount is above 1', () => {
+    expect(takeWhole(0, 2)).toEqual({ count: 2, carry: 0 });
+    expect(takeWhole(0.5, 1.5)).toEqual({ count: 2, carry: 0 });
   });
 });

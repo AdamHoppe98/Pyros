@@ -19,7 +19,7 @@ export interface RunState {
   /** Elapsed time when the next boss is due, or null while a boss is alive or after the last one. */
   nextBossAt: number | null;
   outcome: 'running' | 'won' | 'lost';
-  lossReason: 'time' | 'killed' | null;
+  lossReason: 'time' | 'killed' | 'quit' | null;
 }
 
 // Float sums of frame deltas land a hair short of exact times.
@@ -66,6 +66,12 @@ export function bossKilled(run: RunState): RunState {
     nextBossAt: won ? null : run.elapsed + run.rules.nextBossDelaySeconds,
     outcome: won ? 'won' : run.outcome,
   };
+}
+
+/** Leaving a run from the pause menu counts as a loss. */
+export function playerQuit(run: RunState): RunState {
+  if (run.outcome !== 'running') return run;
+  return { ...run, outcome: 'lost', lossReason: 'quit' };
 }
 
 export function playerDied(run: RunState): RunState {

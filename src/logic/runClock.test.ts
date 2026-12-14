@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bossKilled, bossSpawned, createRun, playerDied, tick, type RunRules } from './runClock';
+import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunRules } from './runClock';
 
 const rules: RunRules = {
   startClockSeconds: 180,
@@ -83,5 +83,13 @@ describe('run clock', () => {
     const { run, spawnBoss } = tick(lost, 500);
     expect(run).toBe(lost);
     expect(spawnBoss).toBe(false);
+  });
+});
+
+describe('quitting', () => {
+  it('ends the run as a loss', () => {
+    const run = playerQuit(createRun(rules));
+    expect(run.outcome).toBe('lost');
+    expect(run.lossReason).toBe('quit');
   });
 });
