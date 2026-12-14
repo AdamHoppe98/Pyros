@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
+import { ResultsScene } from './scenes/ResultsScene';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: 1280,
@@ -17,5 +18,10 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, GameScene],
+  scene: [BootScene, GameScene, ResultsScene],
 });
+
+// Dev only: lets browser scripts and the console reach the running game.
+if (import.meta.env.DEV) {
+  (window as unknown as { __pyros: Phaser.Game }).__pyros = game;
+}

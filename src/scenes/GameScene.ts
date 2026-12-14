@@ -1,96 +1,187 @@
 import Phaser from 'phaser';
 import { TUNING } from '../config/tuning';
+import { runRulesFor } from '../config/testMode';
 import { GameEvent } from '../events';
-import { findNearest } from '../logic/targeting';
+import { cooldownProgress, isReady } from '../logic/cooldown';
 import { applyDamage, isDead, type Vitals } from '../logic/health';
-import { pickSpawnPoint, spawnIntervalAt } from '../logic/spawning';
-import { Fireball } from './Fireball';
+import { bossKilled, bossSpawned, createRun, playerDied, tick, type RunState } from '../logic/runClock';
+import { pickSpawnPoint, spawnIntervalAt, viewAround } from '../logic/spawning';
+import { pickTarget } from '../logic/targeting';
+import { crossedThresholds } from '../logic/thresholds';
+import { Boss } from './Boss';
+import { formatTime } from './format';
+import { Hud } from './Hud';
 import { Monster } from './Monster';
-import { Tex } from './textures';
+import { Projectile } from './Projectile';
+import type { RunSummary } from './ResultsScene';
+import { bossTexture, Tex } from './textures';
 
-type MoveKeys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
+/** Pause between the run ending and the results screen. */
+const END_DELAY_MS = 1500;
 
 export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Image;
   private vitals!: Vitals;
   private monsters!: Phaser.Physics.Arcade.Group;
+  private bosses!: Phaser.Physics.Arcade.Group;
   private fireballs!: Phaser.Physics.Arcade.Group;
-  private keys!: MoveKeys;
+  private bossShots!: Phaser.Physics.Arcade.Group;
+  private keys!: Keys;
   private hpBar!: Phaser.GameObjects.Graphics;
-  private hud!: Phaser.GameObjects.Text;
+  private telegraphs!: Phaser.GameObjects.Graphics;
+  private hud!: Hud;
 
-  // Run state. Set in create() because scene.restart() reuses this instance.
-  private elapsed = 0;
+  // Run state. Set in create() because scene.start() reuses this instance.
+  private run!: RunState;
   private spawnTimer = 0;
   private fireTimer = 0;
   private lastHitAt = 0;
+  private lastDashAt = 0;
+  private dashUntil = 0;
+  private facing = new Phaser.Math.Vector2(1, 0);
   private kills = 0;
-  private dead = false;
+  private ended = false;
 
   constructor() {
     super('Game');
   }
 
   create(): void {
-    this.elapsed = 0;
+    this.run = createRun(runRulesFor(TUNING.run));
     this.spawnTimer = 0;
     this.fireTimer = 0;
     this.lastHitAt = -Infinity;
+    this.lastDashAt = -Infinity;
+    this.dashUntil = 0;
+    this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
-    this.dead = false;
+    this.ended = false;
 
     const { width, height } = TUNING.world;
     this.physics.world.setBounds(0, 0, width, height);
     this.add.tileSprite(0, 0, width, height, Tex.Ground).setOrigin(0);
     this.add.graphics().lineStyle(6, 0xff5a00, 0.8).strokeRect(0, 0, width, height);
+    this.telegraphs = this.add.graphics().setDepth(1);
 
     this.player = this.physics.add.image(width / 2, height / 2, Tex.Player).setDepth(10);
     this.player.setCircle(TUNING.player.radius).setCollideWorldBounds(true);
     this.vitals = { hp: TUNING.player.maxHp, maxHp: TUNING.player.maxHp, shield: 0 };
 
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
-    this.fireballs = this.physics.add.group({ classType: Fireball, maxSize: 100 });
+    this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
+    this.fireballs = this.physics.add.group({ classType: Projectile, maxSize: 100 });
+    this.bossShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
 
     this.physics.add.collider(this.monsters, this.monsters); // keeps monsters from stacking into one blob
-    this.physics.add.overlap(this.fireballs, this.monsters, (f, m) => this.onFireballHit(f as Fireball, m as Monster));
-    this.physics.add.overlap(this.player, this.monsters, (_p, m) => this.onMonsterContact(m as Monster));
+    this.physics.add.overlap(
+      this.fireballs,
+      this.monsters,
+      (f, m) => this.onFireballHitMonster(f as Projectile, m as Monster),
+      (f) => !(f as Projectile).piercesMonsters,
+    );
+    this.physics.add.overlap(this.fireballs, this.bosses, (f, b) => this.onFireballHitBoss(f as Projectile, b as Boss));
+    this.physics.add.overlap(this.player, this.monsters, (_p, m) => this.damagePlayer((m as Monster).contactDamage));
+    this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
+      const boss = b as Boss;
+      // A charge always lands, even inside the short invulnerability after another hit. Dashing still dodges it.
+      this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
+    });
+    this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShotHit(s as Projectile));
 
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
     this.keys = this.input.keyboard!.addKeys({
-      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D',
-    }) as MoveKeys;
+      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE',
+    }) as Keys;
+    // Event, not polling: a tap shorter than one frame never shows up in JustDown.
+    this.keys.space.on('down', () => this.tryDash(this.time.now));
 
     this.hpBar = this.add.graphics().setDepth(11);
-    this.hud = this.add
-      .text(16, 16, '', { fontFamily: 'monospace', fontSize: '20px', color: '#ffd08a' })
-      .setScrollFactor(0)
-      .setDepth(100);
+    this.hud = new Hud(this);
   }
 
   update(time: number, delta: number): void {
-    if (this.dead) return;
+    if (this.ended) return;
     const dt = delta / 1000;
-    this.elapsed += dt;
 
-    this.movePlayer();
+    const ticked = tick(this.run, dt);
+    this.run = ticked.run;
+    if (ticked.spawnBoss) this.spawnBoss();
+
+    this.movePlayer(time);
     this.chasePlayer();
+    this.updateBoss(dt, time);
     this.spawnMonsters(dt);
     this.autoFire(dt, time);
-    this.expireFireballs(time);
+    this.expireProjectiles(time);
+
     this.drawHpBar();
-    this.drawHud();
+    this.updateHud(time);
+
+    if (this.run.outcome !== 'running') this.endRun();
   }
 
-  private movePlayer(): void {
+  // ── Player ────────────────────────────────────────────────────────────
+
+  private movePlayer(now: number): void {
     const k = this.keys;
-    const x = Number(k.right.isDown || k.d.isDown) - Number(k.left.isDown || k.a.isDown);
-    const y = Number(k.down.isDown || k.s.isDown) - Number(k.up.isDown || k.w.isDown);
-    const dir = new Phaser.Math.Vector2(x, y).normalize().scale(TUNING.player.speed);
-    this.player.setVelocity(dir.x, dir.y);
+    const input = new Phaser.Math.Vector2(
+      Number(k.right.isDown || k.d.isDown) - Number(k.left.isDown || k.a.isDown),
+      Number(k.down.isDown || k.s.isDown) - Number(k.up.isDown || k.w.isDown),
+    ).normalize();
+    if (input.lengthSq() > 0) this.facing = input.clone();
+
+    if (this.isDashing(now)) return; // dash velocity holds until it ends
+
+    this.player.setAlpha(1);
+    this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
   }
+
+  private tryDash(now: number): void {
+    const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
+    if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
+    this.lastDashAt = now;
+    this.dashUntil = now + durationSeconds * 1000;
+    this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
+    this.leaveAfterimage();
+    this.events.emit(GameEvent.DashUsed);
+  }
+
+  private isDashing(now: number): boolean {
+    return now < this.dashUntil;
+  }
+
+  private leaveAfterimage(): void {
+    const ghost = this.add.image(this.player.x, this.player.y, Tex.Player).setDepth(9).setAlpha(0.6).setTint(0xff3b00);
+    this.tweens.add({ targets: ghost, alpha: 0, scale: 1.4, duration: 300, onComplete: () => ghost.destroy() });
+  }
+
+  /** Contact and projectile damage. Dashing makes you untouchable, and a hit gives a short invulnerability window. */
+  private damagePlayer(amount: number, opts: { ignoreHitCooldown?: boolean } = {}): void {
+    const now = this.time.now;
+    if (this.ended || this.isDashing(now)) return;
+    if (!opts.ignoreHitCooldown && now - this.lastHitAt < TUNING.player.hitCooldownSeconds * 1000) return;
+    this.lastHitAt = now;
+    this.vitals = applyDamage(this.vitals, amount);
+    this.events.emit(GameEvent.PlayerHit);
+    this.cameras.main.shake(80, 0.004);
+    this.flash(this.player, 0xff4040, 100);
+    if (isDead(this.vitals)) {
+      this.run = playerDied(this.run);
+      this.events.emit(GameEvent.PlayerDied);
+    }
+  }
+
+  private onBossShotHit(shot: Projectile): void {
+    if (!shot.active || this.isDashing(this.time.now)) return; // dash through shots
+    shot.kill();
+    this.damagePlayer(shot.damage);
+  }
+
+  // ── Monsters ──────────────────────────────────────────────────────────
 
   private chasePlayer(): void {
     for (const m of this.activeMonsters()) {
@@ -100,42 +191,23 @@ export class GameScene extends Phaser.Scene {
 
   private spawnMonsters(dt: number): void {
     this.spawnTimer += dt;
-    const interval = spawnIntervalAt(this.elapsed, TUNING.spawning);
+    const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning);
     while (this.spawnTimer >= interval) {
       this.spawnTimer -= interval;
-      const monster = this.monsters.get() as Monster | null;
-      if (!monster) return; // pool is full
-      const view = this.cameras.main.worldView;
-      const p = pickSpawnPoint(view, this.physics.world.bounds, TUNING.spawning.marginPx, Math.random);
-      monster.setTexture(Tex.Ghoul);
-      monster.spawn(p.x, p.y, TUNING.monsters.ghoul);
+      const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, TUNING.spawning.marginPx, Math.random);
+      if (!this.spawnGhoul(p.x, p.y)) return; // pool is full
     }
   }
 
-  private autoFire(dt: number, now: number): void {
-    const { intervalSeconds, rangePx } = TUNING.fireball;
-    // Hold the timer at "ready" while nothing is in range, so the next fireball goes out at once.
-    this.fireTimer = Math.min(this.fireTimer + dt, intervalSeconds);
-    if (this.fireTimer < intervalSeconds) return;
-
-    const target = findNearest(this.player, this.activeMonsters(), rangePx);
-    if (!target) return;
-    const fireball = this.fireballs.get() as Fireball | null;
-    if (!fireball) return;
-
-    fireball.setTexture(Tex.Fireball);
-    fireball.launch(this.player, target, now, TUNING.fireball);
-    this.fireTimer = 0;
-    this.events.emit(GameEvent.FireballCast);
+  private spawnGhoul(x: number, y: number): boolean {
+    const monster = this.monsters.get() as Monster | null;
+    if (!monster) return false;
+    monster.setTexture(Tex.Ghoul);
+    monster.spawn(x, y, TUNING.monsters.ghoul);
+    return true;
   }
 
-  private expireFireballs(now: number): void {
-    for (const f of this.fireballs.getChildren() as Fireball[]) {
-      if (f.active && f.isExpired(now)) f.kill();
-    }
-  }
-
-  private onFireballHit(fireball: Fireball, monster: Monster): void {
+  private onFireballHitMonster(fireball: Projectile, monster: Monster): void {
     if (!fireball.active || !monster.active) return;
     fireball.kill();
     monster.hp -= fireball.damage;
@@ -145,41 +217,131 @@ export class GameScene extends Phaser.Scene {
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
-    monster.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    this.time.delayedCall(60, () => monster.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+    this.flash(monster, 0xffffff, 60);
     this.events.emit(GameEvent.MonsterHit);
   }
 
-  private onMonsterContact(monster: Monster): void {
-    const now = this.time.now;
-    if (this.dead || now - this.lastHitAt < TUNING.player.hitCooldownSeconds * 1000) return;
-    this.lastHitAt = now;
-    this.vitals = applyDamage(this.vitals, monster.contactDamage);
-    this.events.emit(GameEvent.PlayerHit);
-    this.cameras.main.shake(80, 0.004);
-    this.player.setTint(0xff4040).setTintMode(Phaser.TintModes.FILL);
-    this.time.delayedCall(100, () => this.player.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
-    if (isDead(this.vitals)) this.die();
+  // ── Bosses ────────────────────────────────────────────────────────────
+
+  private spawnBoss(): void {
+    const index = this.run.bossesKilled;
+    const def = TUNING.bosses[index];
+    const boss = this.bosses.get() as Boss | null;
+    if (!def || !boss) return;
+    const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, def.radius + TUNING.spawning.marginPx, Math.random);
+    boss.spawn(p.x, p.y, def, bossTexture(index));
+    this.run = bossSpawned(this.run);
+    this.hud.showBanner(`${def.name.toUpperCase()}\nhas arrived`);
+    this.events.emit(GameEvent.BossSpawned, index);
   }
 
-  private die(): void {
-    this.dead = true;
+  private activeBoss(): Boss | null {
+    return (this.bosses.getFirstAlive() as Boss | null) ?? null;
+  }
+
+  private updateBoss(dt: number, now: number): void {
+    this.telegraphs.clear();
+    const boss = this.activeBoss();
+    if (!boss) return;
+    const fire = boss.think(dt, this.player);
+    boss.drawTelegraph(this.telegraphs);
+    if (!fire) return;
+    for (const angle of fire.angles) {
+      const shot = this.bossShots.get() as Projectile | null;
+      if (!shot) break;
+      shot.setTexture(Tex.BossShot);
+      shot.launch(boss, angle, now, TUNING.bossAttacks.projectile);
+    }
+    this.events.emit(GameEvent.BossAttack, fire.attack);
+  }
+
+  private onFireballHitBoss(fireball: Projectile, boss: Boss): void {
+    if (!fireball.active || !boss.active) return;
+    fireball.kill();
+    const before = boss.hp / boss.def.hp;
+    boss.hp -= fireball.damage;
+    const after = boss.hp / boss.def.hp;
+
+    for (const _ of crossedThresholds(before, after, boss.def.summonAtHpFractions)) this.summonAround(boss);
+
+    if (boss.hp <= 0) {
+      boss.kill();
+      this.telegraphs.clear();
+      this.run = bossKilled(this.run);
+      this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
+      if (this.run.outcome === 'running') {
+        this.hud.showBanner(`${boss.def.name.toUpperCase()} defeated\n+${formatTime(TUNING.run.bossKillBonusSeconds)}`, '#ffc23d');
+      }
+      return;
+    }
+    this.flash(boss, 0xffffff, 60);
+    this.events.emit(GameEvent.BossHit);
+  }
+
+  private summonAround(boss: Boss): void {
+    const count = boss.def.summonCount;
+    const radius = boss.def.radius + 60;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count;
+      const x = Phaser.Math.Clamp(boss.x + Math.cos(a) * radius, 0, TUNING.world.width);
+      const y = Phaser.Math.Clamp(boss.y + Math.sin(a) * radius, 0, TUNING.world.height);
+      this.spawnGhoul(x, y);
+    }
+  }
+
+  // ── Fireballs ─────────────────────────────────────────────────────────
+
+  private autoFire(dt: number, now: number): void {
+    const { intervalSeconds, rangePx } = TUNING.fireball;
+    // Hold the timer at "ready" while nothing is in range, so the next fireball goes out at once.
+    this.fireTimer = Math.min(this.fireTimer + dt, intervalSeconds);
+    if (this.fireTimer < intervalSeconds) return;
+
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
+    if (!target) return;
+    const fireball = this.fireballs.get() as Projectile | null;
+    if (!fireball) return;
+
+    fireball.setTexture(Tex.Fireball);
+    fireball.launch(this.player, Math.atan2(target.y - this.player.y, target.x - this.player.x), now, TUNING.fireball);
+    fireball.piercesMonsters = target === this.activeBoss();
+    this.fireTimer = 0;
+    this.events.emit(GameEvent.FireballCast);
+  }
+
+  private expireProjectiles(now: number): void {
+    for (const group of [this.fireballs, this.bossShots]) {
+      for (const p of group.getChildren() as Projectile[]) {
+        if (p.active && p.isExpired(now)) p.kill();
+      }
+    }
+  }
+
+  // ── Run end ───────────────────────────────────────────────────────────
+
+  private endRun(): void {
+    this.ended = true;
     this.physics.pause();
+    this.telegraphs.clear();
     this.drawHpBar();
-    this.events.emit(GameEvent.PlayerDied);
+    const won = this.run.outcome === 'won';
+    this.events.emit(won ? GameEvent.RunWon : GameEvent.RunLost);
 
-    const { width, height } = this.scale;
-    this.add.rectangle(0, 0, width, height, 0x000000, 0.6).setOrigin(0).setScrollFactor(0).setDepth(200);
-    this.add
-      .text(width / 2, height / 2 - 30, 'YOU DIED', { fontFamily: 'monospace', fontSize: '64px', color: '#ff5a00' })
-      .setOrigin(0.5).setScrollFactor(0).setDepth(201);
-    this.add
-      .text(width / 2, height / 2 + 40, `Survived ${formatTime(this.elapsed)}  ·  ${this.kills} kills\n\nPress R to try again`, {
-        fontFamily: 'monospace', fontSize: '22px', color: '#ffd08a', align: 'center',
-      })
-      .setOrigin(0.5, 0).setScrollFactor(0).setDepth(201);
-    this.input.keyboard!.once('keydown-R', () => this.scene.restart());
+    const text = won ? 'VICTORY' : this.run.lossReason === 'time' ? "TIME'S UP" : 'YOU DIED';
+    this.hud.showBanner(text, won ? '#ffc23d' : '#ff3b2a');
+
+    const summary: RunSummary = {
+      outcome: won ? 'won' : 'lost',
+      lossReason: this.run.lossReason,
+      elapsed: this.run.elapsed,
+      kills: this.kills,
+      bossesKilled: this.run.bossesKilled,
+      bossCount: this.run.rules.bossCount,
+    };
+    this.time.delayedCall(END_DELAY_MS, () => this.scene.start('Results', summary));
   }
+
+  // ── Drawing ───────────────────────────────────────────────────────────
 
   private drawHpBar(): void {
     const { width, height, offsetY } = HP_BAR;
@@ -191,16 +353,30 @@ export class GameScene extends Phaser.Scene {
     this.hpBar.fillStyle(ratio > 0.3 ? 0x4ccf4c : 0xe0402a).fillRect(x, y, width * ratio, height);
   }
 
-  private drawHud(): void {
-    this.hud.setText(`${formatTime(this.elapsed)}   Kills ${this.kills}   Monsters ${this.monsters.countActive()}`);
+  private updateHud(now: number): void {
+    const boss = this.activeBoss();
+    this.hud.update({
+      clock: this.run.clock,
+      kills: this.kills,
+      bossesKilled: this.run.bossesKilled,
+      bossCount: this.run.rules.bossCount,
+      monstersAlive: this.monsters.countActive(),
+      boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.def.hp } : null,
+      dashReady: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds),
+    });
+  }
+
+  private flash(target: Phaser.GameObjects.Components.Tint, color: number, ms: number): void {
+    target.setTint(color).setTintMode(Phaser.TintModes.FILL);
+    this.time.delayedCall(ms, () => target.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+  }
+
+  /** What the player sees, worked out from their position (the camera's own view lags on the first frame). */
+  private playerView() {
+    return viewAround(this.player, this.scale.gameSize, this.physics.world.bounds);
   }
 
   private activeMonsters(): Monster[] {
     return (this.monsters.getChildren() as Monster[]).filter((m) => m.active);
   }
-}
-
-function formatTime(seconds: number): string {
-  const s = Math.floor(seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

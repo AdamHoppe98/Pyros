@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Rect } from './geometry';
-import { pickSpawnPoint, spawnIntervalAt } from './spawning';
+import { pickSpawnPoint, spawnIntervalAt, viewAround } from './spawning';
 
 const world: Rect = { x: 0, y: 0, width: 4000, height: 4000 };
 const margin = 64;
@@ -61,5 +61,17 @@ describe('spawnIntervalAt', () => {
 
   it('stays at the minimum after the ramp', () => {
     expect(spawnIntervalAt(10_000, ramp)).toBe(0.25);
+  });
+});
+
+describe('viewAround', () => {
+  const size = { width: 1280, height: 720 };
+
+  it('centres the view on the point', () => {
+    expect(viewAround({ x: 2000, y: 2000 }, size, world)).toEqual({ x: 1360, y: 1640, width: 1280, height: 720 });
+  });
+
+  it('stops at the map edges, like the camera does', () => {
+    expect(viewAround({ x: 10, y: 3990 }, size, world)).toEqual({ x: 0, y: 3280, width: 1280, height: 720 });
   });
 });

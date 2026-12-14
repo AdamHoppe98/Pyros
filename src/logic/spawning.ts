@@ -40,3 +40,13 @@ export function pickSpawnPoint(view: Rect, world: Rect, margin: number, rng: () 
   if (!side) return { x: world.x + rng() * world.width, y: world.y + rng() * world.height };
   return side();
 }
+
+/**
+ * The camera's view when it is centred on `center` and kept inside the map.
+ * Used instead of the camera's own view, which lags behind on the first frame.
+ */
+export function viewAround(center: Point, size: { width: number; height: number }, world: Rect): Rect {
+  const x = Math.min(world.x + world.width - size.width, Math.max(world.x, center.x - size.width / 2));
+  const y = Math.min(world.y + world.height - size.height, Math.max(world.y, center.y - size.height / 2));
+  return { x, y, width: size.width, height: size.height };
+}

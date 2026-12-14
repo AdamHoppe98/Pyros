@@ -5,4 +5,11 @@ export const GameEvent = {
   MonsterKilled: 'monster_killed',
   PlayerHit: 'player_hit',
   PlayerDied: 'player_died',
+  DashUsed: 'dash_used',
+  BossSpawned: 'boss_spawned',
+  BossAttack: 'boss_attack',
+  BossHit: 'boss_hit',
+  BossKilled: 'boss_killed',
+  RunWon: 'run_won',
+  RunLost: 'run_lost',
 } as const;

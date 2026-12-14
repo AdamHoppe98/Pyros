@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.2, approved.** M0 and M1 are done.
+Status: **v0.2, approved.** M0, M1 and M2 are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -71,7 +71,7 @@ A slow player runs out of time.
 - Lots of HP. A boss HP bar is shown at the top of the screen while a boss is alive.
 - Every boss attack is **telegraphed** (a red ground marker or a wind-up) so you can always dodge it.
 - **[PROPOSAL]** for the first three:
-  - **Boss 1, the Charger:** big brute that winds up and charges in a straight line.
+  - **Boss 1, the Charger:** big brute that winds up and charges in a straight line. The charge is fast, and **getting hit by it kills you outright**, whatever your HP or shield. Dash through it or get out of the lane.
   - **Boss 2, the Caster:** keeps its distance and throws volleys and spreads of projectiles.
   - **Boss 3, the Warlord:** combines charges and projectiles, and summons adds when its HP drops low.
 
@@ -90,7 +90,7 @@ and any levels gained. Then you go back to the start screen.
 
 - **Look:** semi-burnt clothes, hunched walk, flaming hands. HP bar (with the shield overlay) right under the sprite.
 - **Movement:** WASD / arrow keys.
-- **Auto-attack:** fireball at the nearest enemy on a fixed interval.
+- **Auto-attack:** fireball on a fixed interval, aimed at the boss while it's in range, otherwise at the nearest monster. Fireballs aimed at the boss fly through monsters, so they always reach it.
 - **Abilities:** fire on hotkeys and have cooldowns. They're unlocked through the talent tree's 1-cost nodes.
   - You start with one ability, **Flame Dash (Space)**, because boss dodging is a core mechanic from the first run. Talent abilities go on **Q / E / R** **[PROPOSAL]**.
   - Cooldowns are shown in a HUD bar.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findNearest } from './targeting';
+import { findNearest, pickTarget } from './targeting';
 
 describe('findNearest', () => {
   const origin = { x: 0, y: 0 };
@@ -21,5 +21,24 @@ describe('findNearest', () => {
 
   it('returns null when there are no candidates', () => {
     expect(findNearest(origin, [], 100)).toBeNull();
+  });
+});
+
+describe('pickTarget', () => {
+  const origin = { x: 0, y: 0 };
+  const ghoul = { x: 20, y: 0 };
+
+  it('prefers the boss when it is in range, even with monsters closer', () => {
+    const boss = { x: 300, y: 0 };
+    expect(pickTarget(origin, [ghoul], boss, 500)).toBe(boss);
+  });
+
+  it('falls back to the nearest monster when the boss is out of range', () => {
+    const boss = { x: 900, y: 0 };
+    expect(pickTarget(origin, [ghoul], boss, 500)).toBe(ghoul);
+  });
+
+  it('targets the nearest monster when there is no boss', () => {
+    expect(pickTarget(origin, [ghoul], null, 500)).toBe(ghoul);
   });
 });

@@ -6,8 +6,11 @@ export const Tex = {
   Player: 'player',
   Ghoul: 'ghoul',
   Fireball: 'fireball',
+  BossShot: 'boss-shot',
   Ground: 'ground',
 } as const;
+
+export const bossTexture = (index: number) => `boss-${index}`;
 
 export function createPlaceholderTextures(scene: Phaser.Scene): void {
   const g = scene.make.graphics({}, false);
@@ -22,6 +25,8 @@ export function createPlaceholderTextures(scene: Phaser.Scene): void {
   circle(Tex.Player, TUNING.player.radius, 0xff7a1a, 0xffd08a);
   circle(Tex.Ghoul, TUNING.monsters.ghoul.radius, 0x5f7a4a, 0x2b3a22);
   circle(Tex.Fireball, TUNING.fireball.radius, 0xffc23d, 0xff5a00);
+  circle(Tex.BossShot, TUNING.bossAttacks.projectile.radius, 0xd04dff, 0x4a0f66);
+  TUNING.bosses.forEach((boss, i) => circle(bossTexture(i), boss.radius, boss.color, 0xff2a2a));
 
   // Ground tile with a few specks so movement is visible against it.
   const size = 64;

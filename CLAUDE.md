@@ -23,6 +23,7 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 ## Commands
 
 - `npm run dev`: start the dev server (http://localhost:5173)
+  - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`)
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building
 - `npm run build`: type-check, then build into `dist/`
@@ -50,4 +51,6 @@ and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differenc
 - Build milestone by milestone (`SPEC.md` §13). Each milestone has to end playable.
 - Use **placeholder shapes** until milestone M6. Don't block on art.
 - Test-first for game logic. Check gameplay changes by running the game, not only the tests.
+- In dev builds the running game is on `window.__pyros` (a `Phaser.Game`). Browser scripts use it to reach scene state, e.g. `__pyros.scene.getScene('Game').run`, to fast-forward the clock or give the player extra HP while testing bosses.
+- Keyboard actions that must never be missed (dash, abilities) listen to key `down` events. `JustDown` polling drops taps shorter than one frame.
 - Ask before changing anything the spec marks as decided. Items marked [PROPOSAL] are defaults that the user can override.

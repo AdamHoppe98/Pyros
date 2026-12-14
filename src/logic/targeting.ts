@@ -15,3 +15,13 @@ export function findNearest<T extends Point>(from: Point, candidates: Iterable<T
   }
   return best;
 }
+
+/**
+ * Auto-attack target: the boss while it's in range, otherwise the nearest monster.
+ * Without the boss priority, a crowd of monsters soaks every fireball and a
+ * ranged boss is never hit.
+ */
+export function pickTarget<T extends Point>(from: Point, monsters: Iterable<T>, boss: T | null, maxRange: number): T | null {
+  if (boss && findNearest(from, [boss], maxRange)) return boss;
+  return findNearest(from, monsters, maxRange);
+}
