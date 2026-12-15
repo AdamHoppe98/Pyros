@@ -301,8 +301,23 @@ How to get *good* assets (no quick fixes):
 4. **AI image tools (another chat):** good for **concept art and mood boards** to show a commissioned artist what you want. They're bad at consistent sprite sheets and animation frames. Use them for direction, not as final assets.
 5. **Draw it yourself:** Aseprite is the standard pixel tool. Realistic if you want to learn, but it's slow.
 
-Technical constraints: characters at **32×32 [PROPOSAL]** (bosses 64×64 or larger),
-sprite sheets as PNG + JSON (Aseprite export works with Phaser directly).
+**Decided 2026-12-15:**
+- **Scale:** art is drawn at **16×16 for the mage** (imps smaller, brutes and bloaters bigger,
+  bosses 32×32 to 48×48) and shown at **2×**. On-screen sizes and gameplay stay exactly as with
+  the placeholder shapes: the visible area and every range are unchanged.
+- **Two steps:**
+  - **M6a, interim art:** Claude draws simple pixel sprites in code (mage, all monsters, all 9
+    bosses, projectiles, explosions, chests, the three grounds with scattered details) so the
+    game looks like a game now.
+  - **M6b, real art:** the user picks packs; they replace the interim sprites one at a time.
+- **Art system:** one list (`src/config/art.ts`) says for every sprite whether it's interim
+  art or a file in `public/art/` (sprite sheet PNG + frame size, or Aseprite JSON). Swapping
+  in a pack means adding files and changing that list, never game code. Anything without a
+  file falls back to the interim art.
+- **Animation:** the mage has idle and walk and faces the way he moves. Monsters have a walk
+  cycle. Bosses have idle and glow during their windup. Projectiles flicker.
+- **The hero** is decided later. Once the main pack sets the style, he's commissioned to match
+  it, or a fitting character is found. Until then the interim mage stays.
 
 ## 12. Music and sound
 
@@ -324,7 +339,8 @@ Each one ends with something you can play.
 | M5b | Talent tree design | Design session with the user: rows, nodes, abilities (E/R/F), healing. Result goes into this spec |
 | M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) has its own build with all points, starting maxed |
 | M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
-| M6 | Art | Swap shapes for pixel art and VFX, including each map's ground |
+| M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
+| M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
 ## 14. Open questions
