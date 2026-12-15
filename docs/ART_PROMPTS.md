@@ -257,7 +257,7 @@ the ring centred in every frame, nothing else in the picture.
 Save it in `assets/source/` and run (or tell me):
 
 ```
-npm run sprite -- blast-wave --center --size 120 "assets/source/<blast wave image>.png:4"
+npm run sprite -- blast-wave --center --size 120 "assets/source/Pixel-Art Flaming Ring Sprite Sheet.png:4"
 ```
 
 ---
