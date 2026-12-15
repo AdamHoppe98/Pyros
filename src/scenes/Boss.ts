@@ -72,17 +72,10 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         g.fillStyle(TELEGRAPH_COLOR, alpha * 0.5).fillCircle(this.x, this.y, this.def.radius + 6);
         break;
       }
-      // No aim lines (removed at the user's request): the boss itself signals the shot.
-      case 'volley': {
-        // A ring tightening around the boss, like the Eruption cast.
-        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 10 + 30 * (1 - progress));
+      // Volley and nova have no tell (user's choice, 2026-12-15): the shots are slow enough to dodge.
+      case 'volley':
+      case 'nova':
         break;
-      }
-      case 'nova': {
-        // A ring growing out from the boss: shots are about to go every way.
-        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 20 + 40 * progress);
-        break;
-      }
     }
   }
 
