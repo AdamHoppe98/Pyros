@@ -15,7 +15,8 @@ import { drawBar, drawPanel } from './ui/Panel';
 import { COLOR, FILL, textStyle } from './ui/theme';
 
 const PANEL = { x: 560, y: 190, w: 560, h: 430 };
-const MAGE = { x: 300, y: 430, scale: 4 };
+/** The mage on the title screen: shown this many pixels tall, whatever his art's size. */
+const MAGE = { x: 300, y: 430, height: 150 };
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
 export class MenuScene extends Phaser.Scene {
@@ -105,7 +106,8 @@ export class MenuScene extends Phaser.Scene {
     ]);
     glow.setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, scale: 1.08, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    const mage = this.add.sprite(MAGE.x, MAGE.y, textureKeys.player).setScale(MAGE.scale);
+    const mage = this.add.sprite(MAGE.x, MAGE.y, textureKeys.player);
+    mage.setScale(MAGE.height / mage.height);
     playArt(mage, 'idle');
   }
 

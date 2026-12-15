@@ -341,6 +341,8 @@ How to get *good* assets (no quick fixes):
   the naming and size table.
 - **Animation:** the mage has idle and walk and faces the way he moves. Monsters have a walk
   cycle. Bosses have idle and glow during their windup. Projectiles flicker.
+- **The mage is shown at 48 × 48** (art 16×16 at 3×, or more detailed art scaled to fit), bigger than
+  his 32 px hitbox, so the hero reads well (user, 2026-12-15).
 - **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters
   (added in M6a after screenshots showed him getting lost among imps).
 - **Bosses** use three body templates (beast, caster, king) in each boss's colour.

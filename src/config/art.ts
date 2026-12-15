@@ -74,7 +74,8 @@ function groundArt(mapIndex: number): PixelArt {
 export const ART: readonly ArtEntry[] = [
   {
     key: textureKeys.player,
-    pixel: { art: S.MAGE, pixelSize: 2 },
+    // Shown at 48×48 (bigger than his 32 px hitbox) so the hero reads well in a crowd (user, 2026-12-15).
+    pixel: { art: S.MAGE, pixelSize: 3 },
     anims: [loop('idle', [0, 1], 4), loop('walk', [2, 3, 4, 5], 8)],
   },
   { key: textureKeys.monster('ghoul'), pixel: { art: S.GHOUL, pixelSize: 2 }, anims: [loop('walk', [0, 1], 5)] },

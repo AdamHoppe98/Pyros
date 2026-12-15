@@ -275,7 +275,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 
 | File | Frames | Art size per frame | Shown in game at |
 |---|---|---|---|
-| `player` | 6 (2 idle, 4 walk) | 16 × 16 | 32 × 32 |
+| `player` | 6 (2 idle, 4 walk) | 16 × 16 (or 32 × 32 for more detail) | 48 × 48 |
 | `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
 | `monster-imp` | 2 | 12 × 12 | 24 × 24 |
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |
