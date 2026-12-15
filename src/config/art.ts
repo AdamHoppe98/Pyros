@@ -26,10 +26,13 @@ export interface ArtEntry {
    * interim art's size: ground tiles and decorations.
    */
   freeSize?: boolean;
+  /** On-screen size (square) that a file's frames are fitted to, when it differs from the interim art's. */
+  fileSize?: number;
   anims?: AnimDef[];
 }
 
 const loop = (name: string, frames: number[], frameRate: number): AnimDef => ({ name, frames, frameRate, repeat: -1 });
+const once = (name: string, frames: number[], frameRate: number): AnimDef => ({ name, frames, frameRate, repeat: 0 });
 
 export const textureKeys = {
   player: 'player',
@@ -74,9 +77,19 @@ function groundArt(mapIndex: number): PixelArt {
 export const ART: readonly ArtEntry[] = [
   {
     key: textureKeys.player,
-    // Shown at 48×48 (bigger than his 32 px hitbox) so the hero reads well in a crowd (user, 2026-12-15).
+    // Shown 48 px tall (bigger than his 32 px hitbox) so the hero reads well in a crowd (user, 2026-12-15).
+    // Files from `npm run sprite -- player --size 32 --frame 40` have headroom for raised arms and
+    // leans: 40 px frames fitted to 60 keep the mage himself 48 tall.
     pixel: { art: S.MAGE, pixelSize: 3 },
-    anims: [loop('idle', [0, 1], 4), loop('walk', [2, 3, 4, 5], 8)],
+    fileSize: 60,
+    anims: [
+      loop('idle', [0, 1], 4),
+      loop('walk', [2, 3, 4, 5], 8),
+      once('cast', [6, 7, 8], 14),
+      once('castQuick', [7, 8], 20),
+      once('dash', [9, 10], 14),
+      once('blast', [11, 12, 13], 12),
+    ],
   },
   { key: textureKeys.monster('ghoul'), pixel: { art: S.GHOUL, pixelSize: 2 }, anims: [loop('walk', [0, 1], 5)] },
   { key: textureKeys.monster('imp'), pixel: { art: S.IMP, pixelSize: 2 }, anims: [loop('walk', [0, 1], 10)] },

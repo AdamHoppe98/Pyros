@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileFrameWidth, fileKeyFromPath, fileScale, isColorKey } from './files';
+import { fileFrameCount, fileFrameWidth, fileKeyFromPath, fileScale, framesAvailable, isColorKey } from './files';
 
 describe('fileKeyFromPath', () => {
   it('uses the file name without folder or extension', () => {
@@ -44,5 +44,34 @@ describe('isColorKey', () => {
     expect(isColorKey(250, 12, 245)).toBe(true);
     expect(isColorKey(200, 0, 200)).toBe(false);
     expect(isColorKey(255, 120, 255)).toBe(false);
+  });
+});
+
+describe('fileFrameCount', () => {
+  it('reads square frames from the image itself', () => {
+    expect(fileFrameCount(240, 40, 14, true)).toBe(6);
+    expect(fileFrameCount(560, 40, 14, true)).toBe(14);
+  });
+
+  it('uses the interim frame count when the image is not a row of squares', () => {
+    expect(fileFrameCount(31, 9, 1, true)).toBe(1);
+  });
+
+  it('never counts squares for sprites whose interim frames are not square (decorations, logo)', () => {
+    expect(fileFrameCount(24, 8, 1, false)).toBe(1);
+  });
+});
+
+describe('framesAvailable', () => {
+  it('keeps the frames the file has', () => {
+    expect(framesAvailable([2, 3, 4, 5], 6)).toEqual([2, 3, 4, 5]);
+  });
+
+  it('drops frames the file lacks', () => {
+    expect(framesAvailable([4, 5, 6, 7], 6)).toEqual([4, 5]);
+  });
+
+  it('shows frame 0 when the file has none of them', () => {
+    expect(framesAvailable([9, 10], 6)).toEqual([0]);
   });
 });

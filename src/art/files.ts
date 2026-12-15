@@ -25,3 +25,18 @@ export function fileScale(frameW: number, frameH: number, target: { w: number; h
 export function isColorKey(r: number, g: number, b: number): boolean {
   return r >= 235 && b >= 235 && g <= 40;
 }
+
+/**
+ * How many frames a file holds. For sprites with square frames (characters, monsters,
+ * bosses, effects) a row of squares is counted from the image, which is what
+ * `npm run sprite` writes; otherwise the file is assumed to match the interim art.
+ */
+export function fileFrameCount(imageWidth: number, imageHeight: number, interimFrames: number, squareFrames: boolean): number {
+  return squareFrames && imageHeight > 0 && imageWidth % imageHeight === 0 ? imageWidth / imageHeight : interimFrames;
+}
+
+/** An animation's frames that the texture actually has; frame 0 if none (e.g. art not made yet). */
+export function framesAvailable(frames: readonly number[], frameTotal: number): number[] {
+  const kept = frames.filter((f) => f < frameTotal);
+  return kept.length > 0 ? kept : [0];
+}

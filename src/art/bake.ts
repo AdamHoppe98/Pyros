@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ART, animKey, type ArtEntry } from '../config/art';
 import { ART_FILES } from './assetFiles';
-import { fileFrameWidth, fileScale, isColorKey } from './files';
+import { fileFrameCount, fileFrameWidth, fileScale, framesAvailable, isColorKey } from './files';
 import { TRANSPARENT, type PixelArt } from './pixel';
 
 const fileKey = (key: string) => `file:${key}`;
@@ -34,7 +34,8 @@ function buildFromFile(scene: Phaser.Scene, entry: ArtEntry): boolean {
   if (!scene.textures.exists(fileKey(entry.key))) return false;
   const source = scene.textures.get(fileKey(entry.key)).getSourceImage() as HTMLImageElement;
   const art = entry.pixel.art;
-  const frames = art.frames.length;
+  const interimSquare = art.frames[0]!.length === art.frames[0]![0]!.length;
+  const frames = fileFrameCount(source.width, source.height, art.frames.length, interimSquare && !entry.freeSize);
   const frameW = fileFrameWidth(source.width, frames);
   if (frameW === null) {
     console.warn(`${entry.key}.png is ${source.width}px wide, which doesn't split into ${frames} equal frames. Using the interim art.`);
@@ -42,7 +43,11 @@ function buildFromFile(scene: Phaser.Scene, entry: ArtEntry): boolean {
   }
   const frameH = source.height;
   const ps = entry.pixel.pixelSize;
-  const target = entry.freeSize ? null : { w: art.frames[0]![0]!.length * ps, h: art.frames[0]!.length * ps };
+  const target = entry.freeSize
+    ? null
+    : entry.fileSize
+      ? { w: entry.fileSize, h: entry.fileSize }
+      : { w: art.frames[0]![0]!.length * ps, h: art.frames[0]!.length * ps };
   const scale = fileScale(frameW, frameH, target, ps);
   const outW = Math.max(1, Math.round(frameW * scale));
   const outH = Math.max(1, Math.round(frameH * scale));
@@ -89,7 +94,8 @@ function createAnims(scene: Phaser.Scene, entry: ArtEntry): void {
     if (scene.anims.exists(key)) continue;
     scene.anims.create({
       key,
-      frames: scene.anims.generateFrameNumbers(entry.key, { frames: anim.frames }),
+      // A file may have fewer frames than the interim art (animations not drawn yet).
+      frames: scene.anims.generateFrameNumbers(entry.key, { frames: framesAvailable(anim.frames, scene.textures.get(entry.key).frameTotal - 1) }),
       frameRate: anim.frameRate,
       repeat: anim.repeat,
     });

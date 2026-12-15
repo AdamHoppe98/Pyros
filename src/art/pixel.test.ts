@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { circleGrid, mirror, outline, recolor, replaceRows, shiftDown, swapChars, validateArt, type PixelArt } from './pixel';
+import { circleGrid, mirror, outline, recolor, replaceRows, shiftDown, shiftRight, swapChars, validateArt, type PixelArt } from './pixel';
 
 describe('validateArt', () => {
   it('accepts frames of equal size whose characters are all in the palette', () => {
@@ -56,5 +56,11 @@ describe('outline', () => {
 
   it('only draws the border on empty pixels next to the shape (also diagonally)', () => {
     expect(outline(['a.', '..'], 'k')).toEqual(['kkk.', 'kak.', 'kkk.', '....']);
+  });
+});
+
+describe('shiftRight', () => {
+  it('moves the given rows right, dropping pixels at the edge', () => {
+    expect(shiftRight(['ab.', 'cd.', 'ef.'], 0, 1, 1)).toEqual(['.ab', '.cd', 'ef.']);
   });
 });

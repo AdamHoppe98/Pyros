@@ -118,6 +118,14 @@ export const TUNING = {
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,
   },
+  /** Spell casting (SPEC.md §5): shared cooldown so cast animations never overlap, and release timings. */
+  casting: {
+    globalCooldownSeconds: 0.5,
+    /** The Great Fireball leaves the hand on the throw frame, this long after the key press. */
+    greatFireballReleaseSeconds: 0.15,
+    /** The Blast Wave ring spawns once the fire is out at his feet. */
+    blastWaveReleaseSeconds: 0.25,
+  },
   fireblast: {
     rangePx: 300,
     damage: 30,

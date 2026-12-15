@@ -1,4 +1,4 @@
-import { circleGrid, mirror, outline, recolor, replaceRows, shade, swapChars, type PixelArt } from './pixel';
+import { circleGrid, mirror, outline, recolor, replaceRows, shade, shiftRight, swapChars, type PixelArt } from './pixel';
 
 // Interim pixel art (SPEC.md §11, M6a), drawn as text. Shown at 2× (bosses 2× or 3×).
 // Real art from packs replaces these through src/config/art.ts.
@@ -27,7 +27,51 @@ const MAGE_STEP_A = replaceRows(MAGE_BASE, { 14: '..kbk...kbk.....', 15: '..kk..
 const MAGE_STEP_B = replaceRows(MAGE_BASE, { 14: '....kbkbk.......', 15: '....kkkkk.......' });
 const FLICKER = { f: 'F', F: 'f' };
 
-/** Frames: 0–1 idle, 2–5 walk. */
+// Cast: pull the flame back, it swells, throw it (also Fireblast, quicker).
+const MAGE_CAST_PULL = replaceRows(MAGE_BASE, {
+  7: '...kRRRRrkkkk...',
+  8: '..kRRrRRRRRkFd..',
+  9: '..kRrrrRRRRkfF..',
+  10: '..kRrsrrRRRRk...',
+});
+const MAGE_CAST_SWELL = replaceRows(MAGE_BASE, {
+  6: '....kRRrhhhhk.d.',
+  7: '...kRRRRrkkkkdFd',
+  8: '..kRRrRRRRRkFfFd',
+  9: '..kRrrrRRRRkFffF',
+  10: '..kRrsrrRRRRkFFd',
+});
+const MAGE_CAST_THROW = replaceRows(MAGE_BASE, {
+  7: '...kRRRRrkkkk...',
+  8: '..kRRrRRRRRRk.dF',
+  9: '..kRrrrRRRRRRkFf',
+  10: '..kRrsrrRRRRk.dF',
+});
+// Dash: lean the upper body forward, then stretch out.
+const MAGE_LEAN = shiftRight(MAGE_BASE, 0, 9, 1);
+const MAGE_DASH = shiftRight(MAGE_STEP_B, 0, 11, 2);
+// Blast Wave: hands down, fire at the feet, then the burst.
+const MAGE_HANDS_DOWN = replaceRows(MAGE_BASE, {
+  7: '...kRRRRrkkkk...',
+  8: '..kRRrRRRRRk....',
+  9: '..kRrrrRRRRk....',
+  10: '..kRrsrrRRRRk...',
+  12: 'dkRsrrsrrRRkd...',
+  13: 'FkRrrrrrsRRkF...',
+});
+const MAGE_FEET_FIRE = replaceRows(MAGE_HANDS_DOWN, {
+  14: 'dFkbkdFkbkFd....',
+  15: 'FfFkFfFkkFfF....',
+});
+const MAGE_BURST = replaceRows(MAGE_HANDS_DOWN, {
+  11: 'd.kRrrsrrrRRk.d.',
+  12: 'FdkRsrrsrrRRkdF.',
+  13: 'fFkRrrrrrsRRkFf.',
+  14: 'FfFbkdFfFkFfFd..',
+  15: 'dFfFfFfFfFfFfd..',
+});
+
+/** Frames (SPEC.md §5): 0–1 idle, 2–5 walk, 6–8 cast, 9–10 dash, 11–13 Blast Wave. */
 export const MAGE: PixelArt = {
   palette: {
     k: 0x120a06, R: 0x7a5a4c, r: 0x4e3a32, s: 0xf06a2a, h: 0x0e0806, e: 0xffd34d,
@@ -40,6 +84,14 @@ export const MAGE: PixelArt = {
     swapChars(MAGE_BASE, FLICKER),
     MAGE_STEP_B,
     MAGE_BASE,
+    MAGE_CAST_PULL,
+    MAGE_CAST_SWELL,
+    MAGE_CAST_THROW,
+    MAGE_LEAN,
+    MAGE_DASH,
+    MAGE_HANDS_DOWN,
+    MAGE_FEET_FIRE,
+    MAGE_BURST,
   ],
 };
 

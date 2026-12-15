@@ -36,6 +36,19 @@ describe('tuning', () => {
     expect(TUNING.fireblast.damage).toBeGreaterThanOrEqual(Math.round(ghoulAt8Min));
   });
 
+  it('a cast finishes (releases) within the global cooldown, so casts never overlap', () => {
+    const { globalCooldownSeconds, greatFireballReleaseSeconds, blastWaveReleaseSeconds } = TUNING.casting;
+    expect(greatFireballReleaseSeconds).toBeLessThan(globalCooldownSeconds);
+    expect(blastWaveReleaseSeconds).toBeLessThan(globalCooldownSeconds);
+  });
+
+  it('the global cooldown is shorter than every spell cooldown', () => {
+    const { globalCooldownSeconds } = TUNING.casting;
+    for (const cd of [TUNING.greatFireball.cooldownSeconds - 3 * TUNING.talents.quickFuseSecondsPerPoint, TUNING.fireblast.cooldownSeconds, TUNING.blastWave.cooldownSeconds]) {
+      expect(globalCooldownSeconds).toBeLessThan(cd);
+    }
+  });
+
   it('every boss gives XP', () => {
     for (const map of MAPS) for (const boss of map.bosses) expect(boss.xp).toBeGreaterThan(0);
   });

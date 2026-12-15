@@ -1,90 +1,121 @@
 #!/usr/bin/env node
-// Clean up an AI-made sprite sheet for the game (docs/ART_PROMPTS.md):
-//   npm run sprite -- <input.png> <name> --frames <n> --size <pixels>
-// Splits the image into <n> frames side by side, crops the empty space (the same crop for
-// every frame, so the animation doesn't jump), snaps the art to a clean pixel grid <size>
-// pixels tall (each cell takes its most common colour), makes every pixel fully visible or
-// fully transparent (magenta counts as transparent), and writes assets/sprites/<name>.png.
+// Clean up AI-made sprite sheets for the game (docs/ART_PROMPTS.md):
+//
+//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames> [<sheet.png:frames> …]
+//
+// Each sheet holds <frames> frames side by side. All frames of all sheets end up in one strip
+// of square frames, <frame> pixels each (default: <size>), written to assets/sprites/<name>.png.
+//
+// - The first sheet sets the scale: its art is snapped to a grid <size> pixels tall.
+//   Later sheets use the same scale, so the character stays the same size across them.
+// - Every sheet is lined up by the character's feet: the bottom of the art sits on the same
+//   line, and the middle of the lowest quarter (robe, feet) sits in the middle of the frame.
+//   So separate images (idle, cast, dash …) don't make the character jump.
+// - Each output pixel takes the most common colour of its cell; pixels are fully visible or
+//   fully transparent (half-transparent AI pixels and magenta become clean).
 import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 
 const args = process.argv.slice(2);
-const flag = (name, fallback) => {
+const flag = (name) => {
   const i = args.indexOf(`--${name}`);
-  return i >= 0 ? Number(args[i + 1]) : fallback;
+  return i >= 0 ? Number(args[i + 1]) : undefined;
 };
-const [input, name] = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
-const frames = flag('frames', 1);
-const size = flag('size', 32);
-if (!input || !name) {
-  console.error('Usage: npm run sprite -- <input.png> <name> --frames <n> --size <pixels tall>');
+const positional = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
+const [name, ...sheetArgs] = positional;
+const size = flag('size') ?? 32;
+const frame = flag('frame') ?? size;
+if (!name || sheetArgs.length === 0 || frame < size) {
+  console.error('Usage: npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames> [<sheet.png:frames> …]');
+  console.error('Example: npm run sprite -- player --size 32 --frame 40 "assets/source/idle.png:6" "assets/source/cast.png:3"');
   process.exit(1);
 }
 
-const src = PNG.sync.read(fs.readFileSync(input));
-const { width: W, height: H, data } = src;
-if (W % frames !== 0) console.warn(`Warning: ${W}px doesn't split evenly into ${frames} frames; the last pixels are dropped.`);
-const fw = Math.floor(W / frames);
-
-const at = (x, y) => (y * W + x) * 4;
-const isMagenta = (i) => data[i] >= 235 && data[i + 2] >= 235 && data[i + 1] <= 40;
-const solid = (x, y) => {
-  const i = at(x, y);
-  return data[i + 3] >= 128 && !isMagenta(i);
-};
-
-// One crop box around the art in every frame.
-let x0 = fw, y0 = H, x1 = -1, y1 = -1;
-for (let f = 0; f < frames; f++) {
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < fw; x++) {
-      if (!solid(f * fw + x, y)) continue;
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-    }
+const sheets = sheetArgs.map((arg) => {
+  const m = arg.match(/^(.*):(\d+)$/);
+  if (!m) {
+    console.error(`"${arg}": add the number of frames after a colon, e.g. "${arg}:6"`);
+    process.exit(1);
   }
+  const png = PNG.sync.read(fs.readFileSync(m[1]));
+  return { file: m[1], frames: Number(m[2]), png };
+});
+
+function analyse(sheet) {
+  const { width: W, height: H, data } = sheet.png;
+  if (W % sheet.frames !== 0) console.warn(`${sheet.file}: ${W}px doesn't split evenly into ${sheet.frames} frames; the last pixels are dropped.`);
+  const fw = Math.floor(W / sheet.frames);
+  const at = (x, y) => (y * W + x) * 4;
+  const solid = (x, y) => {
+    const i = at(x, y);
+    const magenta = data[i] >= 235 && data[i + 2] >= 235 && data[i + 1] <= 40;
+    return data[i + 3] >= 128 && !magenta;
+  };
+  let x0 = fw, y0 = H, x1 = -1, y1 = -1;
+  for (let f = 0; f < sheet.frames; f++)
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < fw; x++)
+        if (solid(f * fw + x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) { console.error(`${sheet.file}: no visible pixels.`); process.exit(1); }
+  // Horizontal anchor: the middle of the art in the lowest quarter (robe and feet), over all frames.
+  const xs = [];
+  const footTop = y1 - Math.floor((y1 - y0 + 1) / 4);
+  for (let f = 0; f < sheet.frames; f++)
+    for (let y = footTop; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (solid(f * fw + x, y)) xs.push(x);
+  xs.sort((a, b) => a - b);
+  return { ...sheet, W, H, data, fw, at, solid, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1 };
 }
-if (x1 < 0) { console.error('The image has no visible pixels.'); process.exit(1); }
-const boxW = x1 - x0 + 1, boxH = y1 - y0 + 1;
 
-// The art fills <size> rows; columns follow its proportions; the frame is padded to a square.
-const cell = boxH / size;
-const cols = Math.min(size, Math.max(1, Math.round(boxW / cell)));
-const out = new PNG({ width: size * frames, height: size });
-const padX = Math.floor((size - cols) / 2);
+const analysed = sheets.map(analyse);
+const first = analysed[0];
+const cell = (first.box.y1 - first.box.y0 + 1) / size; // source pixels per art pixel
+const totalFrames = analysed.reduce((n, s) => n + s.frames, 0);
+const out = new PNG({ width: frame * totalFrames, height: frame });
+const baseRow = Math.round((frame + size) / 2); // the character's feet land on this row
+const midCol = frame / 2;
 
-for (let f = 0; f < frames; f++) {
-  for (let cy = 0; cy < size; cy++) {
-    for (let cx = 0; cx < cols; cx++) {
-      // Most common colour in the cell (quantised a little so near-equal pixels count together).
-      const counts = new Map();
-      let total = 0, visible = 0;
-      const sx0 = Math.floor(x0 + cx * cell), sx1 = Math.floor(x0 + (cx + 1) * cell);
-      const sy0 = Math.floor(y0 + cy * cell), sy1 = Math.floor(y0 + (cy + 1) * cell);
-      for (let y = sy0; y < sy1 && y < H; y++) {
-        for (let x = sx0; x < sx1 && x < fw; x++) {
-          total++;
-          if (!solid(f * fw + x, y)) continue;
-          visible++;
-          const i = at(f * fw + x, y);
-          const key = ((data[i] >> 3) << 10) | ((data[i + 1] >> 3) << 5) | (data[i + 2] >> 3);
-          const c = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
-          c.n++; c.r += data[i]; c.g += data[i + 1]; c.b += data[i + 2];
-          counts.set(key, c);
+let outFrame = 0;
+for (const s of analysed) {
+  for (let f = 0; f < s.frames; f++, outFrame++) {
+    for (let cy = 0; cy < frame; cy++) {
+      for (let cx = 0; cx < frame; cx++) {
+        const sx0 = Math.floor(s.anchorX + (cx - midCol) * cell);
+        const sy0 = Math.floor(s.baseY - (baseRow - cy) * cell);
+        const sx1 = Math.floor(s.anchorX + (cx + 1 - midCol) * cell);
+        const sy1 = Math.floor(s.baseY - (baseRow - cy - 1) * cell);
+        const counts = new Map();
+        let total = 0, visible = 0;
+        for (let y = Math.max(0, sy0); y < Math.min(s.H, sy1); y++) {
+          for (let x = Math.max(0, sx0); x < Math.min(s.fw, sx1); x++) {
+            total++;
+            if (!s.solid(f * s.fw + x, y)) continue;
+            visible++;
+            const i = s.at(f * s.fw + x, y);
+            const key = ((s.data[i] >> 3) << 10) | ((s.data[i + 1] >> 3) << 5) | (s.data[i + 2] >> 3);
+            const c = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+            c.n++; c.r += s.data[i]; c.g += s.data[i + 1]; c.b += s.data[i + 2];
+            counts.set(key, c);
+          }
         }
+        if (total === 0 || visible * 2 < total) continue; // mostly empty: transparent
+        const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
+        const o = (cy * frame * totalFrames + outFrame * frame + cx) * 4;
+        out.data[o] = Math.round(best.r / best.n);
+        out.data[o + 1] = Math.round(best.g / best.n);
+        out.data[o + 2] = Math.round(best.b / best.n);
+        out.data[o + 3] = 255;
       }
-      const o = ((cy * size * frames) + f * size + padX + cx) * 4;
-      if (visible * 2 < total || counts.size === 0) continue; // mostly empty: transparent
-      const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
-      out.data[o] = Math.round(best.r / best.n);
-      out.data[o + 1] = Math.round(best.g / best.n);
-      out.data[o + 2] = Math.round(best.b / best.n);
-      out.data[o + 3] = 255;
     }
   }
 }
 
 const dest = path.join('assets', 'sprites', `${name}.png`);
 fs.writeFileSync(dest, PNG.sync.write(out));
-console.log(`${input}: ${frames} frames, art ${boxW}×${boxH}px → ${cols}×${size} art pixels (one art pixel ≈ ${cell.toFixed(1)}px)`);
-console.log(`Wrote ${dest} (${size * frames}×${size}). Check it at http://localhost:5173/?art`);
+for (const s of analysed) {
+  const { x0, y0, x1, y1 } = s.box;
+  console.log(`${s.file}: ${s.frames} frames, art ${x1 - x0 + 1}×${y1 - y0 + 1}px → about ${Math.round((x1 - x0 + 1) / cell)}×${Math.round((y1 - y0 + 1) / cell)} art pixels`);
+}
+console.log(`One art pixel ≈ ${cell.toFixed(1)}px. Wrote ${dest}: ${totalFrames} frames of ${frame}×${frame}.`);
+console.log('Check it at http://localhost:5173/?art');

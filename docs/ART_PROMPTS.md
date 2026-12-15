@@ -95,6 +95,65 @@ Same character, same size (16x16), same palette, same outline. Make a sprite she
      Body bobs 1 pixel. The hand flame keeps burning.
 ```
 
+### The mage's spell animations (post these in the same chat as the mage)
+
+Post these **in the chat where you made the mage**, one at a time, so he stays the same. Each
+reply should be one image with the frames side by side, like the first sheet.
+
+**First message (paste once, before the three below):**
+```
+Great, that's the mage. Now I need more animation sheets of the SAME character. For every
+sheet keep exactly the same: character design, colours, pixel size, outline, scale and
+facing direction (right), the same frame size as the sheet you made, frames side by side
+in one row, transparent background, and the character standing on the same ground line in
+every frame (his feet at the same height). Only his pose changes. I'll ask for one sheet
+at a time.
+```
+
+**1. Casting a fireball (3 frames)**
+```
+Sheet 1: CASTING, 3 frames side by side.
+1) He pulls his burning hand back towards his chest; the flame shrinks and glows hotter.
+2) The flame swells in his hand into a bigger ball of fire, bright yellow core, his whole
+   body tensed, leaning back slightly.
+3) He thrusts his arm forward and throws: the arm is stretched out to the right, the
+   fireball leaving his open palm, a short trail of sparks behind it.
+```
+
+**2. Dash (2 frames)**
+```
+Sheet 2: DASH, 2 frames side by side.
+1) He leans hard forward to the right, about to burst into motion; robe pulled back
+   behind him, the hand flame streaming backwards.
+2) Mid-dash: body stretched forward and low, robe and hood flowing straight back, a trail
+   of fire and embers behind his feet.
+```
+
+**3. Blast Wave (3 frames)**
+```
+Sheet 3: BLAST WAVE, 3 frames side by side.
+1) He thrusts BOTH hands down towards the ground at his sides, palms down, body bent over.
+2) Fire bursts up from the ground around his feet, flames licking at his robe.
+3) The fire erupts outward in a low ring around him; he's crouched in the middle of it,
+   hands still pressed down.
+```
+
+Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`,
+`mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
+
+```
+npm run sprite -- player --size 32 --frame 40 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6" "assets/source/mage-cast.png:3" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
+```
+
+The order matters (idle/walk, cast, dash, Blast Wave). The tool lines all sheets up by his feet
+and keeps the scale of the first sheet, so he doesn't jump between animations. Animations you
+haven't made yet just show him standing.
+
+**Optional, for a real walk:** the first sheet's frames are all standing poses, so he sways when
+he walks. For a proper walk cycle, ask for "Sheet: WALK, 4 frames side by side: right foot
+forward, passing, left foot forward, passing; the robe swings, the body bobs one pixel" and put
+it in the command in place of the first sheet's frames 3–6 (ask me and I'll set that up).
+
 ---
 
 ## Monsters
@@ -243,16 +302,19 @@ empty space around the sprite, no clean pixel grid, and half-transparent pixels.
 fixes all three and saves the result in the right place under the right name:
 
 ```
-npm run sprite -- "assets/source/<your image>.png" <name> --frames <frames> --size <pixels>
+npm run sprite -- <name> --size <pixels> "assets/source/<your image>.png:<frames>"
 ```
 
 - `<name>`: the file name from the table below, without `.png` (e.g. `player`, `monster-imp`).
-- `--frames`: how many frames sit side by side in your image.
+- `:<frames>` after the image: how many frames sit side by side in it. You can list several
+  images; their frames are joined in that order and lined up by the character's feet.
 - `--size`: how many pixels tall the art should be. Use the "art size" from the table, or
-  double it for more detail (the mage was made with `--size 32`).
+  double it for more detail.
+- `--frame` (optional): the frame size, if the art needs room around it (the mage uses 40).
 - Keep your original images in `assets/source/`. The game only reads `assets/sprites/`.
 
-Example (the mage): `npm run sprite -- "assets/source/Hooded Mage Flame Animation Spritesheet.png" player --frames 6 --size 32`
+Example (the mage, see "The mage's spell animations" for all his sheets):
+`npm run sprite -- player --size 32 --frame 40 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6"`
 
 **Images that are already clean pixel art** go straight in:
 
@@ -275,7 +337,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 
 | File | Frames | Art size per frame | Shown in game at |
 |---|---|---|---|
-| `player` | 6 (2 idle, 4 walk) | 16 × 16 (or 32 × 32 for more detail) | 48 × 48 |
+| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 40 × 40 frames (use the command above) | 48 tall |
 | `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
 | `monster-imp` | 2 | 12 × 12 | 24 × 24 |
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |

@@ -101,3 +101,8 @@ export function outline(frame: string[], char: string): string[] {
   }
   return rows;
 }
+
+/** Move rows `from`..`to` (inclusive) `n` pixels right, e.g. a body leaning forward. */
+export function shiftRight(frame: string[], from: number, to: number, n: number): string[] {
+  return frame.map((row, i) => (i < from || i > to ? row : (TRANSPARENT.repeat(n) + row).slice(0, row.length)));
+}

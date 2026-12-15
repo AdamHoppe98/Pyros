@@ -84,6 +84,10 @@ export class GameScene extends Phaser.Scene {
   private lastDashAt = 0;
   private dashUntil = 0;
   private lastGreatFireballAt = 0;
+  /** When the last spell (Q, E, F) was cast: the global cooldown runs from here. */
+  private lastCastAt = 0;
+  /** A cast or dash animation owns the mage's sprite until this time (ms). */
+  private actionUntil = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
   private kills = 0;
   /** XP earned this run, before the loss penalty. */
@@ -105,6 +109,8 @@ export class GameScene extends Phaser.Scene {
     this.lastDashAt = -Infinity;
     this.dashUntil = 0;
     this.lastGreatFireballAt = -Infinity;
+    this.lastCastAt = -Infinity;
+    this.actionUntil = 0;
     this.lastFireblastAt = -Infinity;
     this.lastBlastWaveAt = -Infinity;
     this.wave = null;
@@ -243,7 +249,8 @@ export class GameScene extends Phaser.Scene {
 
     this.player.setAlpha(1);
     this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
-    // Walk or idle, facing the way he moves (the art faces right).
+    // Walk or idle, facing the way he moves (the art faces right), unless a cast or dash is playing.
+    if (now < this.actionUntil) return;
     playArt(this.player, input.lengthSq() > 0 ? 'walk' : 'idle');
     if (input.x !== 0) this.player.setFlipX(input.x < 0);
   }
@@ -255,6 +262,9 @@ export class GameScene extends Phaser.Scene {
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
     this.leaveAfterimage();
+    // Lean then stretch out: the animation plays as the dash moves, with no delay before it.
+    if (this.facing.x !== 0) this.player.setFlipX(this.facing.x < 0);
+    this.playAction('dash');
     if (this.talents.dashShield > 0) this.vitals = addShield(this.vitals, this.talents.dashShield); // Flame Guard
     this.events.emit(GameEvent.DashUsed);
   }
@@ -560,21 +570,45 @@ export class GameScene extends Phaser.Scene {
 
   /** Q: a big piercing fireball, auto-aimed like the normal one, or straight ahead when nothing is in range. */
   private tryGreatFireball(now: number): void {
-    const stats = TUNING.greatFireball;
-    if (this.ended || !isReady(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) return;
+    if (!this.canCast(now) || !isReady(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) return;
+    this.lastGreatFireballAt = now;
+    this.lastCastAt = now;
+    this.playAction('cast');
+    // He pulls the flame back and swells it; the orb leaves on the throw, aimed at that moment.
+    this.time.delayedCall(TUNING.casting.greatFireballReleaseSeconds * 1000, () => this.releaseGreatFireball());
+  }
+
+  private releaseGreatFireball(): void {
+    if (this.ended) return;
     const orb = this.greatFireballs.get() as Projectile | null;
     if (!orb) return;
-
+    const stats = TUNING.greatFireball;
     const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
     const angle = target
       ? Math.atan2(target.y - this.player.y, target.x - this.player.x)
       : Math.atan2(this.facing.y, this.facing.x);
+    this.faceTowards(Math.cos(angle));
 
     orb.setTexture(Tex.GreatFireball).setDepth(8);
-    orb.launch(this.player, angle, now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
+    orb.launch(this.player, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
     if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
-    this.lastGreatFireballAt = now;
     this.events.emit(GameEvent.GreatFireballCast);
+  }
+
+  /** Spells (Q, E, F) share a global cooldown so their animations never overlap. The dash doesn't. */
+  private canCast(now: number): boolean {
+    return !this.ended && isReady(now / 1000, this.lastCastAt / 1000, TUNING.casting.globalCooldownSeconds);
+  }
+
+  /** Play a cast or dash animation; walk and idle wait until it's done. */
+  private playAction(name: string): void {
+    const ms = playArt(this.player, name, true);
+    this.actionUntil = this.time.now + ms;
+  }
+
+  /** Turn the mage to throw at something on his left or right. */
+  private faceTowards(dx: number): void {
+    if (Math.abs(dx) > 0.01) this.player.setFlipX(dx < 0);
   }
 
   // ── Talent abilities and effects ──────────────────────────────────────
@@ -582,7 +616,7 @@ export class GameScene extends Phaser.Scene {
   /** E: instant blast on one enemy in short range (boss first); Chain Blast adds a second target. */
   private tryFireblast(now: number): void {
     const { rangePx, damage, cooldownSeconds } = TUNING.fireblast;
-    if (this.ended || !this.talents.fireblast || !isReady(now / 1000, this.lastFireblastAt / 1000, cooldownSeconds)) return;
+    if (!this.talents.fireblast || !this.canCast(now) || !isReady(now / 1000, this.lastFireblastAt / 1000, cooldownSeconds)) return;
     const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
     if (!target) return; // nothing in range: keep the cooldown
     const second = this.talents.chainBlast
@@ -590,6 +624,9 @@ export class GameScene extends Phaser.Scene {
       : null;
 
     this.lastFireblastAt = now;
+    this.lastCastAt = now;
+    this.faceTowards(target.x - this.player.x);
+    this.playAction('castQuick');
     for (const t of second ? [target, second] : [target]) {
       this.explosion(t.x, t.y);
       this.damageEnemy(t, damage * this.talents.fireblastDamageMult);
@@ -597,12 +634,17 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.FireblastCast);
   }
 
-  /** F: a ring of fire spreads from where you stand; see updateBlastWave. */
+  /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
   private tryBlastWave(now: number): void {
-    if (this.ended || !this.talents.blastWave || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
+    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
     this.lastBlastWaveAt = now;
-    this.wave = { x: this.player.x, y: this.player.y, startedAt: now, hit: new Set() };
-    this.events.emit(GameEvent.BlastWaveCast);
+    this.lastCastAt = now;
+    this.playAction('blast');
+    this.time.delayedCall(TUNING.casting.blastWaveReleaseSeconds * 1000, () => {
+      if (this.ended) return;
+      this.wave = { x: this.player.x, y: this.player.y, startedAt: this.time.now, hit: new Set() };
+      this.events.emit(GameEvent.BlastWaveCast);
+    });
   }
 
   private updateBlastWave(now: number): void {
@@ -758,6 +800,8 @@ export class GameScene extends Phaser.Scene {
 
   private updateHud(now: number): void {
     const boss = this.activeBoss();
+    // Spell boxes also dim during the global cooldown.
+    const gcd = cooldownProgress(now / 1000, this.lastCastAt / 1000, TUNING.casting.globalCooldownSeconds);
     this.hud.update({
       clock: this.run.clock,
       kills: this.kills,
@@ -774,12 +818,12 @@ export class GameScene extends Phaser.Scene {
       runXp: this.runXp,
       abilities: [
         { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
-        { key: 'Q', ready: cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds) },
+        { key: 'Q', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) },
         ...(this.talents.fireblast
-          ? [{ key: 'E', ready: cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds) }]
+          ? [{ key: 'E', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds)) }]
           : []),
         ...(this.talents.blastWave
-          ? [{ key: 'F', ready: cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds) }]
+          ? [{ key: 'F', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) }]
           : []),
       ],
     });
