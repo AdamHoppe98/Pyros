@@ -272,6 +272,21 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 4. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 5. **Results** screen.
 
+**Look of all screens (M6c, decided with the user 2026-12-15):**
+- **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
+  and the mage stands on the left in his glow. "PYROS" is a pixel-art logo in fire colours.
+- Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
+  it, a ▶ marker, and brighter text.
+- **Pixel font everywhere** (Pixelify Sans, OFL licence, bundled so it works offline), the HUD too.
+- **Talent screen:** talents as framed cards. Points shown as pips (●●○), abilities (1-point
+  talents) with a gold frame, locked rows clearly marked with what opens them, and a larger
+  description panel.
+- **Difficulty screen:** each setting shows its step as pips, and the XP multiplier is shown large.
+- **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
+  large type, then an **animated XP bar**: it starts where you were, fills with what you gained,
+  and on each level-up the level number pops in and the bar starts over, until it stops at your
+  new progress. A newly unlocked map gets its own banner. Play again / Menu as buttons.
+
 ## 9. Difficulty settings (start screen)
 
 Five steps each (Very low, Low, Normal, High, Very high), Normal by default:
@@ -351,6 +366,7 @@ Each one ends with something you can play.
 | M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) has its own build with all points, starting maxed |
 | M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
+| M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
