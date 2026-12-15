@@ -109,6 +109,53 @@ A slow player runs out of time.
 A results screen shows win or loss, time survived, kills, bosses killed, XP earned,
 and any levels gained. Then you go back to the start screen.
 
+### 4.6 Maps
+
+Requested by the user on 2026-12-15. Values marked [P] are proposals.
+
+**Progression**
+- There are **3 maps**, played in order. **Winning a run on a map unlocks the next one**, at any
+  level. Map 1 is open from the start.
+- On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. Locked maps
+  show "Win <previous map> to unlock". The choice is saved.
+- Test mode (`?test`) has every map unlocked.
+- The run works the same on every map: clock, 3 bosses, the third one wins. Chests too.
+
+**What changes per map**
+
+| | Map 1: **Ashen Fields** [P] | Map 2: **Cinder Marsh** [P] | Map 3: **Obsidian Keep** [P] |
+|---|---|---|---|
+| Ground | brown (today's) | dark green-brown [P] | dark grey-purple [P] |
+| Monster HP | ×1 | ×1.3 [P] | ×1.7 [P] |
+| Spawn rate | ×1 | ×1.25 [P] | ×1.5 [P] |
+| Boss HP | ×1 | ×1.4 [P] | ×1.9 [P] |
+| XP | ×1 | ×1.5 | ×2 |
+| New monster | (none) | **Spitter** | **Bloater** |
+| Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] |
+
+- The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
+  before the loss penalty.
+- Difficulty settings stack on top of the map (multiplied).
+
+**New monsters** (each one also appears on the maps after it)
+- **Spitter** (map 2+) [P]: keeps about 300 px away and spits a slow, dodgeable projectile
+  (8 damage) every 2.5 s. 25 HP, normal speed. It's the ranged monster the spec planned "for later":
+  it punishes standing still.
+- **Bloater** (map 3+) [P]: slow, 40 HP. When it dies it **bursts** after a short red warning
+  ring (0.5 s), dealing 20 damage within 90 px, to you only. Kill it from range, or step away.
+
+**Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
+
+| | Map 1 (today) | Map 2 [P] | Map 3 [P] |
+|---|---|---|---|
+| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup | **The Sorcerer**: wide 7-shot volleys and 20-shot novas, faster projectiles |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys and big novas, summons spitters at 50% | **The Pyre King**: every attack, fast, summons at 66% and 33% |
+
+- Every boss keeps the rule that each attack is telegraphed and dodgeable. To remix them,
+  bosses can override the shared attack values (windup time, volley size and spread, nova
+  size, projectile speed) and choose which monster they summon.
+
 ## 5. The player
 
 - **Look:** semi-burnt clothes, hunched walk, flaming hands. HP bar (with the shield overlay) right under the sprite.
@@ -223,7 +270,7 @@ It applies to the run's XP before the loss penalty.
 
 ## 10. Save data
 
-- Stored in `localStorage`: lifetime XP, difficulty settings and spent talent points (save version 3). Best results come later.
+- Stored in `localStorage`: lifetime XP, difficulty settings, spent talent points (save version 3), and from M5d the highest unlocked map and the chosen map (version 4). Best results come later.
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
 - Versioned format, so later changes can migrate old saves instead of wiping them.
 - A "Reset Progress" button with a confirm step. It clears level, XP and talents and keeps the difficulty settings.
@@ -263,7 +310,8 @@ Each one ends with something you can play.
 | M5a | Content | Imp and Brute, chests and shield, balance pass for "barely winnable at level 1" |
 | M5b | Talent tree design | Design session with the user: rows, nodes, abilities (E/R/F), healing. Result goes into this spec |
 | M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) has its own build with all points, starting maxed |
-| M6 | Art | Swap shapes for pixel art and VFX |
+| M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
+| M6 | Art | Swap shapes for pixel art and VFX, including each map's ground |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
 ## 14. Open questions
