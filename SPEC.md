@@ -90,7 +90,8 @@ A slow player runs out of time.
 - Boss attacks that hit hard are **telegraphed** so you can dodge them:
   - Charge: a steady red lane on the ground in the charge direction, and an orange line growing
     from the boss along it. When the line reaches the end of the lane, the boss charges (2026-12-15).
-  - Eruption: the circles themselves, each with a growing middle, plus a ring on the boss.
+  - Eruption: only the circles themselves, each with a growing middle. No charge-up on the boss
+    (removed at the user's request on 2026-12-15).
   - **Volley and nova have no tell** (user's choice on 2026-12-15, "let's try without"). The boss
     still stands still for its windup, and the projectiles are slow enough to dodge on sight.
 - **[PROPOSAL]** for the first three:
@@ -159,8 +160,8 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 | Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 25 damage) |
 | Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% |
 
-- **Eruption** (new attack, requested 2026-12-15): after the boss winds up (a shrinking ring
-  around it), red circles appear around you: one right on top of you, **one about 220 px ahead**
+- **Eruption** (new attack, requested 2026-12-15): after the boss's windup (no visible charge-up),
+  red circles appear around you: one right on top of you, **one about 220 px ahead**
   along the way you're moving (where running straight on takes you), **one about 150 px behind**
   (where a straight dash back lands you), and the rest scattered within about 260 px. Standing
   still, "ahead" is the way you last faced. Safe ground is to the side, so you have to think

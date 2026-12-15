@@ -42,12 +42,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     return out.fire;
   }
 
-  /** Red warnings on the ground while the boss winds up, so every attack can be dodged. */
+  /** Warnings while the boss winds up. Only the charge has one (SPEC.md §4.3). */
   drawTelegraph(g: Phaser.GameObjects.Graphics): void {
     if (this.brain.phase !== 'windup' || !this.brain.attack) return;
     const rules = this.attackRules();
     const progress = this.brain.phaseTime / rules.windupSeconds;
-    const alpha = 0.15 + 0.35 * progress;
     const aim = this.brain.aimAngle;
 
     switch (this.brain.attack) {
@@ -71,15 +70,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         g.lineStyle(6, CHARGE_LINE_COLOR, 0.9).lineBetween(this.x, this.y, this.x + dir.x * length * reach, this.y + dir.y * length * reach);
         break;
       }
-      case 'zones': {
-        // Eruption: the boss gathers fire; the circles themselves appear around the player.
-        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 10 + 30 * (1 - progress));
-        g.fillStyle(TELEGRAPH_COLOR, alpha * 0.5).fillCircle(this.x, this.y, this.def.radius + 6);
-        break;
-      }
-      // Volley and nova have no tell (user's choice, 2026-12-15): the shots are slow enough to dodge.
+      // No tell on the boss for these (user's choice, 2026-12-15). Volley and nova shots are slow
+      // enough to dodge on sight; Eruption's circles carry their own warning (the growing middle).
       case 'volley':
       case 'nova':
+      case 'zones':
         break;
     }
   }
