@@ -3,6 +3,7 @@ import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
 import { attackAngles, createBrain, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
+import { centerCircle, playArt } from './body';
 
 export type { BossDef };
 
@@ -25,7 +26,9 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.maxHp = Math.round(def.hp * hpMultiplier);
     this.hp = this.maxHp;
     this.brain = createBrain();
-    this.setCircle(def.radius).setCollideWorldBounds(true).setDepth(9);
+    centerCircle(this, def.radius);
+    this.setCollideWorldBounds(true).setDepth(9);
+    playArt(this, 'idle');
     this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
   }
 

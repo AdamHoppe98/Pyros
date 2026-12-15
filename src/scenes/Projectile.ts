@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
+import { centerCircle, playArt } from './body';
 
 /** A pooled projectile: the player's fireballs and the bosses' shots. */
-export class Projectile extends Phaser.Physics.Arcade.Image {
+export class Projectile extends Phaser.Physics.Arcade.Sprite {
   damage = 0;
   /** Aimed at the boss: flies through monsters so it always reaches the boss. */
   piercesMonsters = false;
@@ -15,7 +16,8 @@ export class Projectile extends Phaser.Physics.Arcade.Image {
   launch(from: { x: number; y: number }, angle: number, now: number,
     stats: { speed: number; damage: number; lifetimeSeconds: number; radius: number }): void {
     this.enableBody(true, from.x, from.y, true, true);
-    this.setCircle(stats.radius);
+    centerCircle(this, stats.radius);
+    playArt(this, 'fx');
     // Phaser 4.3 bug: an overlap between two circles whose boxes touch but circles don't
     // runs a real collision and changes both velocities (World.separateCircle). Projectiles
     // never need separating, so opt out; the overlap callbacks still fire.

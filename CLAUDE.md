@@ -25,6 +25,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 ## Commands
 
 - `npm run dev`: start the dev server (http://localhost:5173)
+  - Add `?art` to see every sprite and animation in a gallery (dev only).
   - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`). Test mode plays a separate talent build with all 29 points (edit it on the talent screen, "Max all" fills it), stored under `pyros.testTalents` so the real save is never touched. A fresh test build starts maxed, so new abilities are available in test mode by default; abilities always follow the build.
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building
@@ -40,7 +41,9 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
 - `src/config/maps.ts`: the maps (scaling, monster mix, each map's 3 bosses and their attack overrides)
 - `src/config/talentTree.ts`: talent layout and texts
-- `src/config/tuning.ts`: every other balance number. `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
+- `src/config/tuning.ts`: every other balance number.
+- `src/config/art.ts`: the art list. Every sprite's interim pixel art, its animations, and (later) the pack file that replaces it
+- `src/art/`: interim pixel art written as text (`sprites.ts`), helpers (`pixel.ts`) and baking into textures (`bake.ts`) `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
 - `public/`: static files served as-is (sprites and audio go here later)
 - `assets/`: source art (e.g. Aseprite files), not shipped directly
 
@@ -50,6 +53,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - **One tuning file.** Every balance number (HP, speeds, spawn rates, the XP curve, timer values) lives in one config module. No magic numbers in scene code.
 - **Pool objects.** Enemies, projectiles and pickups are reused, not created and destroyed each frame. Expect hundreds on screen.
 - **Version the save data.** Any change to the save format bumps the version and adds a migration.
+- **Art goes through the art list.** Scenes use texture keys from `src/config/art.ts` and play animations as `<key>-<name>` (`playArt`). Physics bodies are centred on the art with `centerCircle`, so art size and hitbox size are independent. Art is shown at 2× (16×16 art = 32 px on screen).
 - **Use audio events.** Gameplay emits named events (`fireball_cast`, `boss_spawned`, …). Audio is added later by listening to them.
 
 ## How we work

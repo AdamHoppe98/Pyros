@@ -1,0 +1,98 @@
+import type { PixelArt } from '../art/pixel';
+import * as S from '../art/sprites';
+import { MAPS } from './maps';
+import type { MonsterType } from '../logic/monsters';
+
+// The art list (SPEC.md §11): every sprite in the game, its interim pixel art, and
+// (later) the file that replaces it. To swap in a pack, put the sprite sheet in
+// public/art/ and add `file` to the entry; nothing else changes. If a file fails to
+// load, the interim art is used.
+
+export interface AnimDef {
+  /** Played as `<texture key>-<name>`. */
+  name: string;
+  frames: number[];
+  frameRate: number;
+  /** -1 loops forever. */
+  repeat: number;
+}
+
+export interface ArtEntry {
+  key: string;
+  /** Interim art, drawn in code. `pixelSize` is how many screen pixels one art pixel covers. */
+  pixel: { art: PixelArt; pixelSize: number };
+  /** Real art from a pack: a sprite sheet with equally sized frames, in public/art/. */
+  file?: { url: string; frameWidth: number; frameHeight: number };
+  anims?: AnimDef[];
+}
+
+const loop = (name: string, frames: number[], frameRate: number): AnimDef => ({ name, frames, frameRate, repeat: -1 });
+
+export const textureKeys = {
+  player: 'player',
+  monster: (type: MonsterType) => `monster-${type}`,
+  boss: (mapIndex: number, index: number) => `boss-${mapIndex}-${index}`,
+  ground: (mapIndex: number) => `ground-${mapIndex}`,
+  decoration: (name: string) => `deco-${name}`,
+  fireball: 'fireball',
+  greatFireball: 'great-fireball',
+  bossShot: 'boss-shot',
+  spitterShot: 'spitter-shot',
+  explosion: 'explosion',
+  chest: 'chest',
+};
+
+/** Which boss template each boss uses, by map then boss. */
+const BOSS_LOOKS: readonly (readonly S.BossLook[])[] = [
+  ['beast', 'caster', 'king'],
+  ['beast', 'beast', 'caster'],
+  ['beast', 'caster', 'king'],
+];
+
+/** One ground texture per map: 8×8 tiles of 16 art pixels, picked from seeded variants. */
+function groundArt(mapIndex: number): PixelArt {
+  const variants = Array.from({ length: 6 }, (_, i) => S.groundTile(mapIndex * 100 + i));
+  let seed = mapIndex + 7;
+  const pick = () => variants[(seed = (seed * 16807) % 2147483647) % variants.length]!;
+  const rows: string[] = [];
+  for (let ty = 0; ty < 8; ty++) {
+    const tiles = Array.from({ length: 8 }, pick);
+    for (let y = 0; y < 16; y++) rows.push(tiles.map((t) => t[y]).join(''));
+  }
+  const g = MAPS[mapIndex]!.ground;
+  return {
+    palette: S.groundPalette({ base: g.base, alt: g.alt, speck: g.speck, accent: S.GROUND_ACCENTS[mapIndex]! }),
+    frames: [rows],
+  };
+}
+
+export const ART: readonly ArtEntry[] = [
+  {
+    key: textureKeys.player,
+    pixel: { art: S.MAGE, pixelSize: 2 },
+    anims: [loop('idle', [0, 1], 4), loop('walk', [2, 3, 4, 5], 8)],
+  },
+  { key: textureKeys.monster('ghoul'), pixel: { art: S.GHOUL, pixelSize: 2 }, anims: [loop('walk', [0, 1], 5)] },
+  { key: textureKeys.monster('imp'), pixel: { art: S.IMP, pixelSize: 2 }, anims: [loop('walk', [0, 1], 10)] },
+  { key: textureKeys.monster('brute'), pixel: { art: S.BRUTE, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
+  { key: textureKeys.monster('spitter'), pixel: { art: S.SPITTER, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
+  { key: textureKeys.monster('bloater'), pixel: { art: S.BLOATER, pixelSize: 2 }, anims: [loop('walk', [0, 1], 2)] },
+  ...MAPS.flatMap((map, m) =>
+    map.bosses.map((boss, i) => ({
+      key: textureKeys.boss(m, i),
+      // Bigger bosses get bigger pixels so the art roughly fills their hitbox.
+      pixel: { art: S.bossArt(BOSS_LOOKS[m]![i]!, boss.color), pixelSize: boss.radius >= 40 ? 3 : 2 },
+      anims: [loop('idle', [0, 1], 2)],
+    })),
+  ),
+  ...MAPS.map((_, m) => ({ key: textureKeys.ground(m), pixel: { art: groundArt(m), pixelSize: 2 } })),
+  ...Object.entries(S.DECORATIONS).map(([name, art]) => ({ key: textureKeys.decoration(name), pixel: { art, pixelSize: 2 } })),
+  { key: textureKeys.fireball, pixel: { art: S.FIREBALL, pixelSize: 2 }, anims: [loop('fx', [0, 1], 12)] },
+  { key: textureKeys.greatFireball, pixel: { art: S.GREAT_FIREBALL, pixelSize: 2 }, anims: [loop('fx', [0, 1], 10)] },
+  { key: textureKeys.bossShot, pixel: { art: S.BOSS_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
+  { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
+  { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },
+  { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 2 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },
+];
+
+export const animKey = (textureKey: string, name: string) => `${textureKey}-${name}`;

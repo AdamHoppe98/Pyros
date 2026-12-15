@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { validateArt, type PixelArt } from './pixel';
+import * as S from './sprites';
+
+const named: Record<string, PixelArt> = {
+  MAGE: S.MAGE, GHOUL: S.GHOUL, IMP: S.IMP, BRUTE: S.BRUTE, SPITTER: S.SPITTER, BLOATER: S.BLOATER,
+  FIREBALL: S.FIREBALL, GREAT_FIREBALL: S.GREAT_FIREBALL, BOSS_SHOT: S.BOSS_SHOT, SPITTER_SHOT: S.SPITTER_SHOT,
+  EXPLOSION: S.EXPLOSION, CHEST: S.CHEST,
+  ...Object.fromEntries((['beast', 'caster', 'king'] as const).map((l) => [`boss ${l}`, S.bossArt(l, 0x8a3b2e)])),
+  ...Object.fromEntries(Object.entries(S.DECORATIONS).map(([k, v]) => [`decoration ${k}`, v])),
+};
+
+describe('interim pixel art', () => {
+  for (const [name, art] of Object.entries(named)) {
+    it(`${name} is well-formed`, () => {
+      expect(validateArt(art)).toEqual([]);
+    });
+  }
+
+  it('ground tiles are 16×16 and only use ground colours', () => {
+    const palette = S.groundPalette({ base: 1, alt: 2, speck: 3, accent: 4 });
+    for (let seed = 0; seed < 20; seed++) expect(validateArt({ palette, frames: [S.groundTile(seed)] })).toEqual([]);
+  });
+
+  it('sprite sizes match the game sizes at 2× (SPEC.md §11)', () => {
+    const size = (a: PixelArt) => [a.frames[0]![0]!.length, a.frames[0]!.length];
+    expect(size(S.MAGE)).toEqual([16, 16]);
+    expect(size(S.FIREBALL)).toEqual([6, 6]);
+    expect(size(S.GREAT_FIREBALL)).toEqual([16, 16]);
+    expect(size(S.CHEST)).toEqual([16, 16]);
+  });
+
+  it('every decoration a map uses exists', () => {
+    for (const list of S.MAP_DECORATIONS) for (const d of list) expect(S.DECORATIONS[d]).toBeDefined();
+  });
+});

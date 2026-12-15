@@ -1,0 +1,563 @@
+import { circleGrid, mirror, recolor, replaceRows, shade, swapChars, type PixelArt } from './pixel';
+
+// Interim pixel art (SPEC.md §11, M6a), drawn as text. Shown at 2× (bosses 2× or 3×).
+// Real art from packs replaces these through src/config/art.ts.
+
+// ── The mage: hunched, half-burnt robe, dark hood, glowing eyes, a flaming hand ──
+
+const MAGE_BASE = [
+  '................',
+  '.......kkkk.....',
+  '......kRRRRk....',
+  '.....kRRRRRRk...',
+  '....kRRRrhhhk...',
+  '....kRRrhhehk...',
+  '....kRRrhhhhk...',
+  '...kRRRRrkkkk.F.',
+  '..kRRrRRRRRkdFd.',
+  '..kRrrrRRRRkFfF.',
+  '..kRrsrrRRRRkFd.',
+  '.kRrrsrrrRRk....',
+  '.kRsrrsrrRRk....',
+  '.kRrrrrrsRRk....',
+  '..kbk..kbk......',
+  '..kkk..kkk......',
+];
+const MAGE_STEP_A = replaceRows(MAGE_BASE, { 14: '..kbk...kbk.....', 15: '..kk.....kk.....' });
+const MAGE_STEP_B = replaceRows(MAGE_BASE, { 14: '....kbkbk.......', 15: '....kkkkk.......' });
+const FLICKER = { f: 'F', F: 'f' };
+
+/** Frames: 0–1 idle, 2–5 walk. */
+export const MAGE: PixelArt = {
+  palette: {
+    k: 0x120a06, R: 0x7a5a4c, r: 0x4e3a32, s: 0xf06a2a, h: 0x0e0806, e: 0xffd34d,
+    f: 0xfff0a0, F: 0xff8a1a, d: 0xd0381a, b: 0x1e1410,
+  },
+  frames: [
+    MAGE_BASE,
+    swapChars(MAGE_BASE, FLICKER),
+    MAGE_STEP_A,
+    swapChars(MAGE_BASE, FLICKER),
+    MAGE_STEP_B,
+    MAGE_BASE,
+  ],
+};
+
+// ── Monsters (2-frame walk each) ──
+
+const GHOUL_A = [
+  '................',
+  '......kkkk......',
+  '.....kGGggk.....',
+  '.....kGeGek.....',
+  '.....kgggmk.....',
+  '......kggk......',
+  '....kkccccgkkk..',
+  '...kgcccccgggGk.',
+  '...kgccccckkkk..',
+  '...kdcccccck....',
+  '....kccccck.....',
+  '....kdccdck.....',
+  '....kdk.kdk.....',
+  '....kdk.kdk.....',
+  '...kddk.kddk....',
+  '...kkk...kkk....',
+];
+export const GHOUL: PixelArt = {
+  palette: { k: 0x10160c, g: 0x5f7a4a, G: 0x7f9c62, d: 0x3c4f2e, e: 0xd8f070, c: 0x2a1e16, m: 0x5a1a1a },
+  frames: [
+    GHOUL_A,
+    replaceRows(GHOUL_A, {
+      12: '....kdk..kdk....',
+      13: '...kdk...kdk....',
+      14: '...kdk....kddk..',
+      15: '...kk.....kkk...',
+    }),
+  ],
+};
+
+const IMP_A = mirror([
+  '.h....',
+  '.hk.kk',
+  '..kRRr',
+  'w.kReR',
+  'wwkrrr',
+  'wwkrdk',
+  '.wkrrr',
+  '..krrr',
+  '..kdrr',
+  '..kdkk',
+  '..kd..',
+  '..kk..',
+]);
+export const IMP: PixelArt = {
+  palette: { k: 0x1a0806, r: 0xc0442a, R: 0xe0663a, d: 0x7a2214, e: 0xffe060, w: 0x5a1a12, h: 0xe8d8b0 },
+  frames: [
+    IMP_A,
+    mirror([
+      '.h....',
+      '.hk.kk',
+      'w.kRRr',
+      'wwkReR',
+      '.wkrrr',
+      '..krdk',
+      '..krrr',
+      '..krrr',
+      '..kdrr',
+      '..kdkk',
+      '...kd.',
+      '...kk.',
+    ]),
+  ],
+};
+
+const BRUTE_A = mirror([
+  '............',
+  '............',
+  '.........kkk',
+  '........kBBB',
+  '.......kBBbb',
+  '.......kBebb',
+  '.......kbbbb',
+  '.......kbtbk',
+  '....kkkkkbbb',
+  '...kBBBBbbbb',
+  '..kBBbbbbbbb',
+  '..kBbbbbbbbb',
+  '.kBbbkbbbbbb',
+  '.kbbk.kbbbbb',
+  '.kbbk.kbbbbb',
+  '.kddk.kbbbbb',
+  '..kk..klllll',
+  '......kldlll',
+  '......kbbkkk',
+  '......kbbk..',
+  '......kbbk..',
+  '.....kddbk..',
+  '.....kkkkk..',
+  '............',
+]);
+export const BRUTE: PixelArt = {
+  palette: { k: 0x120c08, b: 0x6b5a4a, B: 0x8a7660, d: 0x463a30, e: 0xff4020, t: 0xf0e6c8, l: 0x3a2a20 },
+  frames: [
+    BRUTE_A,
+    replaceRows(BRUTE_A, {
+      18: '......kbbkkkkkkkkbbk....',
+      19: '.......kbbk....kbbk.....',
+      20: '.......kbbk....kbbk.....',
+      21: '......kddbk....kbddk....',
+      22: '......kkkkk....kkkkk....',
+    }),
+  ],
+};
+
+const SPITTER_OPEN = mirror([
+  '.......',
+  '....kkk',
+  '...kGGg',
+  '..kGggg',
+  '.kGgggg',
+  '.kggkkk',
+  '.kgkmtm',
+  '.kggkkk',
+  '..kgggg',
+  '...kddd',
+  '....kss',
+  '.....ks',
+  '...kkss',
+  '..kkkkk',
+]);
+export const SPITTER: PixelArt = {
+  palette: { k: 0x0a1a14, g: 0x3aa58a, G: 0x6ad0b0, d: 0x1e6a56, m: 0x1a0a0a, t: 0xe0f0d0, s: 0x2a5a30 },
+  frames: [SPITTER_OPEN, replaceRows(SPITTER_OPEN, { 5: '.kgggggggggggk', 6: '.kgkkkkkkkkkgk', 7: '.kgggggggggggk' })],
+};
+
+const BLOATER_A = mirror([
+  '..........',
+  '......kkkk',
+  '....kkPPPP',
+  '...kPPPppp',
+  '..kPPppppp',
+  '..kPpppvpp',
+  '.kPpppvppp',
+  '.kPppvppep',
+  '.kpppppppp',
+  '.kpvpppppp',
+  '.kppvppppp',
+  '.kdppppvpp',
+  '.kdpppppvp',
+  '..kdpppppp',
+  '..kddppppp',
+  '...kddpppp',
+  '....kkdddd',
+  '......kkkk',
+  '....kd..kd',
+  '....kk..kk',
+]);
+export const BLOATER: PixelArt = {
+  palette: { k: 0x1a0f1e, p: 0x9a6ab0, P: 0xc095d4, d: 0x6a4080, v: 0xd04a6a, e: 0xffe060 },
+  frames: [BLOATER_A, swapChars(BLOATER_A, { v: 'P', P: 'v' })],
+};
+
+// ── Bosses: three body templates, recoloured per boss ──
+
+export type BossLook = 'beast' | 'caster' | 'king';
+
+const BEAST = mirror([
+  '................',
+  '................',
+  '...kk...........',
+  '...khk..........',
+  '....khk.........',
+  '....khhk.....kkk',
+  '.....khhk..kkMMM',
+  '......khhkkMMMMM',
+  '.......khkMMmmmm',
+  '........kMMmmmmm',
+  '........kMmmeemm',
+  '........kmmmmmmm',
+  '........kmmxxxxx',
+  '.....kkkkmmxwxwx',
+  '...kkMMMMmmmmmmm',
+  '..kMMMmmmmmmmmmm',
+  '.kMMmmmmmmmmmmmm',
+  '.kMmmmddmmmmmmmm',
+  'kMmmmdkdmmmmmmmm',
+  'kmmmdk.kdmmmmmmm',
+  'kmmmdk.kdmmmmmmm',
+  'kmmmk..kmmmmmmmm',
+  'kdddk..kmmmmmmmm',
+  'kaaak..kddmmmmmm',
+  '.kkk...kdddmmmmm',
+  '.......kddddmmmd',
+  '.......kdddk.kdd',
+  '.......kmmmk.kmm',
+  '......kmmmk..kmm',
+  '......kmmmk..kmm',
+  '.....kdddk...kdd',
+  '.....kkkk....kkk',
+]);
+
+const CASTER = mirror([
+  '................',
+  '..........kkkkkk',
+  '.........kMMMMMM',
+  '........kMMmmmmm',
+  '........kMmmmmmm',
+  '.......kMmmkkkkk',
+  '.......kMmkddddd',
+  '.......kmmkdeedd',
+  '.......kmmkddddd',
+  '......kMmmmkkkkk',
+  '.....kMMmmmmmmmm',
+  '....kMMmmmmmmmmm',
+  '...kMmmmmmmmaamm',
+  '..kMmmmmmmmmaamm',
+  '..kmmkkmmmmmmmmm',
+  '.kmmk.kmmmmmmmmm',
+  '.kmk..kmmmmmmmmm',
+  'kok...kmmmmmmmmm',
+  'kook..kmmmmmmmmm',
+  '.kk...kmmmmmmmmm',
+  '......kmmmmmmmmm',
+  '......kMmmmmmmmm',
+  '.....kMmmmmmmmmm',
+  '.....kMmmmmmmmmm',
+  '....kMmmmmmmmmmm',
+  '....kmmmmmmmmmmm',
+  '...kMmmmmmmmmmmm',
+  '...kmmmmmmmmmmmm',
+  '..kmmdmmmdmmmdmm',
+  '..kddddddddddddd',
+  '..kkkkkkkkkkkkkk',
+  '................',
+]);
+
+const KING = mirror([
+  '................',
+  '..........k..k.k',
+  '.........khkkhkh',
+  '.........khhhhhh',
+  '.........kaaaaaa',
+  '........kMMMMMMM',
+  '........kMmmmmmm',
+  '........kmmeemmm',
+  '........kmmmmmmm',
+  '........kdmxxxxx',
+  '.........kdmmmmm',
+  '......kkkkkaaaaa',
+  '....kkaaaMMMMMMM',
+  '...kaaaMMMmmmmmm',
+  '..kaaaMMmmmmmmmm',
+  '..kaaMmmmmmammmm',
+  '..kkkmmmmmmammmm',
+  '...kMmkmmmmammmm',
+  '...kmmkmmmmmmmmm',
+  '...kmmkmmmmmmmmm',
+  '...kaakdmmmmmmmm',
+  '...kkk.kmmmmmmmm',
+  '.......kmmmmmmmm',
+  '.......kmmaaaaaa',
+  '.......kmmmmmmmm',
+  '......kMmmmmmmmm',
+  '......kmmmmdmmmm',
+  '.....kMmmmmkdmmm',
+  '.....kmmmmk.kmmm',
+  '....kmmmmk..kmmm',
+  '....kddddk..kddd',
+  '....kkkkk...kkkk',
+]);
+
+const BOSS_TEMPLATES: Record<BossLook, string[]> = { beast: BEAST, caster: CASTER, king: KING };
+
+/** A boss sprite in the boss's colour. Frame 1 makes the eyes and orb pulse. */
+export function bossArt(look: BossLook, color: number): PixelArt {
+  const body = BOSS_TEMPLATES[look];
+  const base: PixelArt = {
+    palette: {
+      k: 0x0c0806, m: 0, M: 0, d: 0, o: 0,
+      e: 0xffe060, a: 0xd4a63a, h: 0xf0e6c8, x: 0x1a0a0a, w: 0xf0e6c8,
+    },
+    frames: [body, swapChars(body, { e: 'o', o: 'e' })],
+  };
+  return recolor(base, { m: color, M: shade(color, 0.3), d: shade(color, -0.45), o: shade(color, 0.65) });
+}
+
+// ── Projectiles and effects ──
+
+const flicker = (frame: string[]) => [frame, swapChars(frame, FLICKER)];
+const FIRE = { d: 0xd0381a, F: 0xff8a1a, f: 0xfff0a0, w: 0xffffe0 };
+
+export const FIREBALL: PixelArt = {
+  palette: FIRE,
+  frames: flicker(circleGrid(6, [{ radius: 3, char: 'd' }, { radius: 2, char: 'F' }, { radius: 1, char: 'f' }])),
+};
+
+export const GREAT_FIREBALL: PixelArt = {
+  palette: FIRE,
+  frames: flicker(
+    circleGrid(16, [
+      { radius: 7.6, char: 'd' },
+      { radius: 6.2, char: 'F' },
+      { radius: 4.2, char: 'f' },
+      { radius: 2, char: 'w' },
+    ]),
+  ),
+};
+
+export const BOSS_SHOT: PixelArt = {
+  palette: { k: 0x4a0f66, p: 0xd04dff, P: 0xf0b0ff },
+  frames: [
+    circleGrid(7, [{ radius: 3.5, char: 'k' }, { radius: 2.5, char: 'p' }, { radius: 1, char: 'P' }]),
+    circleGrid(7, [{ radius: 3.5, char: 'k' }, { radius: 2.5, char: 'P' }, { radius: 1, char: 'p' }]),
+  ],
+};
+
+export const SPITTER_SHOT: PixelArt = {
+  palette: { k: 0x1a5a40, g: 0x7fe0b0, G: 0xd0ffe8 },
+  frames: [
+    circleGrid(6, [{ radius: 3, char: 'k' }, { radius: 2, char: 'g' }, { radius: 1, char: 'G' }]),
+    circleGrid(6, [{ radius: 3, char: 'k' }, { radius: 2, char: 'G' }, { radius: 1, char: 'g' }]),
+  ],
+};
+
+/** 4 frames: flash, fireball, ring, fading ring. */
+export const EXPLOSION: PixelArt = {
+  palette: FIRE,
+  frames: [
+    circleGrid(16, [{ radius: 3, char: 'w' }]),
+    circleGrid(16, [{ radius: 5.5, char: 'F' }, { radius: 3.5, char: 'f' }]),
+    circleGrid(16, [{ radius: 7.5, char: 'd' }, { radius: 6, char: 'F' }, { radius: 4, char: '.' }]),
+    circleGrid(16, [{ radius: 7.9, char: 'd' }, { radius: 7, char: '.' }]),
+  ],
+};
+
+const CHEST_A = mirror([
+  '........',
+  '........',
+  '..kkkkkk',
+  '.kWWWWWW',
+  '.kwwwwww',
+  '.kgggggg',
+  '.kwwwwgG',
+  '.kwwwwgG',
+  '.kgggggg',
+  '.kwwwwww',
+  '.kwwwwww',
+  '.kWwwwww',
+  '.kgggggg',
+  '.kkkkkkk',
+  '........',
+  '........',
+]);
+export const CHEST: PixelArt = {
+  palette: { k: 0x2a1608, w: 0x8a5a1a, W: 0xb07a2a, g: 0xd4a63a, G: 0xfff0b0 },
+  frames: [CHEST_A, swapChars(CHEST_A, { g: 'G', G: 'g' })],
+};
+
+// ── Ground: tiles and scattered details per map ──
+
+export interface GroundStyle {
+  base: number;
+  alt: number;
+  speck: number;
+  /** The map's own detail colour (embers, moss, obsidian). */
+  accent: number;
+}
+
+/**
+ * A 16×16 ground tile, made from a seed: mostly base colour with patches of the alt
+ * colour, specks, and now and then an accent mark.
+ */
+export function groundTile(seed: number): string[] {
+  let s = seed * 9301 + 49297;
+  const rand = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const rows: string[][] = Array.from({ length: 16 }, () => Array(16).fill('b'));
+  for (let i = 0; i < 3; i++) {
+    const cx = Math.floor(rand() * 16), cy = Math.floor(rand() * 16), r = 0.8 + rand() * 1.7;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x - cx, y - cy) <= r) rows[y]![x] = 'a';
+  }
+  for (let i = 0; i < 8; i++) rows[Math.floor(rand() * 16)]![Math.floor(rand() * 16)] = rand() < 0.5 ? 's' : 'a';
+  if (rand() < 0.35) {
+    let x = Math.floor(rand() * 12), y = Math.floor(rand() * 12);
+    for (let i = 0; i < 4; i++) {
+      rows[y]![x] = 'c';
+      x += rand() < 0.5 ? 1 : 0;
+      y += 1;
+    }
+  }
+  return rows.map((r) => r.join(''));
+}
+
+export function groundPalette(style: GroundStyle): Record<string, number> {
+  return { b: style.base, a: style.alt, s: style.speck, c: style.accent };
+}
+
+/** Small decorations scattered over each map (not solid). */
+export const DECORATIONS: Record<string, PixelArt> = {
+  rock: {
+    palette: { k: 0x14100c, r: 0x4a423a, R: 0x6a5e52 },
+    frames: [[
+      '..........',
+      '...kkkk...',
+      '..kRRRrk..',
+      '.kRRrrrrk.',
+      '.kRrrrrrk.',
+      'kRrrrrrrrk',
+      'krrrrrrrrk',
+      '.kkkkkkkk.',
+    ]],
+  },
+  bones: {
+    palette: { k: 0x2a2418, w: 0xd8ceb0, W: 0xf0e8d0 },
+    frames: [[
+      '..........',
+      'kk......kk',
+      'kWk....kWk',
+      '.kwk..kwk.',
+      '..kwkkwk..',
+      '..kwkkwk..',
+      '.kwk..kwk.',
+      'kWk....kWk',
+      'kk......kk',
+    ]],
+  },
+  ember: {
+    palette: { k: 0x1a0a06, d: 0x7a2a10, F: 0xff8a1a },
+    frames: [[
+      '..k.......',
+      '..kd......',
+      '...kdk....',
+      '....kdFk..',
+      '...kdk....',
+      '..kd....k.',
+      '.kd....kd.',
+      '.k....kd..',
+    ]],
+  },
+  reeds: {
+    palette: { k: 0x0c140a, g: 0x4a6a2a, G: 0x7a9a3a, b: 0x5a3a1a },
+    frames: [[
+      '.b....b...',
+      '.k..b.k...',
+      '.g..k.g.b.',
+      '.g..g.g.k.',
+      '.gk.g.Gkg.',
+      '.Gg.Gkgg..',
+      '..gkggg...',
+      '..kkkkk...',
+    ]],
+  },
+  puddle: {
+    palette: { k: 0x0a100c, p: 0x1a2a2a, P: 0x3a5a5a },
+    frames: [[
+      '...kkkk...',
+      '.kkppppkk.',
+      'kppPPppppk',
+      'kpppppPPpk',
+      '.kkppppkk.',
+      '...kkkk...',
+    ]],
+  },
+  mushroom: {
+    palette: { k: 0x1a0c0a, r: 0x8a3a2a, R: 0xc06a4a, w: 0xe8dcc0 },
+    frames: [[
+      '..kkkk....',
+      '.kRrRrk...',
+      'kRrwrRrk..',
+      'kkkkkkkk..',
+      '...kwk....',
+      '...kwk.kk.',
+      '..kkwkkRk.',
+      '..kkkkkkk.',
+    ]],
+  },
+  crystal: {
+    palette: { k: 0x08060c, o: 0x2a1e3a, O: 0x5a3e7a, p: 0x9a7ad0 },
+    frames: [[
+      '....k.....',
+      '...kpk....',
+      '...kOk.k..',
+      '..kOok.pk.',
+      '..kOok.Ok.',
+      '.kOooOkok.',
+      '.kOooookk.',
+      '.kkkkkkk..',
+    ]],
+  },
+  skull: {
+    palette: { k: 0x1a1612, w: 0xc8bea0, W: 0xe8e0c8, h: 0x2a2018 },
+    frames: [[
+      '..kkkkk...',
+      '.kWWwwwk..',
+      'kWwwwwwwk.',
+      'kwhhwhhwk.',
+      'kwhhwhhwk.',
+      '.kwwhwwk..',
+      '..kwkwk...',
+      '...kkk....',
+    ]],
+  },
+  lavaCrack: {
+    palette: { k: 0x0c0606, d: 0x8a1a0a, F: 0xff6a1a },
+    frames: [[
+      'k.........',
+      'kd........',
+      '.kdk......',
+      '..kFdk....',
+      '...kdFdk..',
+      '....kkdFk.',
+      '.......kdk',
+      '........kk',
+    ]],
+  },
+};
+
+/** Which decorations each map scatters (by map index). */
+export const MAP_DECORATIONS: readonly (readonly string[])[] = [
+  ['rock', 'bones', 'ember'],
+  ['reeds', 'puddle', 'mushroom', 'rock'],
+  ['crystal', 'skull', 'lavaCrack'],
+];
+
+export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a];

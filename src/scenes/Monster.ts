@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { MonsterType } from '../logic/monsters';
+import { centerCircle, playArt } from './body';
 
 /** A pooled monster. Reset with `spawn` instead of creating a new one. */
 export class Monster extends Phaser.Physics.Arcade.Sprite {
@@ -18,8 +19,15 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.speed = stats.speed;
     this.contactDamage = stats.contactDamage;
     this.xp = stats.xp;
-    this.setCircle(stats.radius);
+    centerCircle(this, stats.radius);
     this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    playArt(this, 'walk');
+  }
+
+  /** Art faces right; flip when walking left. */
+  faceVelocity(): void {
+    const vx = this.body?.velocity.x ?? 0;
+    if (Math.abs(vx) > 1) this.setFlipX(vx < 0);
   }
 
   kill(): void {

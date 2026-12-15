@@ -25,11 +25,16 @@ import { Monster } from './Monster';
 import { Projectile } from './Projectile';
 import type { RunSummary } from './ResultsScene';
 import { browserStore } from './storage';
+import { textureKeys } from '../config/art';
+import { MAP_DECORATIONS } from '../art/sprites';
+import { centerCircle, playArt } from './body';
 import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
 
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
+/** Decorations scattered on each map's ground. */
+const DECORATION_COUNT = 260;
 /** How far inside the screen edge the chest arrows sit. */
 const CHEST_ARROW_MARGIN = 28;
 /** Monsters in one spawn appear this close together. */
@@ -38,7 +43,7 @@ const PACK_SPREAD_PX = 40;
 const END_DELAY_MS = 1500;
 
 export class GameScene extends Phaser.Scene {
-  private player!: Phaser.Physics.Arcade.Image;
+  private player!: Phaser.Physics.Arcade.Sprite;
   private vitals!: Vitals;
   private monsters!: Phaser.Physics.Arcade.Group;
   private bosses!: Phaser.Physics.Arcade.Group;
@@ -51,6 +56,8 @@ export class GameScene extends Phaser.Scene {
   private telegraphs!: Phaser.GameObjects.Graphics;
   private hud!: Hud;
   private waveGfx!: Phaser.GameObjects.Graphics;
+  /** Warm light around the mage, so he stays easy to find in a crowd. */
+  private playerGlow!: Phaser.GameObjects.Container;
 
   // Run state. Set in create() because scene.start() reuses this instance.
   private run!: RunState;
@@ -117,11 +124,25 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = TUNING.world;
     this.physics.world.setBounds(0, 0, width, height);
     this.add.tileSprite(0, 0, width, height, groundTexture(this.mapIndex)).setOrigin(0);
+    this.scatterDecorations();
     this.add.graphics().lineStyle(6, 0xff5a00, 0.8).strokeRect(0, 0, width, height);
     this.telegraphs = this.add.graphics().setDepth(1);
 
-    this.player = this.physics.add.image(width / 2, height / 2, Tex.Player).setDepth(10);
-    this.player.setCircle(TUNING.player.radius).setCollideWorldBounds(true);
+    this.player = this.physics.add.sprite(width / 2, height / 2, Tex.Player).setDepth(10);
+    playArt(this.player, 'idle');
+    this.playerGlow = this.add
+      .container(this.player.x, this.player.y, [
+        this.add.circle(0, 0, 44, 0xff7a1a, 0.08),
+        this.add.circle(0, 0, 28, 0xffa040, 0.12),
+      ])
+      .setDepth(9)
+      .setBlendMode(Phaser.BlendModes.ADD);
+    // After physics has moved the player, so the glow never trails behind (e.g. while dashing).
+    const syncGlow = () => this.playerGlow.setPosition(this.player.x, this.player.y);
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, syncGlow);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, syncGlow));
+    centerCircle(this.player, TUNING.player.radius);
+    this.player.setCollideWorldBounds(true);
     this.vitals = { hp: this.talents.maxHp, maxHp: this.talents.maxHp, shield: 0 };
 
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
@@ -158,7 +179,7 @@ export class GameScene extends Phaser.Scene {
       this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
     });
     this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
-    this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Image));
+    this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Sprite));
 
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
@@ -220,6 +241,9 @@ export class GameScene extends Phaser.Scene {
 
     this.player.setAlpha(1);
     this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
+    // Walk or idle, facing the way he moves (the art faces right).
+    playArt(this.player, input.lengthSq() > 0 ? 'walk' : 'idle');
+    if (input.x !== 0) this.player.setFlipX(input.x < 0);
   }
 
   private tryDash(now: number): void {
@@ -274,6 +298,7 @@ export class GameScene extends Phaser.Scene {
       } else {
         this.physics.moveToObject(m, this.player, m.speed);
       }
+      m.faceVelocity();
     }
   }
 
@@ -475,13 +500,14 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnChest(x: number, y: number): void {
-    const chest = this.chests.get(x, y, ChestTex.Chest) as Phaser.Physics.Arcade.Image | null;
+    const chest = this.chests.get(x, y, ChestTex.Chest) as Phaser.Physics.Arcade.Sprite | null;
     if (!chest) return;
     chest.enableBody(true, x, y, true, true).setDepth(5);
+    playArt(chest, 'fx');
     this.events.emit(GameEvent.ChestSpawned, x, y);
   }
 
-  private onChestOpened(chest: Phaser.Physics.Arcade.Image): void {
+  private onChestOpened(chest: Phaser.Physics.Arcade.Sprite): void {
     if (!chest.active || this.ended) return;
     chest.disableBody(true, true);
     const { heal, shield, xp } = TUNING.chests;
@@ -627,8 +653,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   private explosion(x: number, y: number, radius = 48): void {
-    const blast = this.add.circle(x, y, radius / 4, 0xffc23d, 0.9).setDepth(15);
-    this.tweens.add({ targets: blast, scale: 4, alpha: 0, duration: 280, onComplete: () => blast.destroy() });
+    const blast = this.add.sprite(x, y, Tex.Explosion).setDepth(15);
+    blast.setScale((radius * 2) / blast.width);
+    blast.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => blast.destroy());
+    playArt(blast, 'fx');
+  }
+
+  /** Scatter the map's small decorations (rocks, bones, reeds …) on the ground. Same layout every run. */
+  private scatterDecorations(): void {
+    const names = MAP_DECORATIONS[this.mapIndex] ?? [];
+    const rng = new Phaser.Math.RandomDataGenerator([`decor-${this.mapIndex}`]);
+    for (let i = 0; i < DECORATION_COUNT; i++) {
+      const name = rng.pick([...names]);
+      this.add
+        .image(rng.between(40, TUNING.world.width - 40), rng.between(40, TUNING.world.height - 40), textureKeys.decoration(name))
+        .setFlipX(rng.frac() < 0.5)
+        .setAlpha(0.9)
+        .setDepth(0.5);
+    }
   }
 
   private expireProjectiles(now: number): void {
@@ -719,7 +761,7 @@ export class GameScene extends Phaser.Scene {
       bossCount: this.run.rules.bossCount,
       monstersAlive: this.monsters.countActive(),
       boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.maxHp } : null,
-      chestArrows: (this.chests.getChildren() as Phaser.Physics.Arcade.Image[])
+      chestArrows: (this.chests.getChildren() as Phaser.Physics.Arcade.Sprite[])
         .filter((c) => c.active)
         .map((c) => edgeIndicator(this.cameras.main.worldView, c, CHEST_ARROW_MARGIN))
         .filter((a) => a !== null),

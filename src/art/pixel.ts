@@ -1,0 +1,81 @@
+// Pixel sprites written as text (SPEC.md §11, interim art). Each frame is a list of
+// equally long rows; each character is a palette colour, '.' is transparent.
+
+export interface PixelArt {
+  palette: Record<string, number>;
+  frames: string[][];
+}
+
+export const TRANSPARENT = '.';
+
+/** Problems with an art definition, as readable messages (empty when it's fine). */
+export function validateArt(art: PixelArt): string[] {
+  const errors: string[] = [];
+  const first = art.frames[0];
+  if (!first) return ['no frames'];
+  const width = first[0]?.length ?? 0;
+  art.frames.forEach((frame, f) => {
+    if (frame.length !== first.length || frame.some((row) => row.length !== width)) {
+      if (frame.length !== first.length) errors.push(`frame ${f}: size differs from frame 0`);
+    }
+    frame.forEach((row, r) => {
+      if (row.length !== width) errors.push(`frame ${f}, row ${r}: ${row.length} wide, expected ${width}`);
+      for (const ch of row) {
+        if (ch !== TRANSPARENT && !(ch in art.palette)) errors.push(`frame ${f}, row ${r}: '${ch}' is not in the palette`);
+      }
+    });
+  });
+  return [...new Set(errors)];
+}
+
+/** A symmetric frame from its left half (each row plus its reverse). */
+export function mirror(half: string[]): string[] {
+  return half.map((row) => row + [...row].reverse().join(''));
+}
+
+/** Swap characters, e.g. to flicker two flame colours. */
+export function swapChars(frame: string[], map: Record<string, string>): string[] {
+  return frame.map((row) => [...row].map((ch) => map[ch] ?? ch).join(''));
+}
+
+export function replaceRows(frame: string[], rows: Record<number, string>): string[] {
+  return frame.map((row, i) => rows[i] ?? row);
+}
+
+/** Move the whole frame down one pixel (a bob in a walk cycle). */
+export function shiftDown(frame: string[]): string[] {
+  const width = frame[0]?.length ?? 0;
+  return [TRANSPARENT.repeat(width), ...frame.slice(0, -1)];
+}
+
+/** A square grid of filled circles, drawn from the first layer to the last (outer to inner). */
+export function circleGrid(size: number, layers: { radius: number; char: string }[]): string[] {
+  const c = (size - 1) / 2;
+  const rows: string[] = [];
+  for (let y = 0; y < size; y++) {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - c, y - c);
+      let ch = TRANSPARENT;
+      for (const layer of layers) if (d <= layer.radius) ch = layer.char;
+      row += ch;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Same shape, some colours replaced (bosses share templates in different colours). */
+export function recolor(art: PixelArt, colors: Record<string, number>): PixelArt {
+  return { palette: { ...art.palette, ...colors }, frames: art.frames };
+}
+
+/** Lighter or darker version of a colour: amount −1 (black) … 1 (white). */
+export function shade(color: number, amount: number): number {
+  const channel = (shift: number) => {
+    const v = (color >> shift) & 0xff;
+    const out = amount >= 0 ? v + (255 - v) * amount : v * (1 + amount);
+    return Math.round(Math.min(255, Math.max(0, out))) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}

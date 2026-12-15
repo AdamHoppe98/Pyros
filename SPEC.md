@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.8, approved.** M0 to M5d (talent tree and maps) are done.
+Status: **v0.9, approved.** M0 to M6a (interim art) are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -316,6 +316,11 @@ How to get *good* assets (no quick fixes):
   file falls back to the interim art.
 - **Animation:** the mage has idle and walk and faces the way he moves. Monsters have a walk
   cycle. Bosses have idle and glow during their windup. Projectiles flicker.
+- **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters
+  (added in M6a after screenshots showed him getting lost among imps).
+- **Bosses** use three body templates (beast, caster, king) in each boss's colour.
+- **Each map scatters its own decorations** on the ground (not solid): bones, rocks and embers;
+  reeds, puddles and mushrooms; crystals, skulls and lava cracks.
 - **The hero** is decided later. Once the main pack sets the style, he's commissioned to match
   it, or a fitting character is found. Until then the interim mage stays.
 
