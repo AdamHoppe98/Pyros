@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelInfo, xpKept, xpToNextLevel } from './progression';
+import { levelInfo, levelSegments, xpKept, xpToNextLevel } from './progression';
 
 describe('xpToNextLevel', () => {
   it('matches the table in SPEC.md §6.1', () => {
@@ -47,5 +47,31 @@ describe('xpKept', () => {
 
   it('keeps half on a loss, rounded down', () => {
     expect(xpKept(121, 'lost')).toBe(60);
+  });
+});
+
+describe('levelSegments (results-screen XP bar)', () => {
+  it('fills part of one level when no level is gained', () => {
+    expect(levelSegments(10, 30)).toEqual([{ level: 1, from: 10 / 50, to: 30 / 50, levelUp: false }]);
+  });
+
+  it('fills to the end of each level gained, then on into the new one', () => {
+    // Level 1 needs 50, level 2 needs 152.
+    const segs = levelSegments(40, 50 + 152 + 20);
+    expect(segs).toEqual([
+      { level: 1, from: 40 / 50, to: 1, levelUp: true },
+      { level: 2, from: 0, to: 1, levelUp: true },
+      { level: 3, from: 0, to: 20 / xpToNextLevel(3), levelUp: false },
+    ]);
+  });
+
+  it('stops at max level', () => {
+    const segs = levelSegments(0, 10_000_000);
+    expect(segs.at(-1)).toEqual({ level: 30, from: 0, to: 1, levelUp: false });
+    expect(segs).toHaveLength(30);
+  });
+
+  it('shows a still bar when nothing was gained', () => {
+    expect(levelSegments(10, 10)).toEqual([{ level: 1, from: 10 / 50, to: 10 / 50, levelUp: false }]);
   });
 });

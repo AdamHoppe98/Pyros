@@ -35,7 +35,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 
 - `src/main.ts`: Phaser game config and the scene list
 - `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Difficulty, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
-- `src/scenes/ui/MenuList.ts`: the keyboard-and-mouse menu used by every menu screen
+- `src/scenes/ui/`: the shared screen kit: `theme.ts` (pixel font Tiny5, colours, `textStyle`), `Panel.ts` (framed panels and bars), `Backdrop.ts` (the living background), `MenuList.ts` (keyboard-and-mouse menu with a highlight bar). New screens use these instead of their own styles.
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module

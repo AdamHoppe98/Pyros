@@ -1,34 +1,42 @@
 import Phaser from 'phaser';
-import { TALENTS, type TalentDef } from '../config/talentTree';
+import { TALENTS, TALENT_ROWS, type TalentDef } from '../config/talentTree';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
 import { levelInfo } from '../logic/progression';
-import { loadSave, loadTestTalents, maxAllTalents, writeSave, writeTestTalents, type SaveData } from '../logic/save';
+import { loadSave, loadTestMap, loadTestTalents, maxAllTalents, writeSave, writeTestTalents, type SaveData } from '../logic/save';
 import { canRefund, canSpend, isRowUnlocked, pointsAvailable, refund, spend } from '../logic/talents';
 import { browserStore } from './storage';
+import { addBackdrop } from './ui/Backdrop';
+import { drawPanel } from './ui/Panel';
+import { COLOR, FILL, textStyle } from './ui/theme';
 
-const FONT = 'monospace';
-const NODE = { width: 300, height: 74, gapX: 24, gapY: 18, top: 140 };
-const COLORS = {
-  locked: 0x1f1813,
-  open: 0x3a2a1e,
-  owned: 0x6b3a1a,
-  maxed: 0xa8541a,
-  border: 0x5a4636,
-  selected: 0xffd08a,
-};
+const CARD = { w: 296, h: 68, gapX: 16, gapY: 10, top: 104 };
+const LABEL_W = 150;
+const GRID_LEFT = (1280 - (LABEL_W + 3 * CARD.w + 2 * CARD.gapX)) / 2;
+const INFO = { x: 140, y: 548, w: 1000, h: 104 };
+
+interface Card {
+  g: Phaser.GameObjects.Graphics;
+  name: Phaser.GameObjects.Text;
+  x: number;
+  y: number;
+}
 
 /**
- * Talent tree (SPEC.md §6.2): left-click/Enter spends, right-click/Backspace refunds. Saved on every change.
- * In test mode it edits a separate build with a level-30 character's points.
+ * Talent tree (SPEC.md §6.2, §8): talents as framed cards. Left-click/Enter spends,
+ * right-click/Backspace refunds, saved on every change. In test mode it edits a separate
+ * build with a level-30 character's points.
  */
 export class TalentScene extends Phaser.Scene {
   private save!: SaveData;
   private level = 1;
   private selected: TalentDef = TALENTS[0]!;
-  private nodes = new Map<string, { box: Phaser.GameObjects.Rectangle; name: Phaser.GameObjects.Text; points: Phaser.GameObjects.Text }>();
-  private header!: Phaser.GameObjects.Text;
-  private info!: Phaser.GameObjects.Text;
+  private cards = new Map<string, Card>();
+  private rowLabels: Phaser.GameObjects.Text[] = [];
+  private points!: Phaser.GameObjects.Text;
+  private infoTitle!: Phaser.GameObjects.Text;
+  private infoBody!: Phaser.GameObjects.Text;
+  private infoHint!: Phaser.GameObjects.Text;
 
   constructor() {
     super('Talents');
@@ -36,60 +44,58 @@ export class TalentScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
-    const cx = width / 2;
     const store = browserStore();
     this.save = loadSave(store);
     this.level = levelInfo(this.save.totalXp).level;
     if (TEST_MODE) {
       this.save = { ...this.save, talents: loadTestTalents(store) };
       this.level = TUNING.progression.maxLevel;
-      this.add.text(width - 16, 16, 'TEST MODE', { fontFamily: FONT, fontSize: '18px', color: '#ff3b2a' }).setOrigin(1, 0);
     }
     this.selected = TALENTS[0]!;
-    this.nodes.clear();
+    this.cards.clear();
+    this.rowLabels = [];
     this.input.mouse?.disableContextMenu();
 
-    this.add.text(cx, 40, 'TALENTS', { fontFamily: FONT, fontSize: '48px', color: '#ff7a1a' }).setOrigin(0.5);
-    this.header = this.add.text(cx, 92, '', { fontFamily: FONT, fontSize: '20px', color: '#ffd08a' }).setOrigin(0.5);
+    addBackdrop(this, TEST_MODE ? loadTestMap(store) : this.save.selectedMap, { dim: 0.6 });
+    this.add.text(GRID_LEFT, 34, 'TALENTS', textStyle(40, COLOR.accent));
+    this.add
+      .text(GRID_LEFT + 210, 52, TEST_MODE ? 'test build · level 30' : `level ${this.level}`, textStyle(20, COLOR.dim))
+      .setOrigin(0, 0.5);
+    this.points = this.add.text(width - GRID_LEFT, 54, '', textStyle(26, COLOR.gold)).setOrigin(1, 0.5);
+    if (TEST_MODE) this.add.text(width - 16, 12, 'TEST MODE', textStyle(18, COLOR.danger)).setOrigin(1, 0);
 
-    const gridWidth = 3 * NODE.width + 2 * NODE.gapX;
-    const left = (width - gridWidth) / 2;
+    for (let row = 0; row < TALENT_ROWS; row++) {
+      const y = CARD.top + row * (CARD.h + CARD.gapY) + CARD.h / 2;
+      this.rowLabels.push(this.add.text(GRID_LEFT, y, '', textStyle(16, COLOR.dim, { lineSpacing: 2 })).setOrigin(0, 0.5));
+    }
+
     for (const t of TALENTS) {
-      const x = left + t.col * (NODE.width + NODE.gapX) + NODE.width / 2;
-      const y = NODE.top + t.row * (NODE.height + NODE.gapY) + NODE.height / 2;
-      const box = this.add.rectangle(x, y, NODE.width, NODE.height, COLORS.open).setInteractive({ useHandCursor: true });
-      const name = this.add.text(x, y - 12, t.maxPoints === 1 ? `★ ${t.name}` : t.name, { fontFamily: FONT, fontSize: '20px', color: '#ffd08a' }).setOrigin(0.5);
-      const points = this.add.text(x, y + 16, '', { fontFamily: FONT, fontSize: '16px', color: '#a8896a' }).setOrigin(0.5);
-      box.on('pointerover', () => this.select(t));
-      box.on('pointerdown', (p: Phaser.Input.Pointer) => (p.rightButtonDown() ? this.refundSelected(t) : this.spendSelected(t)));
-      this.nodes.set(t.id, { box, name, points });
+      const x = GRID_LEFT + LABEL_W + t.col * (CARD.w + CARD.gapX);
+      const y = CARD.top + t.row * (CARD.h + CARD.gapY);
+      const g = this.add.graphics();
+      const name = this.add.text(x + CARD.w / 2, y + 24, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
+      const hit = this.add.zone(x, y, CARD.w, CARD.h).setOrigin(0).setInteractive({ useHandCursor: true });
+      hit.on('pointerover', () => this.select(t));
+      hit.on('pointerdown', (p: Phaser.Input.Pointer) => (p.rightButtonDown() ? this.refundTalent(t) : this.spendTalent(t)));
+      this.cards.set(t.id, { g, name, x, y });
     }
 
-    this.info = this.add
-      .text(cx, height - 100, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd08a', align: 'center', wordWrap: { width: 900 } })
-      .setOrigin(0.5);
+    const info = this.add.graphics();
+    drawPanel(info, INFO.x, INFO.y, INFO.w, INFO.h);
+    this.infoTitle = this.add.text(INFO.x + 24, INFO.y + 16, '', textStyle(22, COLOR.gold));
+    this.infoBody = this.add.text(INFO.x + 24, INFO.y + 46, '', textStyle(18, COLOR.text, { wordWrap: { width: INFO.w - 48 } }));
+    this.infoHint = this.add.text(INFO.x + INFO.w - 24, INFO.y + 18, '', textStyle(16, COLOR.dim)).setOrigin(1, 0);
 
-    if (TEST_MODE) {
-      const maxAll = this.add
-        .text(cx - 400, height - 40, 'Max all', { fontFamily: FONT, fontSize: '20px', color: '#a8896a' })
-        .setOrigin(0.5)
-        .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => this.update_({ ...this.save, talents: maxAllTalents() }));
-      maxAll.on('pointerover', () => maxAll.setColor('#ffd08a')).on('pointerout', () => maxAll.setColor('#a8896a'));
-    }
-
-    const resetAll = this.add
-      .text(cx - 160, height - 40, 'Reset talents', { fontFamily: FONT, fontSize: '20px', color: '#a8896a' })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => this.update_({ ...this.save, talents: {} }));
-    resetAll.on('pointerover', () => resetAll.setColor('#ffd08a')).on('pointerout', () => resetAll.setColor('#a8896a'));
-    const back = this.add
-      .text(cx + 160, height - 40, 'Back (ESC)', { fontFamily: FONT, fontSize: '20px', color: '#a8896a' })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => this.scene.start('Menu'));
-    back.on('pointerover', () => back.setColor('#ffd08a')).on('pointerout', () => back.setColor('#a8896a'));
+    const buttons: [string, () => void][] = [
+      ...(TEST_MODE ? [['Max all', () => this.change({ ...this.save, talents: maxAllTalents() })] as [string, () => void]] : []),
+      ['Reset talents', () => this.change({ ...this.save, talents: {} })],
+      ['Back  (ESC)', () => this.scene.start('Menu')],
+    ];
+    buttons.forEach(([label, action], i) => {
+      const x = width / 2 + (i - (buttons.length - 1) / 2) * 260;
+      const b = this.add.text(x, height - 34, label, textStyle(22, COLOR.dim)).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      b.on('pointerover', () => b.setColor(COLOR.text)).on('pointerout', () => b.setColor(COLOR.dim)).on('pointerdown', action);
+    });
 
     const kb = this.input.keyboard!;
     kb.on('keydown-ESC', () => this.scene.start('Menu'));
@@ -97,25 +103,25 @@ export class TalentScene extends Phaser.Scene {
     kb.on('keydown-RIGHT', () => this.move(1, 0));
     kb.on('keydown-UP', () => this.move(0, -1));
     kb.on('keydown-DOWN', () => this.move(0, 1));
-    kb.on('keydown-ENTER', () => this.spendSelected(this.selected));
-    kb.on('keydown-SPACE', () => this.spendSelected(this.selected));
-    kb.on('keydown-BACKSPACE', () => this.refundSelected(this.selected));
-    kb.on('keydown-DELETE', () => this.refundSelected(this.selected));
+    kb.on('keydown-ENTER', () => this.spendTalent(this.selected));
+    kb.on('keydown-SPACE', () => this.spendTalent(this.selected));
+    kb.on('keydown-BACKSPACE', () => this.refundTalent(this.selected));
+    kb.on('keydown-DELETE', () => this.refundTalent(this.selected));
 
     this.refresh();
   }
 
-  private spendSelected(t: TalentDef): void {
-    this.select(t);
-    this.update_({ ...this.save, talents: spend(this.level, this.save.talents, t.id) });
+  private spendTalent(t: TalentDef): void {
+    this.selected = t;
+    this.change({ ...this.save, talents: spend(this.level, this.save.talents, t.id) });
   }
 
-  private refundSelected(t: TalentDef): void {
-    this.select(t);
-    this.update_({ ...this.save, talents: refund(this.save.talents, t.id) });
+  private refundTalent(t: TalentDef): void {
+    this.selected = t;
+    this.change({ ...this.save, talents: refund(this.save.talents, t.id) });
   }
 
-  private update_(next: SaveData): void {
+  private change(next: SaveData): void {
     this.save = next;
     // Test mode keeps its build apart from the real save.
     if (TEST_MODE) writeTestTalents(browserStore(), next.talents);
@@ -128,43 +134,68 @@ export class TalentScene extends Phaser.Scene {
     this.refresh();
   }
 
-  /** Arrow keys: move to the nearest talent in that direction, skipping empty slots. */
+  /** Arrow keys: the nearest talent in that direction, skipping empty slots. */
   private move(dx: number, dy: number): void {
     const { row, col } = this.selected;
     const candidates = TALENTS.filter((t) => (dx ? t.row === row && Math.sign(t.col - col) === dx : Math.sign(t.row - row) === dy));
-    const next = candidates.sort((a, b) => Math.abs(a.row - row) + Math.abs(a.col - col) - (Math.abs(b.row - row) + Math.abs(b.col - col)))[0];
+    const dist = (t: TalentDef) => Math.abs(t.row - row) + Math.abs(t.col - col);
+    const next = candidates.sort((a, b) => dist(a) - dist(b))[0];
     if (next) this.select(next);
   }
 
   private refresh(): void {
-    const free = pointsAvailable(this.level, this.save.talents);
-    const who = TEST_MODE ? 'Test build (level 30)' : `Level ${this.level}`;
-    this.header.setText(`${who}  ·  ${free} point${free === 1 ? '' : 's'} to spend`);
+    const talents = this.save.talents;
+    const free = pointsAvailable(this.level, talents);
+    this.points.setText(`${free} point${free === 1 ? '' : 's'} to spend`).setColor(free > 0 ? COLOR.gold : COLOR.dim);
 
-    for (const t of TALENTS) {
-      const node = this.nodes.get(t.id)!;
-      const pts = this.save.talents[t.id] ?? 0;
-      const open = isRowUnlocked(this.save.talents, t.row);
-      const color = !open ? COLORS.locked : pts === t.maxPoints ? COLORS.maxed : pts > 0 ? COLORS.owned : COLORS.open;
-      const isSelected = t === this.selected;
-      node.box.setFillStyle(color).setStrokeStyle(isSelected ? 3 : 1, isSelected ? COLORS.selected : COLORS.border);
-      node.name.setAlpha(open ? 1 : 0.35);
-      node.points.setText(open ? `${pts} / ${t.maxPoints}` : 'locked').setAlpha(open ? 1 : 0.5);
+    this.rowLabels.forEach((label, row) => {
+      const open = isRowUnlocked(talents, row);
+      label.setText(open ? `Row ${row + 1}` : `Row ${row + 1}\nneeds ${TUNING.talents.rowUnlockPoints} in row ${row}`);
+      label.setColor(open ? COLOR.text : COLOR.dim);
+    });
+
+    for (const t of TALENTS) this.drawCard(t, talents[t.id] ?? 0, isRowUnlocked(talents, t.row));
+    this.drawInfo(free);
+  }
+
+  private drawCard(t: TalentDef, pts: number, open: boolean): void {
+    const card = this.cards.get(t.id)!;
+    const { g, x, y } = card;
+    const isSelected = t === this.selected;
+    const ability = t.maxPoints === 1;
+    const fill = !open ? FILL.locked : pts === t.maxPoints ? 0x5a2a10 : pts > 0 ? 0x3a1e10 : FILL.panel;
+    // Locked cards are dull: no gold, no shine. Open abilities get a gold frame.
+    const edge = isSelected ? FILL.selectEdge : !open ? FILL.lockedEdge : ability ? FILL.gold : FILL.panelEdge;
+
+    g.clear();
+    drawPanel(g, x, y, CARD.w, CARD.h, { fill, edge, alpha: 0.95, shine: open ? undefined : null });
+
+    // Points as pips: filled for spent, hollow for free.
+    const pip = 12;
+    const pipsW = t.maxPoints * pip + (t.maxPoints - 1) * 8;
+    for (let i = 0; i < t.maxPoints; i++) {
+      const px = x + CARD.w / 2 - pipsW / 2 + i * (pip + 8);
+      const py = y + 44;
+      g.fillStyle(FILL.outline).fillRect(px - 2, py - 2, pip + 4, pip + 4);
+      g.fillStyle(i < pts ? (ability ? FILL.gold : 0xff8a1a) : 0x2a1e18).fillRect(px, py, pip, pip);
     }
 
+    card.name.setColor(!open ? COLOR.dim : isSelected ? COLOR.text : ability ? COLOR.gold : COLOR.text).setAlpha(open ? 1 : 0.5);
+  }
+
+  private drawInfo(free: number): void {
     const t = this.selected;
-    const pts = this.save.talents[t.id] ?? 0;
-    const hints: string[] = [];
-    if (!isRowUnlocked(this.save.talents, t.row)) {
-      hints.push(`Locked: put ${TUNING.talents.rowUnlockPoints} points into row ${t.row} to open row ${t.row + 1}.`);
-    } else {
-      if (canSpend(this.level, this.save.talents, t.id)) hints.push('Click / ENTER: add a point.');
-      else if (pts >= t.maxPoints) hints.push('Maxed.');
-      else if (free === 0) hints.push('No points left. Level up to get more.');
-      if (canRefund(this.save.talents, t.id)) hints.push('Right-click / BACKSPACE: remove a point.');
-      else if (pts > 0) hints.push('Rows below need this point.');
-    }
-    this.info.setText(`${t.name}: ${t.description}\n${hints.join('   ')}`);
+    const talents = this.save.talents;
+    const pts = talents[t.id] ?? 0;
+    this.infoTitle.setText(`${t.maxPoints === 1 ? '★ ' : ''}${t.name}   ${pts} / ${t.maxPoints}`);
+    this.infoBody.setText(t.description);
+
+    let hint: string;
+    if (!isRowUnlocked(talents, t.row)) hint = `Locked: needs ${TUNING.talents.rowUnlockPoints} points in row ${t.row}`;
+    else if (canSpend(this.level, talents, t.id)) hint = canRefund(talents, t.id) ? 'Click: add   Right-click: remove' : 'Click / Enter: add a point';
+    else if (pts >= t.maxPoints) hint = canRefund(talents, t.id) ? 'Maxed   Right-click: remove' : 'Maxed   (rows below need it)';
+    else if (free === 0) hint = canRefund(talents, t.id) ? 'No points left   Right-click: remove' : 'No points left: level up for more';
+    else hint = 'Rows below need these points';
+    this.infoHint.setText(hint);
   }
 }
-

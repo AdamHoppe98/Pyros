@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { circleGrid, mirror, recolor, replaceRows, shiftDown, swapChars, validateArt, type PixelArt } from './pixel';
+import { circleGrid, mirror, outline, recolor, replaceRows, shiftDown, swapChars, validateArt, type PixelArt } from './pixel';
 
 describe('validateArt', () => {
   it('accepts frames of equal size whose characters are all in the palette', () => {
@@ -46,5 +46,15 @@ describe('recolor', () => {
   it('keeps the shape and replaces palette colours', () => {
     const art: PixelArt = { palette: { a: 1, b: 2 }, frames: [['ab']] };
     expect(recolor(art, { b: 9 })).toEqual({ palette: { a: 1, b: 9 }, frames: [['ab']] });
+  });
+});
+
+describe('outline', () => {
+  it('adds a border of the given character around the shape, growing the frame by 1 on each side', () => {
+    expect(outline(['a'], 'k')).toEqual(['kkk', 'kak', 'kkk']);
+  });
+
+  it('only draws the border on empty pixels next to the shape (also diagonally)', () => {
+    expect(outline(['a.', '..'], 'k')).toEqual(['kkk.', 'kak.', 'kkk.', '....']);
   });
 });

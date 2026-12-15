@@ -5,7 +5,7 @@ import * as S from './sprites';
 const named: Record<string, PixelArt> = {
   MAGE: S.MAGE, GHOUL: S.GHOUL, IMP: S.IMP, BRUTE: S.BRUTE, SPITTER: S.SPITTER, BLOATER: S.BLOATER,
   FIREBALL: S.FIREBALL, GREAT_FIREBALL: S.GREAT_FIREBALL, BOSS_SHOT: S.BOSS_SHOT, SPITTER_SHOT: S.SPITTER_SHOT,
-  EXPLOSION: S.EXPLOSION, CHEST: S.CHEST,
+  EXPLOSION: S.EXPLOSION, CHEST: S.CHEST, LOGO: S.LOGO, EMBER: S.EMBER,
   ...Object.fromEntries((['beast', 'caster', 'king'] as const).map((l) => [`boss ${l}`, S.bossArt(l, 0x8a3b2e)])),
   ...Object.fromEntries(Object.entries(S.DECORATIONS).map(([k, v]) => [`decoration ${k}`, v])),
 };

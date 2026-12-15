@@ -1,4 +1,4 @@
-import { circleGrid, mirror, recolor, replaceRows, shade, swapChars, type PixelArt } from './pixel';
+import { circleGrid, mirror, outline, recolor, replaceRows, shade, swapChars, type PixelArt } from './pixel';
 
 // Interim pixel art (SPEC.md §11, M6a), drawn as text. Shown at 2× (bosses 2× or 3×).
 // Real art from packs replaces these through src/config/art.ts.
@@ -561,3 +561,33 @@ export const MAP_DECORATIONS: readonly (readonly string[])[] = [
 ];
 
 export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a];
+
+// ── The PYROS logo: pixel letters in a fire gradient, outlined ──
+
+const LETTERS: Record<string, string[]> = {
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+};
+/** Colour per letter row, top to bottom: hot yellow down to dark red. */
+const FIRE_ROWS = ['y', 'y', 'o', 'o', 'r', 'r', 'd'];
+
+function word(text: string): string[] {
+  const rows = FIRE_ROWS.map((fire, y) =>
+    [...text].map((ch) => LETTERS[ch]![y]!.replaceAll('#', fire)).join('.'),
+  );
+  return outline(rows, 'k');
+}
+
+export const LOGO: PixelArt = {
+  palette: { y: 0xffe08a, o: 0xff9a2a, r: 0xe0451a, d: 0xa02a10, k: 0x1a0a06 },
+  frames: [word('PYROS')],
+};
+
+/** A small square ember for the title screen's rising sparks. */
+export const EMBER: PixelArt = {
+  palette: { f: 0xffd08a },
+  frames: [['ff', 'ff']],
+};

@@ -12,7 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "^5.3.1",
+    "@fontsource/tiny5": "^5.3.2",
     "phaser": "^4.3.0"
   },
   "devDependencies": {

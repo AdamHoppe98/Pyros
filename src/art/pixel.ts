@@ -79,3 +79,25 @@ export function shade(color: number, amount: number): number {
   };
   return channel(16) | channel(8) | channel(0);
 }
+
+/** The frame grown by one pixel on each side, with `char` around every drawn pixel. */
+export function outline(frame: string[], char: string): string[] {
+  const h = frame.length + 2;
+  const w = (frame[0]?.length ?? 0) + 2;
+  const at = (x: number, y: number) => frame[y - 1]?.[x - 1] ?? TRANSPARENT;
+  const rows: string[] = [];
+  for (let y = 0; y < h; y++) {
+    let row = '';
+    for (let x = 0; x < w; x++) {
+      const own = at(x, y);
+      if (own !== TRANSPARENT) row += own;
+      else {
+        let near = false;
+        for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) !== TRANSPARENT) near = true;
+        row += near ? char : TRANSPARENT;
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}

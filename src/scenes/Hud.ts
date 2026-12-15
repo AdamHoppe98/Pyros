@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import { TEST_MODE } from '../config/testMode';
 import { ChestTex } from './textures';
 import { formatTime } from './format';
+import { drawBar, drawPanel } from './ui/Panel';
+import { COLOR, FILL, textStyle } from './ui/theme';
 
-const FONT = 'monospace';
-const BOSS_BAR = { width: 520, height: 14, y: 78 };
-const ABILITY_BOX = { size: 56, gap: 16, bottom: 28 };
+const BOSS_BAR = { width: 520, height: 14, y: 106 };
+const ABILITY_BOX = { size: 58, gap: 14, bottom: 30 };
+const STATS = { x: 10, y: 10, w: 216, h: 144 };
 const LOW_CLOCK_SECONDS = 30;
 
 /** Screen-space UI: countdown, boss bar, dash cooldown, stats and banners. */
@@ -23,13 +25,15 @@ export class Hud {
     const fixed = <T extends Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: T) =>
       o.setScrollFactor(0).setDepth(100);
 
-    this.clock = fixed(scene.add.text(width / 2, 14, '', { fontFamily: FONT, fontSize: '44px', color: '#ffd08a' }).setOrigin(0.5, 0));
-    this.stats = fixed(scene.add.text(16, 16, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd08a' }));
-    this.bossName = fixed(scene.add.text(width / 2, BOSS_BAR.y - 4, '', { fontFamily: FONT, fontSize: '16px', color: '#ff8a7a' }).setOrigin(0.5, 1));
+    const statsPanel = fixed(scene.add.graphics());
+    drawPanel(statsPanel, STATS.x, STATS.y, STATS.w, STATS.h, { alpha: 0.8 });
+    this.clock = fixed(scene.add.text(width / 2, 10, '', textStyle(50, COLOR.text)).setOrigin(0.5, 0));
+    this.stats = fixed(scene.add.text(STATS.x + 16, STATS.y + 12, '', textStyle(17, COLOR.text, { lineSpacing: 3 })));
+    this.bossName = fixed(scene.add.text(width / 2, BOSS_BAR.y - 6, '', textStyle(18, '#ff8a7a')).setOrigin(0.5, 1));
     this.bars = fixed(scene.add.graphics());
-    this.banner = fixed(scene.add.text(width / 2, 200, '', { fontFamily: FONT, fontSize: '36px', color: '#ff5a00', align: 'center' }).setOrigin(0.5).setAlpha(0));
+    this.banner = fixed(scene.add.text(width / 2, 210, '', textStyle(42, COLOR.accent, { align: 'center' })).setOrigin(0.5).setAlpha(0));
     if (TEST_MODE) {
-      fixed(scene.add.text(width - 16, 16, 'TEST MODE', { fontFamily: FONT, fontSize: '18px', color: '#ff3b2a' }).setOrigin(1, 0));
+      fixed(scene.add.text(width - 16, 12, 'TEST MODE', textStyle(18, COLOR.danger)).setOrigin(1, 0));
     }
   }
 
@@ -49,10 +53,10 @@ export class Hud {
     abilities: { key: string; ready: number }[];
   }): void {
     const low = state.clock < LOW_CLOCK_SECONDS;
-    this.clock.setText(formatTime(state.clock)).setColor(low ? '#ff3b2a' : '#ffd08a');
+    this.clock.setText(formatTime(state.clock)).setColor(low ? COLOR.danger : COLOR.text);
     this.clock.setScale(low ? 1 + 0.06 * Math.abs(Math.sin(this.scene.time.now / 150)) : 1);
     this.stats.setText(
-      `${state.mapName}\nLv ${state.level}   XP +${state.runXp}\nKills ${state.kills}\nBosses ${state.bossesKilled}/${state.bossCount}\nMonsters ${state.monstersAlive}`,
+      `${state.mapName}\nLevel ${state.level}   +${state.runXp} XP\nKills ${state.kills}\nBosses ${state.bossesKilled}/${state.bossCount}\nMonsters ${state.monstersAlive}`,
     );
 
     this.bars.clear();
@@ -61,7 +65,7 @@ export class Hud {
     this.drawChestArrows(state.chestArrows);
   }
 
-  showBanner(text: string, color = '#ff5a00'): void {
+  showBanner(text: string, color: string = COLOR.accent): void {
     this.scene.tweens.killTweensOf(this.banner);
     this.banner.setText(text).setColor(color).setAlpha(1).setScale(1.2);
     this.scene.tweens.add({ targets: this.banner, scale: 1, duration: 200, ease: 'Back.Out' });
@@ -72,9 +76,7 @@ export class Hud {
     this.bossName.setText(boss ? boss.name.toUpperCase() : '');
     if (!boss) return;
     const x = (this.scene.scale.width - BOSS_BAR.width) / 2;
-    const ratio = Math.max(0, boss.hp / boss.maxHp);
-    this.bars.fillStyle(0x000000, 0.7).fillRect(x - 2, BOSS_BAR.y - 2, BOSS_BAR.width + 4, BOSS_BAR.height + 4);
-    this.bars.fillStyle(0xc0261c).fillRect(x, BOSS_BAR.y, BOSS_BAR.width * ratio, BOSS_BAR.height);
+    drawBar(this.bars, x, BOSS_BAR.y, BOSS_BAR.width, BOSS_BAR.height, boss.hp / boss.maxHp, 0xc0261c);
   }
 
   /** A row of cooldown boxes, centred at the bottom. */
@@ -86,10 +88,15 @@ export class Hud {
 
     abilities.forEach((ability, i) => {
       const x = (width - rowWidth) / 2 + i * (size + gap);
-      this.bars.fillStyle(ability.ready >= 1 ? 0xff7a1a : 0x6b3a1a).fillRect(x, y, size, size);
-      if (ability.ready < 1) this.bars.fillStyle(0x000000, 0.6).fillRect(x, y, size, size * (1 - ability.ready));
-      this.bars.lineStyle(2, 0xffd08a).strokeRect(x, y, size, size);
-      this.abilityLabel(i).setText(ability.key).setPosition(x + size / 2, height - 8);
+      const ready = ability.ready >= 1;
+      drawPanel(this.bars, x, y, size, size, { fill: ready ? 0xc0581a : 0x3a1e10, edge: ready ? FILL.selectEdge : FILL.panelEdge });
+      // Cooldown: a dark shade that shrinks from the top as the ability recharges.
+      if (!ready) this.bars.fillStyle(0x000000, 0.55).fillRect(x + 6, y + 6, size - 12, (size - 12) * (1 - ability.ready));
+      this.abilityLabel(i)
+        .setText(ability.key)
+        .setFontSize(ability.key.length > 1 ? 13 : 22)
+        .setPosition(x + size / 2, y + size / 2)
+        .setColor(ready ? COLOR.text : COLOR.dim);
     });
   }
 
@@ -104,8 +111,8 @@ export class Hud {
 
   private abilityLabel(i: number): Phaser.GameObjects.Text {
     this.abilityLabels[i] ??= this.scene.add
-      .text(0, 0, '', { fontFamily: FONT, fontSize: '12px', color: '#ffd08a' })
-      .setOrigin(0.5, 1)
+      .text(0, 0, '', textStyle(18, COLOR.text))
+      .setOrigin(0.5)
       .setScrollFactor(0)
       .setDepth(100);
     return this.abilityLabels[i];

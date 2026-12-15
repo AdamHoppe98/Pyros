@@ -31,3 +31,29 @@ export function levelInfo(totalXp: number): LevelInfo {
 export function xpKept(earned: number, outcome: 'won' | 'lost'): number {
   return outcome === 'won' ? earned : Math.floor(earned * TUNING.progression.xpKeptOnLoss);
 }
+
+export interface LevelSegment {
+  level: number;
+  /** Bar fill at the start and end of this piece, 0–1. */
+  from: number;
+  to: number;
+  /** The bar fills up and a level-up follows. */
+  levelUp: boolean;
+}
+
+/**
+ * How the results-screen XP bar animates from `beforeXp` to `afterXp` (lifetime totals):
+ * one piece per level, each ending in a level-up except the last. At max level the bar is full.
+ */
+export function levelSegments(beforeXp: number, afterXp: number): LevelSegment[] {
+  const start = levelInfo(beforeXp);
+  const end = levelInfo(Math.max(beforeXp, afterXp));
+  const frac = (info: LevelInfo) => (info.xpForNext === null ? 1 : info.xpIntoLevel / info.xpForNext);
+  const segments: LevelSegment[] = [];
+  for (let level = start.level; level <= end.level; level++) {
+    const from = level === start.level ? frac(start) : 0;
+    const isLast = level === end.level;
+    segments.push({ level, from, to: isLast ? frac(end) : 1, levelUp: !isLast });
+  }
+  return segments;
+}

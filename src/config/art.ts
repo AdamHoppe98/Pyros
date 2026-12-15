@@ -40,6 +40,8 @@ export const textureKeys = {
   spitterShot: 'spitter-shot',
   explosion: 'explosion',
   chest: 'chest',
+  logo: 'logo',
+  ember: 'ember',
 };
 
 /** Which boss template each boss uses, by map then boss. */
@@ -93,6 +95,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },
   { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 2 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },
+  { key: textureKeys.logo, pixel: { art: S.LOGO, pixelSize: 8 } },
+  { key: textureKeys.ember, pixel: { art: S.EMBER, pixelSize: 2 } },
 ];
 
 export const animKey = (textureKey: string, name: string) => `${textureKey}-${name}`;

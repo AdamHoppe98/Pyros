@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.9, approved.** M0 to M6a (interim art) are done.
+Status: **v1.0, approved.** M0 to M6a (interim art) and M6c (screens) are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -277,7 +277,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   and the mage stands on the left in his glow. "PYROS" is a pixel-art logo in fire colours.
 - Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
   it, a ▶ marker, and brighter text.
-- **Pixel font everywhere** (Pixelify Sans, OFL licence, bundled so it works offline), the HUD too.
+- **Pixel font everywhere** (Tiny5, OFL licence, bundled so it works offline), the HUD too. Pixelify Sans was tried first and dropped: its B, 5, E and "fi" read as G, S, € and A.
 - **Talent screen:** talents as framed cards. Points shown as pips (●●○), abilities (1-point
   talents) with a gold frame, locked rows clearly marked with what opens them, and a larger
   description panel.

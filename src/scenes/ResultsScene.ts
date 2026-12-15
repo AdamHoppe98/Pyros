@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
-import type { LevelInfo } from '../logic/progression';
 import { TUNING } from '../config/tuning';
+import { levelInfo, levelSegments, type LevelSegment } from '../logic/progression';
 import { formatTime } from './format';
+import { addBackdrop } from './ui/Backdrop';
+import { MenuList } from './ui/MenuList';
+import { drawBar, drawPanel } from './ui/Panel';
+import { COLOR, FILL, textStyle } from './ui/theme';
 
 export interface RunSummary {
   outcome: 'won' | 'lost';
@@ -14,91 +18,147 @@ export interface RunSummary {
   xpRaw: number;
   /** Difficulty × map. */
   xpMultiplier: number;
+  mapIndex: number;
   mapName: string;
   /** The map this win opened, if any. */
   newMapName: string | null;
   /** After difficulty, before the loss penalty. */
   xpEarned: number;
   xpKept: number;
-  levelBefore: LevelInfo;
-  levelAfter: LevelInfo;
+  /** Lifetime XP before and after this run (for the animated bar). */
+  totalXpBefore: number;
+  totalXpAfter: number;
 }
 
 const TITLES = {
-  won: { text: 'VICTORY', color: '#ffc23d' },
-  time: { text: "TIME'S UP", color: '#ff3b2a' },
-  killed: { text: 'YOU DIED', color: '#ff5a00' },
-  quit: { text: 'RUN ABANDONED', color: '#a8896a' },
+  won: { text: 'VICTORY', color: COLOR.gold },
+  time: { text: "TIME'S UP", color: COLOR.danger },
+  killed: { text: 'YOU DIED', color: COLOR.accent },
+  quit: { text: 'RUN ABANDONED', color: COLOR.dim },
 };
 
-const FONT = 'monospace';
-const XP_BAR = { width: 420, height: 14 };
+const XP_PANEL = { x: 260, y: 290, w: 760, h: 220 };
+const BAR = { x: XP_PANEL.x + 40, y: XP_PANEL.y + 160, w: XP_PANEL.w - 80, h: 18 };
 
+/**
+ * End of a run (SPEC.md §4.5, §8): title, three stat chips, the XP gained in large type,
+ * and an XP bar that fills from where you were, popping each level-up on the way.
+ */
 export class ResultsScene extends Phaser.Scene {
+  private bar!: Phaser.GameObjects.Graphics;
+  private levelText!: Phaser.GameObjects.Text;
+  private progressText!: Phaser.GameObjects.Text;
+
   constructor() {
     super('Results');
   }
 
   create(summary: RunSummary): void {
-    const { width, height } = this.scale;
+    const { width } = this.scale;
     const cx = width / 2;
-    const title = summary.outcome === 'won' ? TITLES.won : TITLES[summary.lossReason ?? 'killed'];
+    addBackdrop(this, summary.mapIndex, { dim: 0.6 });
 
-    this.add.text(cx, 100, title.text, { fontFamily: FONT, fontSize: '72px', color: title.color }).setOrigin(0.5);
-    this.add.text(cx, 150, summary.mapName, { fontFamily: FONT, fontSize: '20px', color: '#a8896a' }).setOrigin(0.5);
+    const title = summary.outcome === 'won' ? TITLES.won : TITLES[summary.lossReason ?? 'killed'];
+    this.add.text(cx, 66, title.text, textStyle(64, title.color)).setOrigin(0.5);
+    this.add.text(cx, 118, summary.mapName, textStyle(22, COLOR.dim)).setOrigin(0.5);
+
+    this.statChips(cx, 170, [
+      ['TIME', formatTime(summary.elapsed)],
+      ['KILLS', `${summary.kills}`],
+      ['BOSSES', `${summary.bossesKilled}/${summary.bossCount}`],
+    ]);
+
+    // XP
+    const panel = this.add.graphics();
+    drawPanel(panel, XP_PANEL.x, XP_PANEL.y, XP_PANEL.w, XP_PANEL.h);
+    const gained = this.add.text(cx, XP_PANEL.y + 44, '+0 XP', textStyle(44, COLOR.gold)).setOrigin(0.5);
+    this.add.text(cx, XP_PANEL.y + 86, this.xpDetails(summary), textStyle(17, COLOR.dim)).setOrigin(0.5);
+    this.levelText = this.add.text(BAR.x, BAR.y - 34, '', textStyle(24, COLOR.gold));
+    this.progressText = this.add.text(BAR.x + BAR.w, BAR.y - 30, '', textStyle(18, COLOR.dim)).setOrigin(1, 0);
+    this.bar = this.add.graphics();
+
     if (summary.newMapName) {
-      this.add
-        .text(cx, 600, `NEW MAP UNLOCKED: ${summary.newMapName.toUpperCase()}`, { fontFamily: FONT, fontSize: '26px', color: '#ffc23d' })
-        .setOrigin(0.5);
+      const banner = this.add.text(cx, XP_PANEL.y + XP_PANEL.h + 36, `NEW MAP UNLOCKED: ${summary.newMapName.toUpperCase()}`, textStyle(26, COLOR.gold)).setOrigin(0.5);
+      this.tweens.add({ targets: banner, scale: 1.06, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
 
-    const keptNote =
-      summary.outcome === 'won' ? '' : `   (${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss)`;
-    this.add
-      .text(
-        cx,
-        180,
-        [
-          `Time survived   ${formatTime(summary.elapsed)}`,
-          `Kills           ${summary.kills}`,
-          `Bosses killed   ${summary.bossesKilled}/${summary.bossCount}`,
-          '',
-          summary.xpMultiplier === 1
-            ? `XP earned       ${summary.xpEarned}`
-            : `XP earned       ${summary.xpRaw} × ${summary.xpMultiplier.toFixed(2)} (map × difficulty) = ${summary.xpEarned}`,
-          `XP kept         ${summary.xpKept}${keptNote}`,
-        ].join('\n'),
-        { fontFamily: FONT, fontSize: '24px', color: '#ffd08a', lineSpacing: 10 },
-      )
-      .setOrigin(0.5, 0);
-
-    this.drawLevel(cx, 470, summary.levelBefore, summary.levelAfter);
-
-    this.add
-      .text(cx, height - 60, 'ENTER or R play again · ESC menu', { fontFamily: FONT, fontSize: '22px', color: '#ffd08a' })
-      .setOrigin(0.5);
+    this.tweens.addCounter({
+      from: 0,
+      to: summary.xpKept,
+      duration: Math.min(1200, 300 + summary.xpKept * 4),
+      onUpdate: (t) => gained.setText(`+${Math.round(t.getValue() ?? 0)} XP`),
+    });
+    this.animateBar(levelSegments(summary.totalXpBefore, summary.totalXpAfter), summary.totalXpAfter);
 
     const again = () => this.scene.start('Game');
-    this.input.keyboard!.once('keydown-ENTER', again);
+    const menu = () => this.scene.start('Menu');
+    new MenuList(
+      this,
+      [
+        { label: () => 'Play again', onSelect: again },
+        { label: () => 'Menu', onSelect: menu },
+      ],
+      { x: cx, y: 618, spacing: 52, fontSize: 26, width: 360 },
+    );
     this.input.keyboard!.once('keydown-R', again);
-    this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
+    this.input.keyboard!.once('keydown-ESC', menu);
   }
 
-  private drawLevel(cx: number, y: number, before: LevelInfo, after: LevelInfo): void {
-    const gained = after.level - before.level;
-    const label = gained > 0 ? `LEVEL UP!  ${before.level} → ${after.level}` : `Level ${after.level}`;
-    this.add
-      .text(cx, y, label, { fontFamily: FONT, fontSize: gained > 0 ? '34px' : '26px', color: gained > 0 ? '#ffc23d' : '#ffd08a' })
-      .setOrigin(0.5);
-
-    const barY = y + 36;
-    const x = cx - XP_BAR.width / 2;
-    const ratio = after.xpForNext === null ? 1 : after.xpIntoLevel / after.xpForNext;
+  private statChips(cx: number, y: number, chips: [string, string][]): void {
+    const w = 200;
+    const gap = 24;
     const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.7).fillRect(x - 2, barY - 2, XP_BAR.width + 4, XP_BAR.height + 4);
-    g.fillStyle(0xffc23d).fillRect(x, barY, XP_BAR.width * ratio, XP_BAR.height);
+    chips.forEach(([label, value], i) => {
+      const x = cx - (chips.length * w + (chips.length - 1) * gap) / 2 + i * (w + gap);
+      drawPanel(g, x, y, w, 92);
+      this.add.text(x + w / 2, y + 26, label, textStyle(16, COLOR.dim)).setOrigin(0.5);
+      this.add.text(x + w / 2, y + 58, value, textStyle(32, COLOR.text)).setOrigin(0.5);
+    });
+  }
 
-    const progress = after.xpForNext === null ? 'MAX LEVEL' : `${after.xpIntoLevel} / ${after.xpForNext} XP to level ${after.level + 1}`;
-    this.add.text(cx, barY + 26, progress, { fontFamily: FONT, fontSize: '16px', color: '#ffd08a' }).setOrigin(0.5, 0);
+  private xpDetails(s: RunSummary): string {
+    const parts: string[] = [];
+    if (s.xpMultiplier !== 1) parts.push(`${s.xpRaw} × ${s.xpMultiplier.toFixed(2)} (map × difficulty) = ${s.xpEarned}`);
+    if (s.outcome === 'lost') parts.push(`${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss`);
+    return parts.join('   ·   ') || 'All XP kept';
+  }
+
+  /** Fill the bar piece by piece; each full piece is a level-up that pops in. */
+  private animateBar(segments: LevelSegment[], totalAfter: number): void {
+    const draw = (seg: LevelSegment, fill: number) => {
+      this.bar.clear();
+      drawBar(this.bar, BAR.x, BAR.y, BAR.w, BAR.h, fill, FILL.xp);
+      this.levelText.setText(`Level ${seg.level}`);
+    };
+    const finalInfo = levelInfo(totalAfter);
+    const showFinalProgress = () =>
+      this.progressText.setText(finalInfo.xpForNext === null ? 'MAX LEVEL' : `${finalInfo.xpIntoLevel} / ${finalInfo.xpForNext} XP`);
+
+    const play = (i: number) => {
+      const seg = segments[i];
+      if (!seg) return showFinalProgress();
+      draw(seg, seg.from);
+      this.tweens.addCounter({
+        from: seg.from,
+        to: seg.to,
+        delay: i === 0 ? 400 : 150,
+        duration: Math.max(250, 1100 * (seg.to - seg.from)),
+        ease: 'Sine.Out',
+        onUpdate: (t) => draw(seg, t.getValue() ?? seg.to),
+        onComplete: () => {
+          if (seg.levelUp) this.levelUpPop(seg.level + 1);
+          play(i + 1);
+        },
+      });
+    };
+    play(0);
+  }
+
+  private levelUpPop(level: number): void {
+    const pop = this.add.text(this.scale.width / 2, BAR.y - 4, `LEVEL UP!  ${level}`, textStyle(34, COLOR.gold)).setOrigin(0.5).setDepth(5);
+    pop.setScale(0.4);
+    this.tweens.add({ targets: pop, scale: 1.2, duration: 220, ease: 'Back.Out' });
+    this.tweens.add({ targets: pop, y: pop.y - 46, alpha: 0, delay: 650, duration: 500, onComplete: () => pop.destroy() });
+    this.cameras.main.flash(120, 255, 200, 120, false);
   }
 }

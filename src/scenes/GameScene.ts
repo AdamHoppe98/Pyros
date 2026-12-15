@@ -28,6 +28,7 @@ import { browserStore } from './storage';
 import { textureKeys } from '../config/art';
 import { MAP_DECORATIONS } from '../art/sprites';
 import { centerCircle, playArt } from './body';
+import { COLOR, textStyle } from './ui/theme';
 import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
 
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
@@ -516,7 +517,7 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.ChestOpened);
 
     const text = this.add
-      .text(chest.x, chest.y - 20, `+${heal} HP  +${shield} shield  +${xp} XP`, { fontFamily: 'monospace', fontSize: '16px', color: '#ffc23d' })
+      .text(chest.x, chest.y - 20, `+${heal} HP  +${shield} shield  +${xp} XP`, textStyle(18, COLOR.gold))
       .setOrigin(0.5)
       .setDepth(20);
     this.tweens.add({ targets: text, y: text.y - 40, alpha: 0, duration: 1400, onComplete: () => text.destroy() });
@@ -728,8 +729,9 @@ export class GameScene extends Phaser.Scene {
       newMapName: unlockedMap > save.unlockedMap ? MAPS[unlockedMap]!.name : null,
       xpEarned: earned,
       xpKept: kept,
-      levelBefore: levelInfo(save.totalXp),
-      levelAfter: levelInfo(save.totalXp + kept),
+      mapIndex: this.mapIndex,
+      totalXpBefore: save.totalXp,
+      totalXpAfter: save.totalXp + kept,
     };
     this.time.delayedCall(END_DELAY_MS, () => this.scene.start('Results', summary));
   }
