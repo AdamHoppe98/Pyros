@@ -142,17 +142,22 @@ Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`
 `mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
 
 ```
-npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6" "assets/source/mage-cast.png:3" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
+npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/mage-cast.png:3:fit" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
 ```
 
-The order matters (idle/walk, cast, dash, Blast Wave). The tool lines all sheets up by his feet
+This is the command that built the current mage: the 2 standing frames of the first sheet,
+then the walk cycle, cast, dash and Blast Wave. The order matters.
+- `:use=0-1` takes only frames 0 and 1 of a sheet.
+- `:fit` scales an upright sheet (walk, cast) so he's exactly as tall as when standing; image
+  tools tend to draw each sheet at a slightly different size. Crouched sheets (dash, Blast Wave)
+  are scaled by their measured pixel size instead, so he stays lower there.
+- `:flip` mirrors a sheet where he faces left. The tool lines all sheets up by his feet
 and keeps the scale of the first sheet, so he doesn't jump between animations. Animations you
 haven't made yet just show him standing.
 
-**Optional, for a real walk:** the first sheet's frames are all standing poses, so he sways when
-he walks. For a proper walk cycle, ask for "Sheet: WALK, 4 frames side by side: right foot
-forward, passing, left foot forward, passing; the robe swings, the body bobs one pixel" and put
-it in the command in place of the first sheet's frames 3–6 (ask me and I'll set that up).
+**Walk cycle (4 frames):** "Sheet: WALK, 4 frames side by side: right foot forward, passing,
+left foot forward, passing; the robe swings, the body bobs one pixel." (Done: it's the
+`Hooded Fire Mage Walk Cycle.png` sheet in the command above.)
 
 ---
 

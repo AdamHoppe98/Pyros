@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Clean up AI-made sprite sheets for the game (docs/ART_PROMPTS.md):
 //
-//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip]> [ … ]
+//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip][:use=…]> [ … ]
 //
 // Each sheet holds <frames> frames side by side. Add `:flip` to mirror a sheet whose
-// character faces left (the game's art faces right). All frames of all sheets end up in one strip
+// character faces left (the game's art faces right), `:use=0-1` or `:use=0,2,3` to take
+// only some of a sheet's frames (counted from 0), and `:fit` to scale an upright sheet (e.g. a
+// walk) so the figure is exactly as tall as in the first sheet, instead of by measured pixel size. All frames of all sheets end up in one strip
 // of square frames, <frame> pixels each (default: <size>), written to assets/sprites/<name>.png.
 //
 // - The first sheet sets the scale: its art is snapped to a grid <size> pixels tall.
@@ -36,16 +38,31 @@ if (!name || sheetArgs.length === 0 || frame < size) {
 }
 
 const sheets = sheetArgs.map((arg) => {
-  const m = arg.match(/^(.*?):(\d+)(:flip)?$/);
+  const m = arg.match(/^(.*?):(\d+)((?::flip|:fit|:use=[\d,-]+)*)$/);
   if (!m) {
     console.error(`"${arg}": add the number of frames after a colon, e.g. "${arg}:6"`);
     process.exit(1);
   }
   const png = PNG.sync.read(fs.readFileSync(m[1]));
   const frames = Number(m[2]);
-  if (m[3]) mirrorFrames(png, frames);
-  return { file: m[1], frames, png, flipped: Boolean(m[3]) };
+  const flipped = m[3].includes(':flip');
+  if (flipped) mirrorFrames(png, frames);
+  const useArg = m[3].match(/:use=([\d,-]+)/)?.[1];
+  const use = useArg ? parseFrameList(useArg) : [...Array(frames).keys()];
+  if (use.some((f) => f >= frames)) {
+    console.error(`"${arg}": :use asks for a frame past the last one (${frames - 1}).`);
+    process.exit(1);
+  }
+  return { file: m[1], frames, png, flipped, use, fit: m[3].includes(':fit') };
 });
+
+/** "0-1" → [0, 1]; "0,2,3" → [0, 2, 3]. */
+function parseFrameList(text) {
+  return text.split(',').flatMap((part) => {
+    const [a, b] = part.split('-').map(Number);
+    return b === undefined ? [a] : Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  });
+}
 
 /** Mirror every frame of a sheet left-to-right, in place. */
 function mirrorFrames(png, frames) {
@@ -73,7 +90,7 @@ function analyse(sheet) {
     return data[i + 3] >= 128 && !magenta;
   };
   let x0 = fw, y0 = H, x1 = -1, y1 = -1;
-  for (let f = 0; f < sheet.frames; f++)
+  for (const f of sheet.use)
     for (let y = 0; y < H; y++)
       for (let x = 0; x < fw; x++)
         if (solid(f * fw + x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -81,7 +98,7 @@ function analyse(sheet) {
   // Horizontal anchor: the middle of the art in the lowest quarter (robe and feet), over all frames.
   const xs = [];
   const footTop = y1 - Math.floor((y1 - y0 + 1) / 4);
-  for (let f = 0; f < sheet.frames; f++)
+  for (const f of sheet.use)
     for (let y = footTop; y <= y1; y++)
       for (let x = x0; x <= x1; x++) if (solid(f * fw + x, y)) xs.push(x);
   xs.sort((a, b) => a - b);
@@ -118,15 +135,19 @@ const analysed = sheets.map(analyse);
 const first = analysed[0];
 const cell = (first.box.y1 - first.box.y0 + 1) / size; // first sheet: source pixels per output pixel
 // Later sheets: the same output pixel covers the same number of *art* pixels.
-for (const s of analysed) s.cell = cell * (s.pixel / first.pixel);
-const totalFrames = analysed.reduce((n, s) => n + s.frames, 0);
+for (const s of analysed) {
+  s.cell = s.fit
+    ? (s.box.y1 - s.box.y0 + 1) / size // as tall as the first sheet's figure
+    : cell * (s.pixel / first.pixel);
+}
+const totalFrames = analysed.reduce((n, s) => n + s.use.length, 0);
 const out = new PNG({ width: frame * totalFrames, height: frame });
 const baseRow = Math.round((frame + size) / 2); // the character's feet land on this row
 const midCol = frame / 2;
 
 let outFrame = 0;
 for (const s of analysed) {
-  for (let f = 0; f < s.frames; f++, outFrame++) {
+  for (const f of s.use) {
     for (let cy = 0; cy < frame; cy++) {
       for (let cx = 0; cx < frame; cx++) {
         const sx0 = Math.floor(s.anchorX + (cx - midCol) * s.cell);
@@ -156,6 +177,7 @@ for (const s of analysed) {
         out.data[o + 3] = 255;
       }
     }
+    outFrame++;
   }
 }
 
@@ -199,7 +221,7 @@ const dest = path.join('assets', 'sprites', `${name}.png`);
 fs.writeFileSync(dest, PNG.sync.write(out));
 for (const s of analysed) {
   const { x0, y0, x1, y1 } = s.box;
-  console.log(`${s.file}${s.flipped ? ' (mirrored)' : ''}: ${s.frames} frames, art pixel ≈ ${s.pixel.toFixed(1)}px, art ${x1 - x0 + 1}×${y1 - y0 + 1}px → about ${Math.round((x1 - x0 + 1) / s.cell)}×${Math.round((y1 - y0 + 1) / s.cell)} pixels in the game`);
+  console.log(`${s.file}${s.flipped ? ' (mirrored)' : ''}${s.fit ? ' (fitted to height)' : ''}: ${s.use.length} of ${s.frames} frames, art pixel ≈ ${s.pixel.toFixed(1)}px, art ${x1 - x0 + 1}×${y1 - y0 + 1}px → about ${Math.round((x1 - x0 + 1) / s.cell)}×${Math.round((y1 - y0 + 1) / s.cell)} pixels in the game`);
 }
 console.log(`Wrote ${dest}: ${totalFrames} frames of ${frame}×${frame}.`);
 console.log('Check it at http://localhost:5173/?art');
