@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
+import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
 import { attackAngles, createBrain, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 
-export type BossDef = (typeof TUNING.bosses)[number];
+export type { BossDef };
 
 const TELEGRAPH_COLOR = 0xff2a2a;
 /** For bosses without a charge attack; never used by their brain. */
@@ -13,7 +14,7 @@ const NO_CHARGE = { speed: 0, durationSeconds: 0 };
 export class Boss extends Phaser.Physics.Arcade.Sprite {
   def!: BossDef;
   hp = 0;
-  /** Starting HP: the boss's base HP times the difficulty's HP multiplier. */
+  /** Starting HP: the boss's base HP times the map's and the difficulty's HP multipliers. */
   maxHp = 0;
   private brain: BrainState = createBrain();
 
@@ -87,8 +88,23 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Shared attack rules plus this boss's own charge. */
+  /** Shared attack rules, this boss's charge, and its remix overrides (SPEC.md §4.6). */
   private attackRules(): AttackRules {
-    return { ...TUNING.bossAttacks, charge: this.def.charge ?? NO_CHARGE };
+    const shared = TUNING.bossAttacks;
+    const o = this.def.overrides ?? {};
+    return {
+      windupSeconds: o.windupSeconds ?? shared.windupSeconds,
+      recoverSeconds: o.recoverSeconds ?? shared.recoverSeconds,
+      volley: o.volley ?? shared.volley,
+      nova: o.nova ?? shared.nova,
+      charge: this.def.charge ?? NO_CHARGE,
+    };
+  }
+
+  /** Stats for this boss's projectiles. */
+  projectileStats() {
+    const base = TUNING.bossAttacks.projectile;
+    return { ...base, speed: this.def.overrides?.projectileSpeed ?? base.speed };
   }
 
   kill(): void {

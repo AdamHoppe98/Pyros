@@ -1,0 +1,156 @@
+import type { AttackKind } from '../logic/bossBrain';
+import type { MixSchedule, MonsterType } from '../logic/monsters';
+
+// The maps (SPEC.md §4.6): played in order, each with its own bosses, monster mix and scaling.
+
+export interface BossDef {
+  name: string;
+  color: number;
+  xp: number;
+  /** Before the map's and the difficulty's boss HP multipliers. */
+  hp: number;
+  radius: number;
+  speed: number;
+  contactDamage: number;
+  preferredRange: number;
+  attackEverySeconds: number;
+  /** Used in order, then repeated. */
+  attacks: readonly AttackKind[];
+  /** Charge settings for bosses that charge. 9999 damage = lethal. */
+  charge: { speed: number; durationSeconds: number; damage: number } | null;
+  summonAtHpFractions: readonly number[];
+  summonType: MonsterType;
+  summonCount: number;
+  /** Changes to the shared TUNING.bossAttacks values, so bosses can be remixed. */
+  overrides?: {
+    windupSeconds?: number;
+    recoverSeconds?: number;
+    volley?: { count: number; spreadRadians: number };
+    nova?: { count: number };
+    projectileSpeed?: number;
+  };
+}
+
+export interface MapDef {
+  name: string;
+  ground: { base: number; alt: number; speck: number };
+  monsterHp: number;
+  spawnRate: number;
+  bossHp: number;
+  xp: number;
+  /** Spawn weights over the run. */
+  mix: MixSchedule;
+  /** In spawn order. The last one ends the run. */
+  bosses: readonly [BossDef, BossDef, BossDef];
+}
+
+const LETHAL = 9999;
+
+export const MAPS: readonly MapDef[] = [
+  {
+    name: 'Ashen Fields',
+    ground: { base: 0x2a201a, alt: 0x33271f, speck: 0x1f1813 },
+    monsterHp: 1,
+    spawnRate: 1,
+    bossHp: 1,
+    xp: 1,
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 1 } },
+      { fromSeconds: 45, weights: { ghoul: 3, imp: 1 } },
+      { fromSeconds: 90, weights: { ghoul: 11, imp: 5, brute: 4 } },
+      { fromSeconds: 240, weights: { ghoul: 9, imp: 6, brute: 5 } },
+    ],
+    // HP is set so boss 1 is beatable at level 1.
+    bosses: [
+      {
+        name: 'The Charger', color: 0x8a3b2e, xp: 50, hp: 500, radius: 40, speed: 70, contactDamage: 25,
+        preferredRange: 0, attackEverySeconds: 3, attacks: ['charge'],
+        charge: { speed: 1000, durationSeconds: 0.45, damage: LETHAL },
+        summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+      },
+      {
+        name: 'The Caster', color: 0x5b3a8a, xp: 100, hp: 900, radius: 36, speed: 80, contactDamage: 20,
+        preferredRange: 350, attackEverySeconds: 2.2, attacks: ['volley', 'volley', 'nova'],
+        charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+      },
+      {
+        // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
+        name: 'The Warlord', color: 0x2e2e2e, xp: 200, hp: 1300, radius: 48, speed: 85, contactDamage: 30,
+        preferredRange: 150, attackEverySeconds: 2.2, attacks: ['charge', 'volley', 'nova'],
+        charge: { speed: 650, durationSeconds: 0.55, damage: 30 },
+        summonAtHpFractions: [0.5, 0.25], summonType: 'ghoul', summonCount: 8,
+      },
+    ],
+  },
+  {
+    name: 'Cinder Marsh',
+    ground: { base: 0x1e2418, alt: 0x252c1d, speck: 0x141a10 },
+    monsterHp: 1.3,
+    spawnRate: 1.25,
+    bossHp: 1.4,
+    xp: 1.5,
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 3, imp: 1 } },
+      { fromSeconds: 30, weights: { ghoul: 6, imp: 3, spitter: 2 } },
+      { fromSeconds: 90, weights: { ghoul: 8, imp: 5, brute: 4, spitter: 3 } },
+      { fromSeconds: 240, weights: { ghoul: 7, imp: 6, brute: 5, spitter: 4 } },
+    ],
+    bosses: [
+      {
+        name: 'The Brood Mother', color: 0x8a5a2e, xp: 80, hp: 600, radius: 44, speed: 55, contactDamage: 25,
+        preferredRange: 250, attackEverySeconds: 2.6, attacks: ['nova'],
+        charge: null, summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
+        overrides: { nova: { count: 12 } },
+      },
+      {
+        name: 'The Hunter', color: 0x3a6b3a, xp: 160, hp: 1000, radius: 34, speed: 95, contactDamage: 25,
+        preferredRange: 0, attackEverySeconds: 1.4, attacks: ['charge', 'charge'],
+        charge: { speed: 900, durationSeconds: 0.4, damage: 40 },
+        summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { windupSeconds: 0.55, recoverSeconds: 0.35 },
+      },
+      {
+        name: 'The Storm Caller', color: 0x2e4a8a, xp: 320, hp: 1400, radius: 46, speed: 75, contactDamage: 25,
+        preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'nova', 'volley'],
+        charge: null, summonAtHpFractions: [0.5], summonType: 'spitter', summonCount: 4,
+        overrides: { volley: { count: 7, spreadRadians: 1.2 }, nova: { count: 18 } },
+      },
+    ],
+  },
+  {
+    name: 'Obsidian Keep',
+    ground: { base: 0x1f1a24, alt: 0x27202e, speck: 0x15111a },
+    monsterHp: 1.7,
+    spawnRate: 1.5,
+    bossHp: 1.9,
+    xp: 2,
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 3, imp: 2, spitter: 1 } },
+      { fromSeconds: 30, weights: { ghoul: 6, imp: 4, spitter: 2, bloater: 2 } },
+      { fromSeconds: 90, weights: { ghoul: 7, imp: 5, brute: 4, spitter: 3, bloater: 3 } },
+      { fromSeconds: 240, weights: { ghoul: 6, imp: 6, brute: 5, spitter: 4, bloater: 4 } },
+    ],
+    bosses: [
+      {
+        name: 'The Juggernaut', color: 0x4a2e2e, xp: 120, hp: 700, radius: 50, speed: 80, contactDamage: 30,
+        preferredRange: 0, attackEverySeconds: 2.4, attacks: ['charge'],
+        charge: { speed: 1100, durationSeconds: 0.45, damage: LETHAL },
+        summonAtHpFractions: [0.5], summonType: 'brute', summonCount: 3,
+        overrides: { windupSeconds: 0.6 },
+      },
+      {
+        name: 'The Sorcerer', color: 0x6a2e8a, xp: 240, hp: 1100, radius: 36, speed: 85, contactDamage: 25,
+        preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'volley', 'nova'],
+        charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340 },
+      },
+      {
+        name: 'The Pyre King', color: 0x8a1a1a, xp: 480, hp: 1500, radius: 52, speed: 95, contactDamage: 35,
+        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'volley', 'nova', 'volley'],
+        charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
+        summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
+        overrides: { windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300 },
+      },
+    ],
+  },
+];

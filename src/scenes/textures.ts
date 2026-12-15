@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { MAPS } from '../config/maps';
 import { TUNING } from '../config/tuning';
 import type { MonsterType } from '../logic/monsters';
 
@@ -8,10 +9,11 @@ export const Tex = {
   Fireball: 'fireball',
   GreatFireball: 'great-fireball',
   BossShot: 'boss-shot',
-  Ground: 'ground',
+  SpitterShot: 'spitter-shot',
 } as const;
 
-export const bossTexture = (index: number) => `boss-${index}`;
+export const bossTexture = (mapIndex: number, index: number) => `boss-${mapIndex}-${index}`;
+export const groundTexture = (mapIndex: number) => `ground-${mapIndex}`;
 export const monsterTexture = (type: MonsterType) => `monster-${type}`;
 export const ChestTex = { Chest: 'chest', Arrow: 'chest-arrow' } as const;
 
@@ -26,7 +28,7 @@ export function createPlaceholderTextures(scene: Phaser.Scene): void {
   };
 
   circle(Tex.Player, TUNING.player.radius, 0xff7a1a, 0xffd08a);
-  for (const type of ['ghoul', 'imp', 'brute'] as const) {
+  for (const type of ['ghoul', 'imp', 'brute', 'spitter', 'bloater'] as const) {
     const m = TUNING.monsters[type];
     circle(monsterTexture(type), m.radius, m.color, 0x1a1310);
   }
@@ -55,15 +57,18 @@ export function createPlaceholderTextures(scene: Phaser.Scene): void {
   g.generateTexture(Tex.GreatFireball, r * 2, r * 2);
 
   circle(Tex.BossShot, TUNING.bossAttacks.projectile.radius, 0xd04dff, 0x4a0f66);
-  TUNING.bosses.forEach((boss, i) => circle(bossTexture(i), boss.radius, boss.color, 0xff2a2a));
+  circle(Tex.SpitterShot, TUNING.spitter.shot.radius, 0x7fe0b0, 0x1a5a40);
+  MAPS.forEach((map, m) => map.bosses.forEach((boss, i) => circle(bossTexture(m, i), boss.radius, boss.color, 0xff2a2a)));
 
-  // Ground tile with a few specks so movement is visible against it.
+  // One ground tile per map, with a few specks so movement is visible against it.
   const size = 64;
-  g.clear();
-  g.fillStyle(0x2a201a).fillRect(0, 0, size, size);
-  g.fillStyle(0x33271f).fillRect(0, 0, size / 2, size / 2).fillRect(size / 2, size / 2, size / 2, size / 2);
-  g.fillStyle(0x1f1813).fillRect(10, 14, 3, 3).fillRect(44, 40, 3, 3).fillRect(26, 52, 2, 2);
-  g.generateTexture(Tex.Ground, size, size);
+  MAPS.forEach(({ ground }, m) => {
+    g.clear();
+    g.fillStyle(ground.base).fillRect(0, 0, size, size);
+    g.fillStyle(ground.alt).fillRect(0, 0, size / 2, size / 2).fillRect(size / 2, size / 2, size / 2, size / 2);
+    g.fillStyle(ground.speck).fillRect(10, 14, 3, 3).fillRect(44, 40, 3, 3).fillRect(26, 52, 2, 2);
+    g.generateTexture(groundTexture(m), size, size);
+  });
 
   g.destroy();
 }

@@ -12,7 +12,11 @@ export interface RunSummary {
   bossCount: number;
   /** XP from kills and bosses, before difficulty. */
   xpRaw: number;
+  /** Difficulty × map. */
   xpMultiplier: number;
+  mapName: string;
+  /** The map this win opened, if any. */
+  newMapName: string | null;
   /** After difficulty, before the loss penalty. */
   xpEarned: number;
   xpKept: number;
@@ -40,14 +44,20 @@ export class ResultsScene extends Phaser.Scene {
     const cx = width / 2;
     const title = summary.outcome === 'won' ? TITLES.won : TITLES[summary.lossReason ?? 'killed'];
 
-    this.add.text(cx, 110, title.text, { fontFamily: FONT, fontSize: '72px', color: title.color }).setOrigin(0.5);
+    this.add.text(cx, 100, title.text, { fontFamily: FONT, fontSize: '72px', color: title.color }).setOrigin(0.5);
+    this.add.text(cx, 150, summary.mapName, { fontFamily: FONT, fontSize: '20px', color: '#a8896a' }).setOrigin(0.5);
+    if (summary.newMapName) {
+      this.add
+        .text(cx, 600, `NEW MAP UNLOCKED: ${summary.newMapName.toUpperCase()}`, { fontFamily: FONT, fontSize: '26px', color: '#ffc23d' })
+        .setOrigin(0.5);
+    }
 
     const keptNote =
       summary.outcome === 'won' ? '' : `   (${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss)`;
     this.add
       .text(
         cx,
-        190,
+        180,
         [
           `Time survived   ${formatTime(summary.elapsed)}`,
           `Kills           ${summary.kills}`,
@@ -55,7 +65,7 @@ export class ResultsScene extends Phaser.Scene {
           '',
           summary.xpMultiplier === 1
             ? `XP earned       ${summary.xpEarned}`
-            : `XP earned       ${summary.xpRaw} × ${summary.xpMultiplier.toFixed(2)} difficulty = ${summary.xpEarned}`,
+            : `XP earned       ${summary.xpRaw} × ${summary.xpMultiplier.toFixed(2)} (map × difficulty) = ${summary.xpEarned}`,
           `XP kept         ${summary.xpKept}${keptNote}`,
         ].join('\n'),
         { fontFamily: FONT, fontSize: '24px', color: '#ffd08a', lineSpacing: 10 },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MAPS } from './maps';
 import { TUNING } from './tuning';
 
 // Design rules from SPEC.md that the numbers must keep obeying while we tune.
@@ -36,6 +37,11 @@ describe('tuning', () => {
   });
 
   it('every boss gives XP', () => {
-    for (const boss of TUNING.bosses) expect(boss.xp).toBeGreaterThan(0);
+    for (const map of MAPS) for (const boss of map.bosses) expect(boss.xp).toBeGreaterThan(0);
+  });
+
+  it('the player outruns spitters and bloaters', () => {
+    expect(TUNING.player.speed).toBeGreaterThan(TUNING.monsters.spitter.speed);
+    expect(TUNING.player.speed).toBeGreaterThan(TUNING.monsters.bloater.speed);
   });
 });

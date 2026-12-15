@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
+import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
 import { resolveDifficulty } from '../logic/difficulty';
 import { levelInfo } from '../logic/progression';
 import { pointsAvailable } from '../logic/talents';
-import { loadSave, loadTestTalents, resetProgress, writeSave } from '../logic/save';
+import { isMapUnlocked } from '../logic/maps';
+import { loadSave, loadTestMap, loadTestTalents, resetProgress, writeSave, writeTestMap } from '../logic/save';
 import { TUNING } from '../config/tuning';
 import { browserStore } from './storage';
 import { MenuList } from './ui/MenuList';
@@ -11,7 +13,7 @@ import { MenuList } from './ui/MenuList';
 const FONT = 'monospace';
 const XP_BAR = { width: 360, height: 12 };
 
-/** Start screen: start a run, change difficulty, reset progress. */
+/** Start screen: start a run, pick a map, talents, difficulty, reset progress. */
 export class MenuScene extends Phaser.Scene {
   constructor() {
     super('Menu');
@@ -20,7 +22,8 @@ export class MenuScene extends Phaser.Scene {
   create(data: { confirmReset?: boolean } = {}): void {
     const { width, height } = this.scale;
     const cx = width / 2;
-    const save = loadSave(browserStore());
+    const store = browserStore();
+    let save = loadSave(store);
     const info = levelInfo(save.totalXp);
     const xpMult = resolveDifficulty(save.difficulty).xpMultiplier;
     const freePoints = TEST_MODE
@@ -45,16 +48,41 @@ export class MenuScene extends Phaser.Scene {
       return;
     }
 
+    // Map choice: ◀ ▶ through the unlocked maps (every map in test mode).
+    let mapIndex = TEST_MODE ? loadTestMap(store) : save.selectedMap;
+    const open = MAPS.map((_, i) => i).filter((i) => isMapUnlocked(i, save.unlockedMap, TEST_MODE));
+    const nextLocked = MAPS.findIndex((_, i) => !isMapUnlocked(i, save.unlockedMap, TEST_MODE));
+    const pickMap = (delta: -1 | 1) => {
+      const at = open.indexOf(mapIndex);
+      mapIndex = open[(at + delta + open.length) % open.length]!;
+      if (TEST_MODE) writeTestMap(store, mapIndex);
+      else {
+        save = { ...save, selectedMap: mapIndex };
+        writeSave(store, save);
+      }
+    };
+    const mapLabel = () => {
+      const map = MAPS[mapIndex]!;
+      return `Map: ${map.name}${map.xp !== 1 ? `  (XP ×${map.xp})` : ''}`;
+    };
+
     new MenuList(
       this,
       [
         { label: () => 'Start Run', onSelect: () => this.scene.start('Game') },
+        { label: mapLabel, onAdjust: open.length > 1 ? pickMap : undefined },
         { label: () => `Talents  (${freePoints} to spend)`, onSelect: () => this.scene.start('Talents') },
         { label: () => `Difficulty  (XP ×${xpMult.toFixed(2)})`, onSelect: () => this.scene.start('Difficulty') },
         { label: () => 'Reset Progress', onSelect: () => this.scene.restart({ confirmReset: true }) },
       ],
-      { x: cx, y: 370 },
+      { x: cx, y: 350, spacing: 52 },
     );
+
+    if (nextLocked >= 0) {
+      this.add
+        .text(cx, 625, `Win ${MAPS[nextLocked - 1]!.name} to unlock ${MAPS[nextLocked]!.name}`, { fontFamily: FONT, fontSize: '16px', color: '#a8896a' })
+        .setOrigin(0.5);
+    }
 
     this.add
       .text(cx, height - 40, 'WASD move · SPACE Flame Dash · Q Great Fireball · E Fireblast · F Blast Wave · ESC pause', { fontFamily: FONT, fontSize: '16px', color: '#a8896a' })
@@ -63,7 +91,7 @@ export class MenuScene extends Phaser.Scene {
 
   private showResetConfirm(cx: number): void {
     this.add
-      .text(cx, 360, 'Reset all progress?\nYour level and XP will be lost for good.\n(Difficulty settings are kept.)', {
+      .text(cx, 360, 'Reset all progress?\nYour level, XP, talents and maps will be lost for good.\n(Difficulty settings are kept.)', {
         fontFamily: FONT, fontSize: '24px', color: '#ff3b2a', align: 'center',
       })
       .setOrigin(0.5);

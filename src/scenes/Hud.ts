@@ -42,6 +42,7 @@ export class Hud {
     boss: { name: string; hp: number; maxHp: number } | null;
     /** Screen positions for arrows pointing at off-screen chests. */
     chestArrows: { x: number; y: number; angle: number }[];
+    mapName: string;
     level: number;
     runXp: number;
     /** `ready` goes from 0 (just used) to 1 (ready). */
@@ -51,7 +52,7 @@ export class Hud {
     this.clock.setText(formatTime(state.clock)).setColor(low ? '#ff3b2a' : '#ffd08a');
     this.clock.setScale(low ? 1 + 0.06 * Math.abs(Math.sin(this.scene.time.now / 150)) : 1);
     this.stats.setText(
-      `Lv ${state.level}   XP +${state.runXp}\nKills ${state.kills}\nBosses ${state.bossesKilled}/${state.bossCount}\nMonsters ${state.monstersAlive}`,
+      `${state.mapName}\nLv ${state.level}   XP +${state.runXp}\nKills ${state.kills}\nBosses ${state.bossesKilled}/${state.bossCount}\nMonsters ${state.monstersAlive}`,
     );
 
     this.bars.clear();

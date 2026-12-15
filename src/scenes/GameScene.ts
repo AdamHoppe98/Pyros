@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { MAPS, type MapDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
 import { runRulesFor, TEST_MODE } from '../config/testMode';
 import { GameEvent } from '../events';
@@ -9,9 +10,10 @@ import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/he
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
-import { hpScaleAt, pickMonsterType, type MonsterType } from '../logic/monsters';
+import { unlockAfterWin } from '../logic/maps';
+import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
-import { loadSave, loadTestTalents, writeSave } from '../logic/save';
+import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { talentEffects, type TalentEffects } from '../logic/talents';
 import { findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
@@ -22,7 +24,7 @@ import { Monster } from './Monster';
 import { Projectile } from './Projectile';
 import type { RunSummary } from './ResultsScene';
 import { browserStore } from './storage';
-import { bossTexture, ChestTex, monsterTexture, Tex } from './textures';
+import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
 
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
 
@@ -40,7 +42,7 @@ export class GameScene extends Phaser.Scene {
   private monsters!: Phaser.Physics.Arcade.Group;
   private bosses!: Phaser.Physics.Arcade.Group;
   private fireballs!: Phaser.Physics.Arcade.Group;
-  private bossShots!: Phaser.Physics.Arcade.Group;
+  private enemyShots!: Phaser.Physics.Arcade.Group;
   private greatFireballs!: Phaser.Physics.Arcade.Group;
   private chests!: Phaser.Physics.Arcade.Group;
   private keys!: Keys;
@@ -52,6 +54,10 @@ export class GameScene extends Phaser.Scene {
   // Run state. Set in create() because scene.start() reuses this instance.
   private run!: RunState;
   private difficulty!: ResolvedDifficulty;
+  private mapIndex = 0;
+  private map!: MapDef;
+  /** Bloaters that died and are about to burst. */
+  private bursts: { x: number; y: number; at: number }[] = [];
   private talents!: TalentEffects;
   private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
@@ -99,13 +105,17 @@ export class GameScene extends Phaser.Scene {
     const save = loadSave(browserStore());
     this.level = levelInfo(save.totalXp).level;
     this.difficulty = resolveDifficulty(save.difficulty);
+    // Test mode can play any map (chosen on the start screen, stored apart from the save).
+    this.mapIndex = TEST_MODE ? loadTestMap(browserStore()) : save.selectedMap;
+    this.map = MAPS[this.mapIndex] ?? MAPS[0]!;
+    this.bursts = [];
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
 
     const { width, height } = TUNING.world;
     this.physics.world.setBounds(0, 0, width, height);
-    this.add.tileSprite(0, 0, width, height, Tex.Ground).setOrigin(0);
+    this.add.tileSprite(0, 0, width, height, groundTexture(this.mapIndex)).setOrigin(0);
     this.add.graphics().lineStyle(6, 0xff5a00, 0.8).strokeRect(0, 0, width, height);
     this.telegraphs = this.add.graphics().setDepth(1);
 
@@ -116,10 +126,10 @@ export class GameScene extends Phaser.Scene {
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
     this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
     this.fireballs = this.physics.add.group({ classType: Projectile, maxSize: 100 });
-    this.bossShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
+    this.enemyShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
     this.greatFireballs = this.physics.add.group({ classType: Projectile, maxSize: 5 });
     // Timed chests plus one per boss.
-    this.chests = this.physics.add.group({ maxSize: TUNING.chests.maxOnMap + TUNING.bosses.length, allowGravity: false, immovable: true });
+    this.chests = this.physics.add.group({ maxSize: TUNING.chests.maxOnMap + this.map.bosses.length, allowGravity: false, immovable: true });
 
     this.physics.add.collider(this.monsters, this.monsters); // keeps monsters from stacking into one blob
     this.physics.add.overlap(
@@ -146,7 +156,7 @@ export class GameScene extends Phaser.Scene {
       // A charge always lands, even inside the short invulnerability after another hit. Dashing still dodges it.
       this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
     });
-    this.physics.add.overlap(this.player, this.bossShots, (_p, s) => this.onBossShotHit(s as Projectile));
+    this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
     this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Image));
 
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
@@ -181,6 +191,8 @@ export class GameScene extends Phaser.Scene {
     this.movePlayer(time);
     this.chasePlayer();
     this.updateBoss(dt, time);
+    this.spitterShots(time);
+    this.updateBursts(time);
     this.spawnMonsters(dt);
     this.spawnTimedChest();
     this.autoFire(dt, time);
@@ -255,16 +267,49 @@ export class GameScene extends Phaser.Scene {
 
   private chasePlayer(): void {
     for (const m of this.activeMonsters()) {
-      this.physics.moveToObject(m, this.player, m.speed);
+      if (m.type === 'spitter') {
+        const v = spitterVelocity(m, this.player, TUNING.spitter.keepDistancePx, m.speed);
+        m.setVelocity(v.x, v.y);
+      } else {
+        this.physics.moveToObject(m, this.player, m.speed);
+      }
     }
+  }
+
+  /** Spitters fire a slow shot at you every few seconds. */
+  private spitterShots(now: number): void {
+    const { shotEverySeconds, shot: stats } = TUNING.spitter;
+    for (const m of this.activeMonsters()) {
+      if (m.type !== 'spitter' || now < m.nextShotAt) continue;
+      m.nextShotAt = now + shotEverySeconds * 1000 * Phaser.Math.FloatBetween(0.85, 1.15);
+      const shot = this.enemyShots.get() as Projectile | null;
+      if (!shot) return;
+      shot.setTexture(Tex.SpitterShot);
+      shot.launch(m, Math.atan2(this.player.y - m.y, this.player.x - m.x), now, stats);
+    }
+  }
+
+  /** Dead bloaters show a warning ring, then burst; only you get hurt. */
+  private updateBursts(now: number): void {
+    const { burstDelaySeconds, burstRadiusPx, burstDamage } = TUNING.bloater;
+    for (const b of this.bursts) {
+      const progress = 1 - (b.at - now) / (burstDelaySeconds * 1000);
+      this.telegraphs.fillStyle(0xff2a2a, 0.1 + 0.25 * progress).fillCircle(b.x, b.y, burstRadiusPx);
+      this.telegraphs.lineStyle(2, 0xff2a2a, 0.8).strokeCircle(b.x, b.y, burstRadiusPx);
+      if (now < b.at) continue;
+      this.explosion(b.x, b.y);
+      const reach = burstRadiusPx + TUNING.player.radius;
+      if (Phaser.Math.Distance.Between(b.x, b.y, this.player.x, this.player.y) <= reach) this.damagePlayer(burstDamage);
+    }
+    this.bursts = this.bursts.filter((b) => now < b.at);
   }
 
   private spawnMonsters(dt: number): void {
     this.spawnTimer += dt;
-    const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning) / this.difficulty.spawnFrequency;
+    const interval = spawnIntervalAt(this.run.elapsed, TUNING.spawning) / (this.difficulty.spawnFrequency * this.map.spawnRate);
     while (this.spawnTimer >= interval) {
       this.spawnTimer -= interval;
-      const type = pickMonsterType(this.run.elapsed, TUNING.monsters.mix, Math.random);
+      const type = pickMonsterType(this.run.elapsed, this.map.mix, Math.random);
       const pack = takeWhole(this.spawnCarry, this.difficulty.monsterAmount * TUNING.monsters[type].packSize);
       this.spawnCarry = pack.carry;
       const p = this.pickMonsterSpawnPoint();
@@ -293,9 +338,11 @@ export class GameScene extends Phaser.Scene {
     const monster = this.monsters.get() as Monster | null;
     if (!monster) return false;
     const stats = TUNING.monsters[type];
-    const hp = Math.round(stats.hp * this.difficulty.monsterHp * hpScaleAt(this.run.elapsed, TUNING.monsters.hpGrowthPerMinute));
+    const scale = this.difficulty.monsterHp * this.map.monsterHp * hpScaleAt(this.run.elapsed, TUNING.monsters.hpGrowthPerMinute);
     monster.setTexture(monsterTexture(type));
-    monster.spawn(type, x, y, { ...stats, hp });
+    monster.spawn(type, x, y, { ...stats, hp: Math.round(stats.hp * scale) });
+    // Spread out first shots so a pack of spitters doesn't fire in sync.
+    monster.nextShotAt = this.time.now + TUNING.spitter.shotEverySeconds * 1000 * Phaser.Math.FloatBetween(0.5, 1);
     return true;
   }
 
@@ -310,6 +357,9 @@ export class GameScene extends Phaser.Scene {
     monster.hp -= amount;
     if (monster.hp <= 0) {
       monster.kill();
+      if (monster.type === 'bloater') {
+        this.bursts.push({ x: monster.x, y: monster.y, at: this.time.now + TUNING.bloater.burstDelaySeconds * 1000 });
+      }
       this.kills++;
       this.runXp += monster.xp;
       this.healOnKill();
@@ -324,11 +374,11 @@ export class GameScene extends Phaser.Scene {
 
   private spawnBoss(): void {
     const index = this.run.bossesKilled;
-    const def = TUNING.bosses[index];
+    const def = this.map.bosses[index];
     const boss = this.bosses.get() as Boss | null;
     if (!def || !boss) return;
     const p = pickSpawnPoint(this.playerView(), this.physics.world.bounds, def.radius + TUNING.spawning.marginPx, Math.random);
-    boss.spawn(p.x, p.y, def, bossTexture(index), this.difficulty.monsterHp);
+    boss.spawn(p.x, p.y, def, bossTexture(this.mapIndex, index), this.difficulty.monsterHp * this.map.bossHp);
     this.run = bossSpawned(this.run);
     this.hud.showBanner(`${def.name.toUpperCase()}\nhas arrived`);
     this.events.emit(GameEvent.BossSpawned, index);
@@ -346,10 +396,10 @@ export class GameScene extends Phaser.Scene {
     boss.drawTelegraph(this.telegraphs);
     if (!fire) return;
     for (const angle of fire.angles) {
-      const shot = this.bossShots.get() as Projectile | null;
+      const shot = this.enemyShots.get() as Projectile | null;
       if (!shot) break;
       shot.setTexture(Tex.BossShot);
-      shot.launch(boss, angle, now, TUNING.bossAttacks.projectile);
+      shot.launch(boss, angle, now, boss.projectileStats());
     }
     this.events.emit(GameEvent.BossAttack, fire.attack);
   }
@@ -392,7 +442,7 @@ export class GameScene extends Phaser.Scene {
       const a = (Math.PI * 2 * i) / count;
       const x = Phaser.Math.Clamp(boss.x + Math.cos(a) * radius, 0, TUNING.world.width);
       const y = Phaser.Math.Clamp(boss.y + Math.sin(a) * radius, 0, TUNING.world.height);
-      this.spawnMonster('ghoul', x, y);
+      this.spawnMonster(boss.def.summonType, x, y);
     }
   }
 
@@ -564,7 +614,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private expireProjectiles(now: number): void {
-    for (const group of [this.fireballs, this.bossShots, this.greatFireballs]) {
+    for (const group of [this.fireballs, this.enemyShots, this.greatFireballs]) {
       for (const p of group.getChildren() as Projectile[]) {
         if (p.active && p.isExpired(now)) p.kill();
       }
@@ -597,10 +647,13 @@ export class GameScene extends Phaser.Scene {
     const outcome = won ? 'won' : 'lost';
     const store = browserStore();
     const save = loadSave(store);
-    // Difficulty scales the XP (SPEC.md §9), then a loss keeps only part of it.
-    const earned = Math.round(this.runXp * this.difficulty.xpMultiplier);
+    // Difficulty and map scale the XP (SPEC.md §9, §4.6), then a loss keeps only part of it.
+    const xpMultiplier = this.difficulty.xpMultiplier * this.map.xp;
+    const earned = Math.round(this.runXp * xpMultiplier);
     const kept = xpKept(earned, outcome);
-    writeSave(store, { ...save, totalXp: save.totalXp + kept });
+    // A win opens the next map. Test mode can play any map, so it doesn't unlock real ones.
+    const unlockedMap = won && !TEST_MODE ? unlockAfterWin(save.unlockedMap, this.mapIndex, MAPS.length) : save.unlockedMap;
+    writeSave(store, { ...save, totalXp: save.totalXp + kept, unlockedMap });
 
     const summary: RunSummary = {
       outcome,
@@ -610,7 +663,9 @@ export class GameScene extends Phaser.Scene {
       bossesKilled: this.run.bossesKilled,
       bossCount: this.run.rules.bossCount,
       xpRaw: this.runXp,
-      xpMultiplier: this.difficulty.xpMultiplier,
+      xpMultiplier,
+      mapName: this.map.name,
+      newMapName: unlockedMap > save.unlockedMap ? MAPS[unlockedMap]!.name : null,
       xpEarned: earned,
       xpKept: kept,
       levelBefore: levelInfo(save.totalXp),
@@ -650,6 +705,7 @@ export class GameScene extends Phaser.Scene {
         .filter((c) => c.active)
         .map((c) => edgeIndicator(this.cameras.main.worldView, c, CHEST_ARROW_MARGIN))
         .filter((a) => a !== null),
+      mapName: this.map.name,
       level: this.level,
       runXp: this.runXp,
       abilities: [

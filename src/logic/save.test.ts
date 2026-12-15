@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NORMAL_DIFFICULTY } from './difficulty';
-import { defaultSave, loadSave, loadTestTalents, maxAllTalents, resetProgress, SAVE_KEY, TEST_TALENTS_KEY, writeTestTalents, SAVE_VERSION, writeSave, type KeyValueStore, type SaveData } from './save';
+import { defaultSave, loadSave, loadTestMap, loadTestTalents, maxAllTalents, resetProgress, SAVE_KEY, TEST_MAP_KEY, TEST_TALENTS_KEY, writeTestMap, writeTestTalents, SAVE_VERSION, writeSave, type KeyValueStore, type SaveData } from './save';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
@@ -19,6 +19,8 @@ const sample: SaveData = {
   totalXp: 1234,
   difficulty: { monsterAmount: 3, spawnFrequency: 1, monsterHp: 4 },
   talents: { toughened: 3, fireblast: 1 },
+  unlockedMap: 1,
+  selectedMap: 1,
 };
 
 describe('save data', () => {
@@ -44,17 +46,33 @@ describe('save data', () => {
 
   it('upgrades a version 1 save, keeping its XP', () => {
     const store = memoryStore({ [SAVE_KEY]: JSON.stringify({ version: 1, totalXp: 381 }) });
-    expect(loadSave(store)).toEqual({ version: SAVE_VERSION, totalXp: 381, difficulty: NORMAL_DIFFICULTY, talents: {} });
+    expect(loadSave(store)).toEqual({ ...defaultSave(), totalXp: 381 });
   });
 
   it('upgrades a version 2 save, keeping XP and difficulty', () => {
     const v2 = { version: 2, totalXp: 381, difficulty: sample.difficulty };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v2) }))).toEqual({ ...v2, version: SAVE_VERSION, talents: {} });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v2) }))).toEqual({ ...defaultSave(), totalXp: 381, difficulty: sample.difficulty });
+  });
+
+  it('upgrades a version 3 save, keeping talents, on map 1', () => {
+    const v3 = { version: 3, totalXp: 1234, difficulty: sample.difficulty, talents: sample.talents };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v3) }))).toEqual({ ...v3, version: SAVE_VERSION, unlockedMap: 0, selectedMap: 0 });
+  });
+
+  it('never selects a map that is not unlocked', () => {
+    const raw = JSON.stringify({ ...sample, unlockedMap: 0, selectedMap: 2 });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: raw })).selectedMap).toBe(0);
+  });
+
+  it('ignores a broken map number', () => {
+    const raw = JSON.stringify({ ...sample, unlockedMap: 'all', selectedMap: -1 });
+    const loaded = loadSave(memoryStore({ [SAVE_KEY]: raw }));
+    expect([loaded.unlockedMap, loaded.selectedMap]).toEqual([0, 0]);
   });
 
   it('keeps the XP when only the difficulty is broken', () => {
     const raw = JSON.stringify({ version: 2, totalXp: 50, difficulty: { monsterAmount: 'hard' } });
-    expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ version: SAVE_VERSION, totalXp: 50, difficulty: NORMAL_DIFFICULTY, talents: {} });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ ...defaultSave(), totalXp: 50 });
   });
 
   it('clears talents that the level can not pay for, keeping the XP', () => {
@@ -81,7 +99,7 @@ describe('save data', () => {
     expect(() => writeSave(broken, defaultSave())).not.toThrow();
   });
 
-  it('reset clears XP and talents but keeps the difficulty settings', () => {
+  it('reset clears XP, talents and maps but keeps the difficulty settings', () => {
     expect(resetProgress(sample)).toEqual({ ...defaultSave(), difficulty: sample.difficulty });
     expect(resetProgress(sample).talents).toEqual({});
   });
@@ -111,5 +129,20 @@ describe('test-mode talents', () => {
     const store = memoryStore();
     writeTestTalents(store, maxAllTalents());
     expect(loadTestTalents(store)).toEqual(maxAllTalents());
+  });
+});
+
+describe('test-mode map', () => {
+  it('is stored apart from the real save and can be any map', () => {
+    const store = memoryStore();
+    writeSave(store, { ...sample, unlockedMap: 0, selectedMap: 0 });
+    writeTestMap(store, 2);
+    expect(loadTestMap(store)).toBe(2);
+    expect(loadSave(store).selectedMap).toBe(0);
+  });
+
+  it('falls back to map 1 on missing or broken data', () => {
+    expect(loadTestMap(memoryStore())).toBe(0);
+    expect(loadTestMap(memoryStore({ [TEST_MAP_KEY]: '7' }))).toBe(0);
   });
 });

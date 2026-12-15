@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hpScaleAt, mixAt, pickMonsterType, type MixSchedule } from './monsters';
+import { hpScaleAt, mixAt, pickMonsterType, spitterVelocity, type MixSchedule } from './monsters';
 
 const schedule: MixSchedule = [
   { fromSeconds: 0, weights: { ghoul: 1, imp: 0, brute: 0 } },
@@ -32,5 +32,23 @@ describe('hpScaleAt', () => {
   it('starts at 1 and grows linearly per minute', () => {
     expect(hpScaleAt(0, 0.1)).toBe(1);
     expect(hpScaleAt(120, 0.1)).toBeCloseTo(1.2);
+  });
+});
+
+describe('spitterVelocity', () => {
+  const player = { x: 0, y: 0 };
+
+  it('closes in when too far', () => {
+    const v = spitterVelocity({ x: 600, y: 0 }, player, 300, 80);
+    expect(v.x).toBeCloseTo(-80);
+  });
+
+  it('backs off when too close', () => {
+    const v = spitterVelocity({ x: 100, y: 0 }, player, 300, 80);
+    expect(v.x).toBeCloseTo(80);
+  });
+
+  it('holds still near its distance', () => {
+    expect(spitterVelocity({ x: 310, y: 0 }, player, 300, 80)).toEqual({ x: 0, y: 0 });
   });
 });

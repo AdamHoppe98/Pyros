@@ -46,15 +46,22 @@ export const TUNING = {
     imp: { hp: 10, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 3 },
     /** Slow, tanky, hits hard. */
     brute: { hp: 100, speed: 60, contactDamage: 25, radius: 22, xp: 8, color: 0x6b5a4a, packSize: 1 },
+    /** Map 2+: keeps its distance and spits slow, dodgeable shots. */
+    spitter: { hp: 25, speed: 80, contactDamage: 8, radius: 13, xp: 3, color: 0x3aa58a, packSize: 1 },
+    /** Map 3+: slow; bursts when it dies (after a warning ring), hurting only you. */
+    bloater: { hp: 40, speed: 50, contactDamage: 10, radius: 20, xp: 4, color: 0x9a6ab0, packSize: 1 },
     /** Monster HP grows this much per minute of the run (bosses excluded). */
     hpGrowthPerMinute: 0.06,
-    /** Spawn weights over the run. */
-    mix: [
-      { fromSeconds: 0, weights: { ghoul: 1, imp: 0, brute: 0 } },
-      { fromSeconds: 45, weights: { ghoul: 3, imp: 1, brute: 0 } },
-      { fromSeconds: 90, weights: { ghoul: 11, imp: 5, brute: 4 } },
-      { fromSeconds: 240, weights: { ghoul: 9, imp: 6, brute: 5 } },
-    ],
+  },
+  spitter: {
+    keepDistancePx: 300,
+    shotEverySeconds: 2.5,
+    shot: { speed: 180, damage: 8, radius: 6, lifetimeSeconds: 4 },
+  },
+  bloater: {
+    burstDelaySeconds: 0.5,
+    burstRadiusPx: 90,
+    burstDamage: 20,
   },
   chests: {
     firstAtSeconds: 30,
@@ -76,56 +83,6 @@ export const TUNING = {
     nova: { count: 14 },
     projectile: { speed: 260, damage: 15, radius: 7, lifetimeSeconds: 4 },
   },
-  /** In spawn order. The last one ends the run. HP is set so boss 1 is beatable at level 1. */
-  bosses: [
-    {
-      name: 'The Charger',
-      xp: 50,
-      color: 0x8a3b2e,
-      hp: 500,
-      radius: 40,
-      speed: 70,
-      contactDamage: 25,
-      preferredRange: 0,
-      attackEverySeconds: 3,
-      attacks: ['charge'],
-      /** Getting hit by the charge kills you outright. */
-      charge: { speed: 1000, durationSeconds: 0.45, damage: 9999 },
-      summonAtHpFractions: [],
-      summonCount: 0,
-    },
-    {
-      name: 'The Caster',
-      xp: 100,
-      color: 0x5b3a8a,
-      hp: 900,
-      radius: 36,
-      speed: 80,
-      contactDamage: 20,
-      preferredRange: 350,
-      attackEverySeconds: 2.2,
-      attacks: ['volley', 'volley', 'nova'],
-      charge: null,
-      summonAtHpFractions: [],
-      summonCount: 0,
-    },
-    {
-      name: 'The Warlord',
-      xp: 200,
-      color: 0x2e2e2e,
-      // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
-      hp: 1300,
-      radius: 48,
-      speed: 85,
-      contactDamage: 30,
-      preferredRange: 150,
-      attackEverySeconds: 2.2,
-      attacks: ['charge', 'volley', 'nova'],
-      charge: { speed: 650, durationSeconds: 0.55, damage: 30 },
-      summonAtHpFractions: [0.5, 0.25],
-      summonCount: 8,
-    },
-  ],
   spawning: {
     startIntervalSeconds: 1.4,
     minIntervalSeconds: 1.1,

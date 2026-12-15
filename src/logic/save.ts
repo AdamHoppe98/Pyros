@@ -1,4 +1,5 @@
 import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
+import { MAPS } from '../config/maps';
 import { TALENTS } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 import { levelInfo } from './progression';
@@ -10,9 +11,10 @@ import { sanitizeTalents, type TalentPoints } from './talents';
 // v1: { totalXp }
 // v2: + difficulty
 // v3: + talents
+// v4: + unlockedMap, selectedMap
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveData {
   version: number;
@@ -21,6 +23,10 @@ export interface SaveData {
   difficulty: DifficultySettings;
   /** Points spent per talent. Spare points are derived from the level. */
   talents: TalentPoints;
+  /** Highest map opened by winning (0 = map 1 only). */
+  unlockedMap: number;
+  /** The map the next run is played on. Never above `unlockedMap`. */
+  selectedMap: number;
 }
 
 /** The part of `localStorage` we use, so tests can pass a fake. */
@@ -30,7 +36,7 @@ export interface KeyValueStore {
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, totalXp: 0, difficulty: { ...NORMAL_DIFFICULTY }, talents: {} };
+  return { version: SAVE_VERSION, totalXp: 0, difficulty: { ...NORMAL_DIFFICULTY }, talents: {}, unlockedMap: 0, selectedMap: 0 };
 }
 
 /** Never throws: missing, broken or unknown data gives a fresh save. */
@@ -42,12 +48,14 @@ export function loadSave(store: KeyValueStore): SaveData {
     if (typeof data !== 'object' || data === null) return defaultSave();
     const d = data as Record<string, unknown>;
 
-    if (d.version !== 1 && d.version !== 2 && d.version !== 3) return defaultSave();
+    if (d.version !== 1 && d.version !== 2 && d.version !== 3 && d.version !== 4) return defaultSave();
     if (!isValidXp(d.totalXp)) return defaultSave();
     // Older versions lack later fields; a broken field isn't worth losing XP over.
     const difficulty = d.version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
     const talents = d.version >= 3 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
-    return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents };
+    const unlockedMap = d.version >= 4 ? validMap(d.unlockedMap) : 0;
+    const selectedMap = d.version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
+    return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap };
   } catch {
     return defaultSave();
   }
@@ -62,9 +70,13 @@ export function writeSave(store: KeyValueStore, data: SaveData): void {
   }
 }
 
-/** "Reset Progress": level, XP and talents go back to zero; settings such as difficulty stay. */
+/** "Reset Progress": level, XP, talents and maps go back to the start; settings such as difficulty stay. */
 export function resetProgress(save: SaveData): SaveData {
   return { ...defaultSave(), difficulty: save.difficulty };
+}
+
+function validMap(value: unknown): number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < MAPS.length ? (value as number) : 0;
 }
 
 function isValidXp(xp: unknown): xp is number {
@@ -97,4 +109,23 @@ export function writeTestTalents(store: KeyValueStore, points: TalentPoints): vo
 /** Every talent at its max. Fits exactly in a level-30 character's points. */
 export function maxAllTalents(): TalentPoints {
   return Object.fromEntries(TALENTS.map((t) => [t.id, t.maxPoints]));
+}
+
+// Test mode picks any map, locked or not, kept apart from the real save.
+export const TEST_MAP_KEY = 'pyros.testMap';
+
+export function loadTestMap(store: KeyValueStore): number {
+  try {
+    return validMap(JSON.parse(store.getItem(TEST_MAP_KEY) ?? '0'));
+  } catch {
+    return 0;
+  }
+}
+
+export function writeTestMap(store: KeyValueStore, mapIndex: number): void {
+  try {
+    store.setItem(TEST_MAP_KEY, JSON.stringify(mapIndex));
+  } catch {
+    // Blocked storage: the choice just isn't remembered.
+  }
 }

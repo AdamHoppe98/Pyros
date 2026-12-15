@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { MAPS } from './maps';
+
+// Rules from SPEC.md §4.6 that the map data must keep.
+describe('maps', () => {
+  it('has 3 maps with 3 bosses each', () => {
+    expect(MAPS).toHaveLength(3);
+    for (const map of MAPS) expect(map.bosses).toHaveLength(3);
+  });
+
+  it('gets harder and gives more XP map after map', () => {
+    for (let i = 1; i < MAPS.length; i++) {
+      const [prev, map] = [MAPS[i - 1]!, MAPS[i]!];
+      expect(map.monsterHp).toBeGreaterThan(prev.monsterHp);
+      expect(map.spawnRate).toBeGreaterThan(prev.spawnRate);
+      expect(map.bossHp).toBeGreaterThan(prev.bossHp);
+      expect(map.xp).toBeGreaterThan(prev.xp);
+    }
+  });
+
+  it('introduces Spitters on map 2 and Bloaters on map 3, and keeps them after', () => {
+    const has = (mapIndex: number, type: string) => MAPS[mapIndex]!.mix.some((e) => (e.weights as Record<string, number>)[type]);
+    expect(has(0, 'spitter') || has(0, 'bloater')).toBe(false);
+    expect(has(1, 'spitter')).toBe(true);
+    expect(has(1, 'bloater')).toBe(false);
+    expect(has(2, 'spitter') && has(2, 'bloater')).toBe(true);
+  });
+
+  it('gives every boss of a map a different name, and no name twice across maps', () => {
+    const names = MAPS.flatMap((m) => m.bosses.map((b) => b.name));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('gives charging bosses charge settings', () => {
+    for (const map of MAPS) for (const boss of map.bosses) {
+      if (boss.attacks.includes('charge')) expect(boss.charge).not.toBeNull();
+    }
+  });
+
+  it('starts every mix at time 0', () => {
+    for (const map of MAPS) expect(map.mix[0]!.fromSeconds).toBe(0);
+  });
+});

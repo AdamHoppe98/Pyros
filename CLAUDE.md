@@ -38,7 +38,9 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
-- `src/config/tuning.ts`: every balance number. `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
+- `src/config/maps.ts`: the maps (scaling, monster mix, each map's 3 bosses and their attack overrides)
+- `src/config/talentTree.ts`: talent layout and texts
+- `src/config/tuning.ts`: every other balance number. `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
 - `public/`: static files served as-is (sprites and audio go here later)
 - `assets/`: source art (e.g. Aseprite files), not shipped directly
 

@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.7, approved.** M0 to M5 (including the talent tree) are done.
+Status: **v0.8, approved.** M0 to M5d (talent tree and maps) are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -116,9 +116,11 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 **Progression**
 - There are **3 maps**, played in order. **Winning a run on a map unlocks the next one**, at any
   level. Map 1 is open from the start.
-- On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. Locked maps
-  show "Win <previous map> to unlock". The choice is saved.
-- Test mode (`?test`) has every map unlocked.
+- On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. A line under
+  the menu says which win opens the next map. The choice is saved. The map name shows in the
+  HUD and on the results screen, which also announces a newly unlocked map.
+- Test mode (`?test`) has every map unlocked. Its map choice is stored apart from the real save,
+  and winning in test mode doesn't unlock real maps (test mode's instant bosses would make it free).
 - The run works the same on every map: clock, 3 bosses, the third one wins. Chests too.
 
 **What changes per map**

@@ -8,6 +8,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   speed = 0;
   contactDamage = 0;
   xp = 0;
+  /** Spitters: when the next shot goes out (scene time, ms). */
+  nextShotAt = 0;
 
   spawn(type: MonsterType, x: number, y: number, stats: { hp: number; speed: number; contactDamage: number; radius: number; xp: number }): void {
     this.enableBody(true, x, y, true, true);

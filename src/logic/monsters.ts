@@ -1,13 +1,14 @@
 // Which monster spawns when, and how monsters toughen over a run (SPEC.md §4.2).
 
-export type MonsterType = 'ghoul' | 'imp' | 'brute';
+export type MonsterType = 'ghoul' | 'imp' | 'brute' | 'spitter' | 'bloater';
 
-export type MixWeights = Record<MonsterType, number>;
+/** Types left out never spawn. */
+export type MixWeights = Partial<Record<MonsterType, number>>;
 
 /** Sorted by `fromSeconds`. Each entry holds from its start until the next one. */
 export type MixSchedule = readonly { fromSeconds: number; weights: MixWeights }[];
 
-const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute'];
+const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute', 'spitter', 'bloater'];
 
 export function mixAt(elapsedSeconds: number, schedule: MixSchedule): MixWeights {
   let current = schedule[0]!.weights;
@@ -19,17 +20,33 @@ export function mixAt(elapsedSeconds: number, schedule: MixSchedule): MixWeights
 
 export function pickMonsterType(elapsedSeconds: number, schedule: MixSchedule, rng: () => number): MonsterType {
   const weights = mixAt(elapsedSeconds, schedule);
-  const total = TYPES.reduce((sum, t) => sum + weights[t], 0);
+  const total = TYPES.reduce((sum, t) => sum + (weights[t] ?? 0), 0);
   let roll = rng() * total;
   for (const t of TYPES) {
-    roll -= weights[t];
+    roll -= weights[t] ?? 0;
     if (roll < 0) return t;
   }
   // Float rounding left a sliver: use the last type that can spawn.
-  return [...TYPES].reverse().find((t) => weights[t] > 0) ?? 'ghoul';
+  return [...TYPES].reverse().find((t) => (weights[t] ?? 0) > 0) ?? 'ghoul';
 }
 
 /** Monster HP multiplier: 1 at the start, growing by `growthPerMinute` each minute. */
 export function hpScaleAt(elapsedSeconds: number, growthPerMinute: number): number {
   return 1 + growthPerMinute * (elapsedSeconds / 60);
+}
+
+/** Spitters keep their distance: close in when far, back off when near, hold inside a band. */
+export function spitterVelocity(
+  monster: { x: number; y: number },
+  player: { x: number; y: number },
+  keepDistance: number,
+  speed: number,
+): { x: number; y: number } {
+  const dx = player.x - monster.x;
+  const dy = player.y - monster.y;
+  const dist = Math.hypot(dx, dy);
+  const band = keepDistance * 0.1;
+  if (dist === 0 || Math.abs(dist - keepDistance) <= band) return { x: 0, y: 0 };
+  const sign = dist > keepDistance ? 1 : -1;
+  return { x: (dx / dist) * speed * sign, y: (dy / dist) * speed * sign };
 }
