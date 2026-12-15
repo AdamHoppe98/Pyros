@@ -63,6 +63,12 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         g.lineStyle(2, TELEGRAPH_COLOR, 0.8).strokePoints(corners, true);
         break;
       }
+      case 'zones': {
+        // Eruption: the boss gathers fire; the circles themselves appear around the player.
+        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 10 + 30 * (1 - progress));
+        g.fillStyle(TELEGRAPH_COLOR, alpha * 0.5).fillCircle(this.x, this.y, this.def.radius + 6);
+        break;
+      }
       case 'volley':
       case 'nova': {
         const length = this.brain.attack === 'volley' ? 420 : 220;
@@ -99,6 +105,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       nova: o.nova ?? shared.nova,
       charge: this.def.charge ?? NO_CHARGE,
     };
+  }
+
+  /** Settings for this boss's Eruption circles. */
+  zoneStats() {
+    return this.def.overrides?.zones ?? TUNING.bossAttacks.zones;
   }
 
   /** Stats for this boss's projectiles. */

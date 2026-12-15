@@ -151,9 +151,17 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 | | Map 1 (today) | Map 2 [P] | Map 3 [P] |
 |---|---|---|---|
 | Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% |
-| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup | **The Sorcerer**: wide 7-shot volleys and 20-shot novas, faster projectiles |
-| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys and big novas, summons spitters at 50% | **The Pyre King**: every attack, fast, summons at 66% and 33% |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 25 damage) |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% |
 
+- **Eruption** (new attack, requested 2026-12-15): after the boss winds up (a shrinking ring
+  around it), red circles appear around you, one right on top of you and the rest within about
+  260 px. Each circle has a small orange circle in the middle that grows to the edge (1.2 s); then
+  it detonates and hits you for 20 if you're in it. Dashing still dodges. Default 5 circles of
+  70 px; bosses can change count, size, timing and damage. Map 2's second and last boss have it,
+  and on map 3 the Sorcerer and the Pyre King (the Juggernaut stays charge-only).
+- The **Bloater burst** uses the same danger circle (growing middle, then boom), so "a circle
+  with a growing middle" always means "get out".
 - Every boss keeps the rule that each attack is telegraphed and dodgeable. To remix them,
   bosses can override the shared attack values (windup time, volley size and spread, nova
   size, projectile speed) and choose which monster they summon.
@@ -213,7 +221,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 
 | Row | Column 1 | Column 2 | Column 3 |
 |---|---|---|---|
-| 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +10 shield per point |
+| 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Fireblast** (1): new ability on **E** | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Concussive Blast** (3): Fireblast +10% damage per point | **Cauterize** (3): each kill heals 1 HP per point |
 | 4 | **Blast Wave** (1): new ability on **F** | **Chain Blast** (1): Fireblast also hits one more enemy | **Burning Skin** (3): monsters touching you take 10 damage per point |

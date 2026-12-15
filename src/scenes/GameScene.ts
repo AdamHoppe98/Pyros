@@ -11,6 +11,7 @@ import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type 
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { unlockAfterWin } from '../logic/maps';
+import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
 import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
@@ -56,8 +57,8 @@ export class GameScene extends Phaser.Scene {
   private difficulty!: ResolvedDifficulty;
   private mapIndex = 0;
   private map!: MapDef;
-  /** Bloaters that died and are about to burst. */
-  private bursts: { x: number; y: number; at: number }[] = [];
+  /** Danger circles waiting to detonate: Eruption attacks and bloater bursts. */
+  private zones: Zone[] = [];
   private talents!: TalentEffects;
   private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
@@ -108,7 +109,7 @@ export class GameScene extends Phaser.Scene {
     // Test mode can play any map (chosen on the start screen, stored apart from the save).
     this.mapIndex = TEST_MODE ? loadTestMap(browserStore()) : save.selectedMap;
     this.map = MAPS[this.mapIndex] ?? MAPS[0]!;
-    this.bursts = [];
+    this.zones = [];
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
@@ -192,7 +193,7 @@ export class GameScene extends Phaser.Scene {
     this.chasePlayer();
     this.updateBoss(dt, time);
     this.spitterShots(time);
-    this.updateBursts(time);
+    this.updateZones(time);
     this.spawnMonsters(dt);
     this.spawnTimedChest();
     this.autoFire(dt, time);
@@ -289,19 +290,26 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** Dead bloaters show a warning ring, then burst; only you get hurt. */
-  private updateBursts(now: number): void {
-    const { burstDelaySeconds, burstRadiusPx, burstDamage } = TUNING.bloater;
-    for (const b of this.bursts) {
-      const progress = 1 - (b.at - now) / (burstDelaySeconds * 1000);
-      this.telegraphs.fillStyle(0xff2a2a, 0.1 + 0.25 * progress).fillCircle(b.x, b.y, burstRadiusPx);
-      this.telegraphs.lineStyle(2, 0xff2a2a, 0.8).strokeCircle(b.x, b.y, burstRadiusPx);
-      if (now < b.at) continue;
-      this.explosion(b.x, b.y);
-      const reach = burstRadiusPx + TUNING.player.radius;
-      if (Phaser.Math.Distance.Between(b.x, b.y, this.player.x, this.player.y) <= reach) this.damagePlayer(burstDamage);
+  /**
+   * Danger circles: an inner circle grows to the edge, then the circle detonates and hurts
+   * you if you're in it (dashing still dodges). Used by Eruption and by bloater bursts.
+   */
+  private updateZones(now: number): void {
+    for (const z of this.zones) {
+      const progress = zoneProgress(z, now);
+      this.telegraphs.fillStyle(0xff2a2a, 0.12).fillCircle(z.x, z.y, z.radius);
+      this.telegraphs.lineStyle(2, 0xff2a2a, 0.9).strokeCircle(z.x, z.y, z.radius);
+      this.telegraphs.fillStyle(0xff5a00, 0.45).fillCircle(z.x, z.y, z.radius * progress);
+      if (now < z.detonateAt) continue;
+      this.explosion(z.x, z.y, z.radius);
+      if (isInZone(z, this.player, TUNING.player.radius)) this.damagePlayer(z.damage);
     }
-    this.bursts = this.bursts.filter((b) => now < b.at);
+    this.zones = this.zones.filter((z) => now < z.detonateAt);
+  }
+
+  private addZone(x: number, y: number, radius: number, delaySeconds: number, damage: number): void {
+    const now = this.time.now;
+    this.zones.push({ x, y, radius, startAt: now, detonateAt: now + delaySeconds * 1000, damage });
   }
 
   private spawnMonsters(dt: number): void {
@@ -358,7 +366,8 @@ export class GameScene extends Phaser.Scene {
     if (monster.hp <= 0) {
       monster.kill();
       if (monster.type === 'bloater') {
-        this.bursts.push({ x: monster.x, y: monster.y, at: this.time.now + TUNING.bloater.burstDelaySeconds * 1000 });
+        const { burstRadiusPx, burstDelaySeconds, burstDamage } = TUNING.bloater;
+        this.addZone(monster.x, monster.y, burstRadiusPx, burstDelaySeconds, burstDamage);
       }
       this.kills++;
       this.runXp += monster.xp;
@@ -395,6 +404,12 @@ export class GameScene extends Phaser.Scene {
     const fire = boss.think(dt, this.player);
     boss.drawTelegraph(this.telegraphs);
     if (!fire) return;
+    if (fire.attack === 'zones') {
+      const z = boss.zoneStats();
+      for (const p of placeZones(this.player, z.count, z.spreadPx, this.physics.world.bounds, Math.random)) {
+        this.addZone(p.x, p.y, z.radiusPx, z.growSeconds, z.damage);
+      }
+    }
     for (const angle of fire.angles) {
       const shot = this.enemyShots.get() as Projectile | null;
       if (!shot) break;
@@ -608,8 +623,8 @@ export class GameScene extends Phaser.Scene {
     return all.filter((e) => Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= range);
   }
 
-  private explosion(x: number, y: number): void {
-    const blast = this.add.circle(x, y, 12, 0xffc23d, 0.9).setDepth(15);
+  private explosion(x: number, y: number, radius = 48): void {
+    const blast = this.add.circle(x, y, radius / 4, 0xffc23d, 0.9).setDepth(15);
     this.tweens.add({ targets: blast, scale: 4, alpha: 0, duration: 280, onComplete: () => blast.destroy() });
   }
 

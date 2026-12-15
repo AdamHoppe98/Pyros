@@ -90,3 +90,12 @@ describe('boss brain', () => {
     expect(shot.fire!.angles[1]! - shot.fire!.angles[0]!).toBeCloseTo((Math.PI * 2) / 12);
   });
 });
+
+describe('eruption attack', () => {
+  it('fires with no projectiles: the scene places the circles', () => {
+    const zoner: BossBehaviour = { speed: 80, preferredRange: 300, attackEverySeconds: 2, attacks: ['zones'] };
+    const shot = run(zoner, 2 + 0.8 + 0.05).outputs.find((o) => o.fire)!;
+    expect(shot.fire!.attack).toBe('zones');
+    expect(shot.fire!.angles).toEqual([]);
+  });
+});

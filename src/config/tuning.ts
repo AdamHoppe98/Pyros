@@ -82,6 +82,8 @@ export const TUNING = {
     volley: { count: 5, spreadRadians: 0.9 },
     nova: { count: 14 },
     projectile: { speed: 260, damage: 15, radius: 7, lifetimeSeconds: 4 },
+    /** Eruption: circles around the player that detonate when their middle has grown to the edge. */
+    zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 20, spreadPx: 260 },
   },
   spawning: {
     startIntervalSeconds: 1.4,
@@ -107,7 +109,7 @@ export const TUNING = {
     rowUnlockPoints: 3,
     quickFuseSecondsPerPoint: 1,
     toughenedHpPerPoint: 10,
-    flameGuardShieldPerPoint: 10,
+    flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
     concussiveBlastDamagePerPoint: 0.1,

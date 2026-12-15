@@ -40,4 +40,11 @@ describe('maps', () => {
   it('starts every mix at time 0', () => {
     for (const map of MAPS) expect(map.mix[0]!.fromSeconds).toBe(0);
   });
+
+  it('gives Eruption to the second and last boss of map 2 and to map 3 bosses', () => {
+    const zones = (m: number, b: number) => MAPS[m]!.bosses[b]!.attacks.includes('zones');
+    expect(MAPS[0]!.bosses.some((b) => b.attacks.includes('zones'))).toBe(false);
+    expect(zones(1, 1) && zones(1, 2)).toBe(true);
+    expect(MAPS[2]!.bosses.some((b) => b.attacks.includes('zones'))).toBe(true);
+  });
 });

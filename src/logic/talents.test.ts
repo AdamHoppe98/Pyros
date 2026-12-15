@@ -137,7 +137,7 @@ describe('talentEffects', () => {
     const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
     expect(e.maxHp).toBe(120);
-    expect(e.dashShield).toBe(10);
+    expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
     expect(e.fireblastDamageMult).toBeCloseTo(1.1);

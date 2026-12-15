@@ -28,6 +28,7 @@ export interface BossDef {
     volley?: { count: number; spreadRadians: number };
     nova?: { count: number };
     projectileSpeed?: number;
+    zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number };
   };
 }
 
@@ -104,14 +105,14 @@ export const MAPS: readonly MapDef[] = [
       },
       {
         name: 'The Hunter', color: 0x3a6b3a, xp: 160, hp: 1000, radius: 34, speed: 95, contactDamage: 25,
-        preferredRange: 0, attackEverySeconds: 1.4, attacks: ['charge', 'charge'],
+        preferredRange: 0, attackEverySeconds: 1.4, attacks: ['charge', 'charge', 'zones'],
         charge: { speed: 900, durationSeconds: 0.4, damage: 40 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { windupSeconds: 0.55, recoverSeconds: 0.35 },
       },
       {
         name: 'The Storm Caller', color: 0x2e4a8a, xp: 320, hp: 1400, radius: 46, speed: 75, contactDamage: 25,
-        preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'nova', 'volley'],
+        preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'nova', 'volley'],
         charge: null, summonAtHpFractions: [0.5], summonType: 'spitter', summonCount: 4,
         overrides: { volley: { count: 7, spreadRadians: 1.2 }, nova: { count: 18 } },
       },
@@ -140,16 +141,22 @@ export const MAPS: readonly MapDef[] = [
       },
       {
         name: 'The Sorcerer', color: 0x6a2e8a, xp: 240, hp: 1100, radius: 36, speed: 85, contactDamage: 25,
-        preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'volley', 'nova'],
+        preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'volley', 'nova'],
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
-        overrides: { volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340 },
+        overrides: {
+          volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340,
+          zones: { count: 7, radiusPx: 70, growSeconds: 1.1, damage: 25, spreadPx: 300 },
+        },
       },
       {
         name: 'The Pyre King', color: 0x8a1a1a, xp: 480, hp: 1500, radius: 52, speed: 95, contactDamage: 35,
-        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'volley', 'nova', 'volley'],
+        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'zones', 'volley', 'nova'],
         charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
-        overrides: { windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300 },
+        overrides: {
+          windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300,
+          zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300 },
+        },
       },
     ],
   },
