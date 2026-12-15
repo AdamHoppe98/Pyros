@@ -8,6 +8,8 @@ import { centerCircle, playArt } from './body';
 export type { BossDef };
 
 const TELEGRAPH_COLOR = 0xff2a2a;
+/** The line that grows along a charge lane. Same orange as the growing middle of Eruption circles. */
+const CHARGE_LINE_COLOR = 0xff5a00;
 /** For bosses without a charge attack; never used by their brain. */
 const NO_CHARGE = { speed: 0, durationSeconds: 0 };
 
@@ -62,8 +64,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
           new V(end.x - side.x, end.y - side.y),
           new V(this.x - side.x, this.y - side.y),
         ];
-        g.fillStyle(TELEGRAPH_COLOR, alpha).fillPoints(corners, true);
+        // A steady lane, and a line growing from the boss to its end: when it gets there, the boss charges.
+        g.fillStyle(TELEGRAPH_COLOR, 0.15).fillPoints(corners, true);
         g.lineStyle(2, TELEGRAPH_COLOR, 0.8).strokePoints(corners, true);
+        const reach = Math.min(1, progress);
+        g.lineStyle(6, CHARGE_LINE_COLOR, 0.9).lineBetween(this.x, this.y, this.x + dir.x * length * reach, this.y + dir.y * length * reach);
         break;
       }
       case 'zones': {

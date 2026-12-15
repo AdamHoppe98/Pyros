@@ -88,7 +88,8 @@ A slow player runs out of time.
 
 - Lots of HP. A boss HP bar is shown at the top of the screen while a boss is alive.
 - Boss attacks that hit hard are **telegraphed** so you can dodge them:
-  - Charge: a red lane on the ground in the charge direction.
+  - Charge: a steady red lane on the ground in the charge direction, and an orange line growing
+    from the boss along it. When the line reaches the end of the lane, the boss charges (2026-12-15).
   - Eruption: the circles themselves, each with a growing middle, plus a ring on the boss.
   - **Volley and nova have no tell** (user's choice on 2026-12-15, "let's try without"). The boss
     still stands still for its windup, and the projectiles are slow enough to dodge on sight.
