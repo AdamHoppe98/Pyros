@@ -78,10 +78,10 @@ export const ART: readonly ArtEntry[] = [
   {
     key: textureKeys.player,
     // Shown 48 px tall (bigger than his 32 px hitbox) so the hero reads well in a crowd (user, 2026-12-15).
-    // Files from `npm run sprite -- player --size 32 --frame 40` have headroom for raised arms and
-    // leans: 40 px frames fitted to 60 keep the mage himself 48 tall.
+    // Files from `npm run sprite -- player --size 32 --frame 48` have room for throws and the
+    // dash: 48 px frames fitted to 72 keep the mage himself 48 tall (32 × 1.5).
     pixel: { art: S.MAGE, pixelSize: 3 },
-    fileSize: 60,
+    fileSize: 72,
     anims: [
       loop('idle', [0, 1], 4),
       loop('walk', [2, 3, 4, 5], 8),

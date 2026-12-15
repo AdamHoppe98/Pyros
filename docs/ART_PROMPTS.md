@@ -142,7 +142,7 @@ Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`
 `mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
 
 ```
-npm run sprite -- player --size 32 --frame 40 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6" "assets/source/mage-cast.png:3" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
+npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6" "assets/source/mage-cast.png:3" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
 ```
 
 The order matters (idle/walk, cast, dash, Blast Wave). The tool lines all sheets up by his feet
@@ -310,11 +310,11 @@ npm run sprite -- <name> --size <pixels> "assets/source/<your image>.png:<frames
   images; their frames are joined in that order and lined up by the character's feet.
 - `--size`: how many pixels tall the art should be. Use the "art size" from the table, or
   double it for more detail.
-- `--frame` (optional): the frame size, if the art needs room around it (the mage uses 40).
+- `--frame` (optional): the frame size, if the art needs room around it (the mage uses 48).
 - Keep your original images in `assets/source/`. The game only reads `assets/sprites/`.
 
 Example (the mage, see "The mage's spell animations" for all his sheets):
-`npm run sprite -- player --size 32 --frame 40 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6"`
+`npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6"`
 
 **Images that are already clean pixel art** go straight in:
 
@@ -337,7 +337,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 
 | File | Frames | Art size per frame | Shown in game at |
 |---|---|---|---|
-| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 40 × 40 frames (use the command above) | 48 tall |
+| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 48 × 48 frames (use the command above) | 48 tall |
 | `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
 | `monster-imp` | 2 | 12 × 12 | 24 × 24 |
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Clean up AI-made sprite sheets for the game (docs/ART_PROMPTS.md):
 //
-//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames> [<sheet.png:frames> …]
+//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip]> [ … ]
 //
-// Each sheet holds <frames> frames side by side. All frames of all sheets end up in one strip
+// Each sheet holds <frames> frames side by side. Add `:flip` to mirror a sheet whose
+// character faces left (the game's art faces right). All frames of all sheets end up in one strip
 // of square frames, <frame> pixels each (default: <size>), written to assets/sprites/<name>.png.
 //
 // - The first sheet sets the scale: its art is snapped to a grid <size> pixels tall.
-//   Later sheets use the same scale, so the character stays the same size across them.
+//   Image tools often draw later sheets at a different pixel size, so each sheet's own art
+//   pixel size is measured (the most common run of same-coloured pixels) and later sheets
+//   are scaled so one art pixel matches the first sheet's. The character keeps his size.
 // - Every sheet is lined up by the character's feet: the bottom of the art sits on the same
 //   line, and the middle of the lowest quarter (robe, feet) sits in the middle of the frame.
 //   So separate images (idle, cast, dash …) don't make the character jump.
@@ -33,14 +36,31 @@ if (!name || sheetArgs.length === 0 || frame < size) {
 }
 
 const sheets = sheetArgs.map((arg) => {
-  const m = arg.match(/^(.*):(\d+)$/);
+  const m = arg.match(/^(.*?):(\d+)(:flip)?$/);
   if (!m) {
     console.error(`"${arg}": add the number of frames after a colon, e.g. "${arg}:6"`);
     process.exit(1);
   }
   const png = PNG.sync.read(fs.readFileSync(m[1]));
-  return { file: m[1], frames: Number(m[2]), png };
+  const frames = Number(m[2]);
+  if (m[3]) mirrorFrames(png, frames);
+  return { file: m[1], frames, png, flipped: Boolean(m[3]) };
 });
+
+/** Mirror every frame of a sheet left-to-right, in place. */
+function mirrorFrames(png, frames) {
+  const { width: W, height: H, data } = png;
+  const fw = Math.floor(W / frames);
+  for (let f = 0; f < frames; f++) {
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < fw / 2; x++) {
+        const a = (y * W + f * fw + x) * 4;
+        const b = (y * W + f * fw + (fw - 1 - x)) * 4;
+        for (let k = 0; k < 4; k++) [data[a + k], data[b + k]] = [data[b + k], data[a + k]];
+      }
+    }
+  }
+}
 
 function analyse(sheet) {
   const { width: W, height: H, data } = sheet.png;
@@ -65,12 +85,40 @@ function analyse(sheet) {
     for (let y = footTop; y <= y1; y++)
       for (let x = x0; x <= x1; x++) if (solid(f * fw + x, y)) xs.push(x);
   xs.sort((a, b) => a - b);
-  return { ...sheet, W, H, data, fw, at, solid, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1 };
+  return { ...sheet, W, H, data, fw, at, solid, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1, pixel: artPixelSize(sheet.png) };
+}
+
+/**
+ * The size of one art pixel in the image: the most common length of a run of same-coloured
+ * pixels along a row (runs under 6px are noise), averaged over runs close to it.
+ */
+function artPixelSize({ width: W, height: H, data }) {
+  const hist = new Map();
+  const visible = (i) => data[i + 3] >= 128;
+  const same = (i, j) => visible(i) && visible(j) && Math.abs(data[i] - data[j]) + Math.abs(data[i + 1] - data[j + 1]) + Math.abs(data[i + 2] - data[j + 2]) < 30;
+  for (let y = 0; y < H; y += 2) {
+    let run = 1;
+    for (let x = 1; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (same(i, i - 4)) run++;
+      else {
+        if (visible(i - 4) && run >= 6 && run <= 60) hist.set(run, (hist.get(run) ?? 0) + 1);
+        run = 1;
+      }
+    }
+  }
+  let mode = 0, best = -1;
+  for (const [r, n] of hist) if (n > best) { mode = r; best = n; }
+  let sum = 0, count = 0;
+  for (const [r, n] of hist) if (r >= mode * 0.8 && r <= mode * 1.2) { sum += r * n; count += n; }
+  return count ? sum / count : mode;
 }
 
 const analysed = sheets.map(analyse);
 const first = analysed[0];
-const cell = (first.box.y1 - first.box.y0 + 1) / size; // source pixels per art pixel
+const cell = (first.box.y1 - first.box.y0 + 1) / size; // first sheet: source pixels per output pixel
+// Later sheets: the same output pixel covers the same number of *art* pixels.
+for (const s of analysed) s.cell = cell * (s.pixel / first.pixel);
 const totalFrames = analysed.reduce((n, s) => n + s.frames, 0);
 const out = new PNG({ width: frame * totalFrames, height: frame });
 const baseRow = Math.round((frame + size) / 2); // the character's feet land on this row
@@ -81,10 +129,10 @@ for (const s of analysed) {
   for (let f = 0; f < s.frames; f++, outFrame++) {
     for (let cy = 0; cy < frame; cy++) {
       for (let cx = 0; cx < frame; cx++) {
-        const sx0 = Math.floor(s.anchorX + (cx - midCol) * cell);
-        const sy0 = Math.floor(s.baseY - (baseRow - cy) * cell);
-        const sx1 = Math.floor(s.anchorX + (cx + 1 - midCol) * cell);
-        const sy1 = Math.floor(s.baseY - (baseRow - cy - 1) * cell);
+        const sx0 = Math.floor(s.anchorX + (cx - midCol) * s.cell);
+        const sy0 = Math.floor(s.baseY - (baseRow - cy) * s.cell);
+        const sx1 = Math.floor(s.anchorX + (cx + 1 - midCol) * s.cell);
+        const sy1 = Math.floor(s.baseY - (baseRow - cy - 1) * s.cell);
         const counts = new Map();
         let total = 0, visible = 0;
         for (let y = Math.max(0, sy0); y < Math.min(s.H, sy1); y++) {
@@ -111,11 +159,47 @@ for (const s of analysed) {
   }
 }
 
+// Image tools sometimes let a wide pose spill into the next frame's box. Remove small loose
+// pieces that touch a frame's left or right edge (well under the size of the main figure).
+let removed = 0;
+for (let f = 0; f < totalFrames; f++) {
+  const seen = new Uint8Array(frame * frame);
+  const idx = (x, y) => (y * frame * totalFrames + f * frame + x) * 4;
+  const pieces = [];
+  for (let y = 0; y < frame; y++) {
+    for (let x = 0; x < frame; x++) {
+      if (seen[y * frame + x] || out.data[idx(x, y) + 3] === 0) continue;
+      const stack = [[x, y]], cells = [];
+      let touchesSide = false;
+      seen[y * frame + x] = 1;
+      while (stack.length) {
+        const [cx, cy] = stack.pop();
+        cells.push([cx, cy]);
+        if (cx === 0 || cx === frame - 1) touchesSide = true;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= frame || ny >= frame || seen[ny * frame + nx] || out.data[idx(nx, ny) + 3] === 0) continue;
+          seen[ny * frame + nx] = 1;
+          stack.push([nx, ny]);
+        }
+      }
+      pieces.push({ cells, touchesSide });
+    }
+  }
+  const biggest = Math.max(0, ...pieces.map((p) => p.cells.length));
+  for (const p of pieces) {
+    if (!p.touchesSide || p.cells.length > biggest * 0.15) continue;
+    for (const [x, y] of p.cells) out.data[idx(x, y) + 3] = 0;
+    removed += p.cells.length;
+  }
+}
+if (removed) console.log(`Removed ${removed} stray pixels that spilled in from neighbouring frames.`);
+
 const dest = path.join('assets', 'sprites', `${name}.png`);
 fs.writeFileSync(dest, PNG.sync.write(out));
 for (const s of analysed) {
   const { x0, y0, x1, y1 } = s.box;
-  console.log(`${s.file}: ${s.frames} frames, art ${x1 - x0 + 1}×${y1 - y0 + 1}px → about ${Math.round((x1 - x0 + 1) / cell)}×${Math.round((y1 - y0 + 1) / cell)} art pixels`);
+  console.log(`${s.file}${s.flipped ? ' (mirrored)' : ''}: ${s.frames} frames, art pixel ≈ ${s.pixel.toFixed(1)}px, art ${x1 - x0 + 1}×${y1 - y0 + 1}px → about ${Math.round((x1 - x0 + 1) / s.cell)}×${Math.round((y1 - y0 + 1) / s.cell)} pixels in the game`);
 }
-console.log(`One art pixel ≈ ${cell.toFixed(1)}px. Wrote ${dest}: ${totalFrames} frames of ${frame}×${frame}.`);
+console.log(`Wrote ${dest}: ${totalFrames} frames of ${frame}×${frame}.`);
 console.log('Check it at http://localhost:5173/?art');

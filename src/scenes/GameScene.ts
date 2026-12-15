@@ -33,8 +33,11 @@ import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './tex
 
 type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
 
-/** Just below the mage's sprite (which is taller than his hitbox). */
-const HP_BAR = { width: 40, height: 5, gapBelowSprite: 3 };
+/**
+ * Just below the mage's feet. He's 48 px tall and centred on his hitbox (art files have empty
+ * room around him for throws and the dash, so the frame's edge isn't where his feet are).
+ */
+const HP_BAR = { width: 40, height: 5, offsetY: 27 };
 /** Decorations scattered on each map's ground. */
 const DECORATION_COUNT = 260;
 /** How far inside the screen edge the chest arrows sit. */
@@ -782,8 +785,7 @@ export class GameScene extends Phaser.Scene {
   // ── Drawing ───────────────────────────────────────────────────────────
 
   private drawHpBar(): void {
-    const { width, height } = HP_BAR;
-    const offsetY = this.player.displayHeight / 2 + HP_BAR.gapBelowSprite;
+    const { width, height, offsetY } = HP_BAR;
     const x = this.player.x - width / 2;
     const y = this.player.y + offsetY;
     const ratio = this.vitals.hp / this.vitals.maxHp;
