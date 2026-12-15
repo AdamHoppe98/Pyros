@@ -88,6 +88,10 @@ A slow player runs out of time.
 
 - Lots of HP. A boss HP bar is shown at the top of the screen while a boss is alive.
 - Every boss attack is **telegraphed** (a red ground marker or a wind-up) so you can always dodge it.
+  - Charge: a red lane on the ground in the charge direction.
+  - Volley: a red ring tightening around the boss. Nova: a red ring growing out from the boss.
+    (No aim lines: removed at the user's request on 2026-12-15.)
+  - Eruption: the circles themselves, each with a growing middle.
 - **[PROPOSAL]** for the first three:
   - **Boss 1, the Charger:** big brute that winds up and charges in a straight line. The charge is fast, and **getting hit by it kills you outright**, whatever your HP or shield. Dash through it or get out of the lane.
   - **Boss 2, the Caster:** keeps its distance and throws volleys and spreads of projectiles.

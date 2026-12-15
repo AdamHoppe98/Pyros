@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
-import { attackAngles, createBrain, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
+import { createBrain, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 import { centerCircle, playArt } from './body';
 
@@ -72,16 +72,15 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
         g.fillStyle(TELEGRAPH_COLOR, alpha * 0.5).fillCircle(this.x, this.y, this.def.radius + 6);
         break;
       }
-      case 'volley':
+      // No aim lines (removed at the user's request): the boss itself signals the shot.
+      case 'volley': {
+        // A ring tightening around the boss, like the Eruption cast.
+        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 10 + 30 * (1 - progress));
+        break;
+      }
       case 'nova': {
-        const length = this.brain.attack === 'volley' ? 420 : 220;
-        g.lineStyle(4, TELEGRAPH_COLOR, alpha + 0.2);
-        for (const a of attackAngles(this.brain.attack, aim, rules)) {
-          g.lineBetween(this.x, this.y, this.x + Math.cos(a) * length, this.y + Math.sin(a) * length);
-        }
-        if (this.brain.attack === 'nova') {
-          g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 20 + 40 * progress);
-        }
+        // A ring growing out from the boss: shots are about to go every way.
+        g.lineStyle(3, TELEGRAPH_COLOR, alpha + 0.2).strokeCircle(this.x, this.y, this.def.radius + 20 + 40 * progress);
         break;
       }
     }
