@@ -3,10 +3,10 @@ import * as S from '../art/sprites';
 import { MAPS } from './maps';
 import type { MonsterType } from '../logic/monsters';
 
-// The art list (SPEC.md §11): every sprite in the game, its interim pixel art, and
-// (later) the file that replaces it. To swap in a pack, put the sprite sheet in
-// public/art/ and add `file` to the entry; nothing else changes. If a file fails to
-// load, the interim art is used.
+// The art list (SPEC.md §11): every sprite in the game and its interim pixel art.
+// Real art replaces an entry by dropping `<key>.png` into assets/sprites/ (any
+// subfolder): same number of frames as the interim art, side by side. See
+// docs/ART_PROMPTS.md. A file that doesn't fit falls back to the interim art.
 
 export interface AnimDef {
   /** Played as `<texture key>-<name>`. */
@@ -21,8 +21,11 @@ export interface ArtEntry {
   key: string;
   /** Interim art, drawn in code. `pixelSize` is how many screen pixels one art pixel covers. */
   pixel: { art: PixelArt; pixelSize: number };
-  /** Real art from a pack: a sprite sheet with equally sized frames, in public/art/. */
-  file?: { url: string; frameWidth: number; frameHeight: number };
+  /**
+   * Files for this entry keep their own size (× pixelSize) instead of being fitted to the
+   * interim art's size: ground tiles and decorations.
+   */
+  freeSize?: boolean;
   anims?: AnimDef[];
 }
 
@@ -87,8 +90,8 @@ export const ART: readonly ArtEntry[] = [
       anims: [loop('idle', [0, 1], 2)],
     })),
   ),
-  ...MAPS.map((_, m) => ({ key: textureKeys.ground(m), pixel: { art: groundArt(m), pixelSize: 2 } })),
-  ...Object.entries(S.DECORATIONS).map(([name, art]) => ({ key: textureKeys.decoration(name), pixel: { art, pixelSize: 2 } })),
+  ...MAPS.map((_, m) => ({ key: textureKeys.ground(m), pixel: { art: groundArt(m), pixelSize: 2 }, freeSize: true })),
+  ...Object.entries(S.DECORATIONS).map(([name, art]) => ({ key: textureKeys.decoration(name), pixel: { art, pixelSize: 2 }, freeSize: true })),
   { key: textureKeys.fireball, pixel: { art: S.FIREBALL, pixelSize: 2 }, anims: [loop('fx', [0, 1], 12)] },
   { key: textureKeys.greatFireball, pixel: { art: S.GREAT_FIREBALL, pixelSize: 2 }, anims: [loop('fx', [0, 1], 10)] },
   { key: textureKeys.bossShot, pixel: { art: S.BOSS_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },

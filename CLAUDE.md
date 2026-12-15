@@ -42,10 +42,11 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `src/config/maps.ts`: the maps (scaling, monster mix, each map's 3 bosses and their attack overrides)
 - `src/config/talentTree.ts`: talent layout and texts
 - `src/config/tuning.ts`: every other balance number.
-- `src/config/art.ts`: the art list. Every sprite's interim pixel art, its animations, and (later) the pack file that replaces it
+- `src/config/art.ts`: the art list. Every sprite's interim pixel art and its animations
+- `assets/sprites/`: real art. A PNG named after an art key (e.g. `player.png`) replaces that sprite automatically (`src/art/assetFiles.ts`, `files.ts`, `bake.ts`). `docs/ART_PROMPTS.md` lists every name, frame count and size; keep it in sync when sprites change
 - `src/art/`: interim pixel art written as text (`sprites.ts`), helpers (`pixel.ts`) and baking into textures (`bake.ts`) `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
 - `public/`: static files served as-is (sprites and audio go here later)
-- `assets/`: source art (e.g. Aseprite files), not shipped directly
+- `docs/`: `ART_PROMPTS.md` (AI art prompts, style guide, how to add images)
 
 ## Architecture rules
 

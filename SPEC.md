@@ -333,10 +333,12 @@ How to get *good* assets (no quick fixes):
     bosses, projectiles, explosions, chests, the three grounds with scattered details) so the
     game looks like a game now.
   - **M6b, real art:** the user picks packs; they replace the interim sprites one at a time.
-- **Art system:** one list (`src/config/art.ts`) says for every sprite whether it's interim
-  art or a file in `public/art/` (sprite sheet PNG + frame size, or Aseprite JSON). Swapping
-  in a pack means adding files and changing that list, never game code. Anything without a
-  file falls back to the interim art.
+- **Art system:** one list (`src/config/art.ts`) holds every sprite's interim art. Real art
+  replaces a sprite by **dropping `<name>.png` into `assets/sprites/`** (no code change): frames
+  side by side, same count as the interim art, any whole-number scale; magenta counts as
+  transparent. Files that don't fit fall back to the interim art with a console warning.
+  `docs/ART_PROMPTS.md` has prompts for AI image tools for every sprite, the style guide, and
+  the naming and size table.
 - **Animation:** the mage has idle and walk and faces the way he moves. Monsters have a walk
   cycle. Bosses have idle and glow during their windup. Projectiles flicker.
 - **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters

@@ -1,0 +1,279 @@
+# Pyros art prompts
+
+Prompts for AI image tools (ChatGPT, Midjourney, Gemini, PixelLab and so on) that describe every
+sprite the game needs. At the end there's a short guide to getting the images into the game.
+
+## How to use this file
+
+1. **Start every new chat by pasting the style guide** (the next section). Then paste the prompt
+   for the sprite you want. Every sprite then shares the same style, palette and view.
+2. **Make one sprite at a time.** If you ask for a whole sheet of characters at once, the style
+   drifts from one character to the next.
+3. **Start with one good frame (the "key frame"), then ask for the animation frames.** Upload the
+   key frame and say "same character, same size, same palette, next frame: …".
+4. **Expect to clean up.** AI tools rarely produce a clean pixel grid. Open the image in a pixel
+   editor (Aseprite, or the free Pixelorama or Piskel), fix stray pixels, and check the size.
+   For a concept to show an artist, the raw image is fine.
+5. If the tool can't make a transparent background, ask for **solid magenta (#FF00FF)**. The game
+   turns magenta transparent by itself.
+
+---
+
+## Style guide (paste this first in every chat)
+
+```
+You are making pixel art sprites for "Pyros", a 2D top-down action game in the style of
+Vampire Survivors: the player is a fire mage in the middle of the screen, surrounded by
+swarms of monsters, fighting bosses on large dark maps.
+
+STYLE
+- Clean pixel art on a strict pixel grid. No anti-aliasing, no blur, no gradients, no
+  soft shadows, no dithering noise. Hard pixel edges only.
+- Every character has a 1-pixel dark outline (#120a06).
+- Light comes from the top-left. Shade with 2–3 tones per colour, not more.
+- Mood: dark fantasy, ash and embers. Fire is the brightest thing on screen; everything
+  else is muted, so fire, enemies and danger stand out.
+- View: top-down 3/4 view (you see the front and a bit of the top). Characters face
+  RIGHT (the game mirrors them when they walk left).
+- Readable at small size: strong silhouette, big shapes, few details.
+- Transparent background (or solid magenta #FF00FF if transparency isn't possible).
+- No text, no watermark, no frame, no ground shadow, no extra props.
+
+PALETTE (stay close to these)
+- Outline / darkest: #120a06
+- Fire: core #fff0a0, yellow #ffe08a, gold #ffc23d, orange #ff8a1a, red #e0451a, deep red #a02a10
+- Ash / stone: #7a5a4c, #4e3a32, #2e221d
+- Bone: #f0e6c8, #d8ceb0
+- Mage robe: #7a5a4c (light), #4e3a32 (dark), burn marks #f06a2a, glowing eyes #ffd34d
+
+SIZE
+- I will give an exact size in pixels for each sprite. Make the art fit that grid exactly.
+  If you can't output that small, make it exactly 4× or 8× bigger with each art pixel as a
+  perfect square block.
+- Animation frames go side by side, left to right, in one row, all the same size.
+```
+
+---
+
+## Concept and mood board (optional, good for direction)
+
+```
+Make a concept art mood board for Pyros (not pixel art, painted style is fine): a hunched,
+half-burnt fire mage in a scorched robe with glowing eyes under a dark hood and flames
+burning in his hands, standing in an ash field at night while rotting ghouls, small
+red imps and a hulking brute close in. Embers in the air. Colour mood: near-black
+browns and greys, with fire orange and yellow as the only bright colours.
+```
+
+---
+
+## The hero: the fire mage
+
+**Who he is:** a fire mage who has burned himself too many times. He's hunched, his robe is half
+burnt with glowing ember spots, his face is hidden in a dark hood with two glowing yellow eyes, and
+**his hands are on fire**. He's not a heroic knight. He's dangerous, a bit sad, and stubborn.
+
+**Size:** 16 × 16 px per frame. **6 frames in one row:** 2 idle + 4 walk.
+
+**Key frame:**
+```
+Pixel art sprite, 16x16 pixels, of the hero of Pyros: a hunched fire mage seen from a
+top-down 3/4 view, facing right. Long ragged robe in ash-brown (#7a5a4c / #4e3a32) with
+burnt holes and glowing orange ember spots (#f06a2a). Deep hood, face in darkness except
+two glowing yellow eyes (#ffd34d). One hand stretched forward holding a small living
+flame (yellow core, orange, red edge). Slightly bent forward, like he's tired but
+determined. 1px dark outline. Transparent background.
+```
+
+**Animation frames** (upload the key frame first):
+```
+Same character, same size (16x16), same palette, same outline. Make a sprite sheet of
+6 frames in one row, left to right, each 16x16:
+1–2: idle, standing still; only the hand flame flickers (frame 2 swaps the flame's
+     yellow and orange) and the robe hem moves 1 pixel.
+3–6: walk cycle facing right: right foot forward, passing, left foot forward, passing.
+     Body bobs 1 pixel. The hand flame keeps burning.
+```
+
+---
+
+## Monsters
+
+Each one has 2 frames (a small walk or idle loop) in one row.
+
+**Ghoul (16 × 16, 2 frames):** the basic enemy, slow and in large numbers.
+```
+Pixel art sprite sheet, 2 frames of 16x16 in one row: a rotting ghoul from a top-down
+3/4 view, facing right. Hunched, sickly green-grey skin (#7f9c62 / #5f7a4a / #3c4f2e),
+torn dark rags, pale yellow-green glowing eyes, one arm reaching forward. Frame 1 and 2:
+legs alternate (shuffling walk). 1px dark outline, transparent background.
+```
+
+**Imp (12 × 12, 2 frames):** fast, comes in groups of 3, a little faster than the player.
+```
+Pixel art sprite sheet, 2 frames of 12x12 in one row: a tiny red fire imp from a
+top-down view, front facing. Red skin (#e0663a / #c0442a / #7a2214), two small bone-white
+horns, little bat wings, yellow eyes, mischievous grin. Frame 1 wings down, frame 2
+wings up (flapping). 1px dark outline, transparent background.
+```
+
+**Brute (24 × 24, 2 frames):** slow, tough, hits hard.
+```
+Pixel art sprite sheet, 2 frames of 24x24 in one row: a hulking brute ogre from a
+top-down 3/4 view, front facing. Grey-brown stony skin (#8a7660 / #6b5a4a / #463a30),
+huge shoulders, small head, two bone tusks, red glowing eyes, dark loincloth. Frame 1
+and 2: heavy stomping step, legs apart then together. 1px dark outline, transparent
+background.
+```
+
+**Spitter (14 × 14, 2 frames, map 2 onwards):** keeps its distance and spits green blobs.
+```
+Pixel art sprite sheet, 2 frames of 14x14 in one row: a carnivorous swamp plant monster
+from a top-down 3/4 view, front facing. A teal bulb head (#6ad0b0 / #3aa58a / #1e6a56)
+with a wide mouth full of small pale teeth, on a short dark-green stem. Frame 1 mouth
+wide open, frame 2 mouth shut. 1px dark outline, transparent background.
+```
+
+**Bloater (20 × 20, 2 frames, map 3):** slow, bursts when it dies.
+```
+Pixel art sprite sheet, 2 frames of 20x20 in one row: a bloated round purple creature
+from a top-down 3/4 view, front facing. Swollen body (#c095d4 / #9a6ab0 / #6a4080) with
+glowing red-pink veins (#d04a6a), tiny yellow eyes, small stubby legs. It looks like it
+is about to pop. Frame 2: veins pulse brighter and the body swells 1 pixel. 1px dark
+outline, transparent background.
+```
+
+---
+
+## Bosses
+
+Each boss is **32 × 32 px, 2 frames** (idle: frame 2 makes the eyes or magic pulse brighter),
+front facing, and much more detailed than the monsters. The colour given is the boss's main
+colour.
+
+```
+Pixel art boss sprite sheet, 2 frames of 32x32 in one row, top-down 3/4 view, front
+facing, for the boss [NAME]: [DESCRIPTION]. Main colour [COLOUR] with lighter and
+darker tones of it. Frame 2: the glowing parts (eyes, magic, cracks) pulse brighter.
+1px dark outline, transparent background.
+```
+
+Fill in `[NAME]`, `[DESCRIPTION]` and `[COLOUR]` from this list:
+
+| File | Map | Name | Description | Colour |
+|---|---|---|---|---|
+| `boss-0-0` | Ashen Fields | The Charger | a horned beast built to ram, lowered head with two big curved horns, massive shoulders, hooves | rust red #8a3b2e |
+| `boss-0-1` | Ashen Fields | The Caster | a tall robed sorcerer with a hood, glowing eyes and a floating purple orb in each hand | violet #5b3a8a |
+| `boss-0-2` | Ashen Fields | The Warlord | an armoured giant with a crown of iron spikes, gold-trimmed pauldrons and a war belt | black iron #2e2e2e, gold trim |
+| `boss-1-0` | Cinder Marsh | The Brood Mother | a swollen, many-legged beast with egg sacs on her back, from which imps hatch | mud brown #8a5a2e |
+| `boss-1-1` | Cinder Marsh | The Hunter | a lean, fast horned predator crouched to pounce, sharp claws, wild eyes | moss green #3a6b3a |
+| `boss-1-2` | Cinder Marsh | The Storm Caller | a hooded marsh witch surrounded by crackling blue lightning and swirling rain | storm blue #2e4a8a |
+| `boss-2-0` | Obsidian Keep | The Juggernaut | an enormous armoured battering-ram demon with obsidian plates and a lowered horned helm | dark blood #4a2e2e |
+| `boss-2-1` | Obsidian Keep | The Sorcerer | an elegant robed archmage with a high collar, a staff of purple crystal and runes floating around him | royal purple #6a2e8a |
+| `boss-2-2` | Obsidian Keep | The Pyre King | the final boss: a burning king of obsidian and fire with a crown of flames, molten cracks across his armour and a burning cape | fire red #8a1a1a, molten orange |
+
+---
+
+## Maps: ground and decorations
+
+**Ground tiles** (one image per map, any size, e.g. 64 × 64 or 128 × 128; it **must tile
+seamlessly**: the right edge continues into the left, the top into the bottom):
+```
+Seamless tileable pixel art ground texture, 64x64 pixels, top-down view, for a dark
+action game. [GROUND]. Low contrast and dark so characters and fire stand out clearly
+on top of it. No large features, no objects, no lighting gradient. Hard pixels.
+```
+
+| File | Map | `[GROUND]` |
+|---|---|---|
+| `ground-0` | Ashen Fields | Scorched ash and dirt, dark brown (#2a201a / #33271f), with faint cracks and a few tiny dull ember specks |
+| `ground-1` | Cinder Marsh | Dark swamp mud and moss, murky green-brown (#1e2418 / #252c1d), small wet patches |
+| `ground-2` | Obsidian Keep | Dark obsidian stone floor, purple-grey (#1f1a24 / #27202e), faint purple veins and fine cracks |
+
+**Decorations** (single images, small, about 10 × 8 px; they're scattered on the ground and are
+not solid):
+```
+Pixel art decoration sprite, about 10x8 pixels, top-down view, for a dark fantasy game
+ground: [OBJECT]. Muted colours, 1px dark outline, transparent background.
+```
+
+| File | Map | `[OBJECT]` |
+|---|---|---|
+| `deco-rock` | 1 and 2 | a small grey-brown rock |
+| `deco-bones` | 1 | a pair of crossed old bones |
+| `deco-ember` | 1 | a crack in the ground with a dim glowing ember inside |
+| `deco-reeds` | 2 | a tuft of swamp reeds with brown tips |
+| `deco-puddle` | 2 | a small dark puddle with a pale reflection |
+| `deco-mushroom` | 2 | a small cluster of red-capped swamp mushrooms |
+| `deco-crystal` | 3 | a small cluster of purple obsidian crystals |
+| `deco-skull` | 3 | an old yellowed skull |
+| `deco-lavaCrack` | 3 | a thin crack in black stone glowing with lava |
+
+---
+
+## Effects and items
+
+All frames in one row. Keep them simple and bright: these are the most important things to read
+during a fight.
+
+| File | Size per frame | Frames | Prompt |
+|---|---|---|---|
+| `fireball` | 6 × 6 | 2 | A small round fireball, yellow core, orange, red edge. Frame 2: core and middle swap colours (flicker). |
+| `great-fireball` | 16 × 16 | 2 | A big glowing fire orb like a small sun: white-yellow core, orange body, deep red rim. Frame 2: flicker. |
+| `boss-shot` | 7 × 7 | 2 | A round magic bolt, bright violet with a pink core and dark purple rim. Frame 2: core pulses. |
+| `spitter-shot` | 6 × 6 | 2 | A round glob of glowing green spit, pale mint core, dark green rim. Frame 2: core pulses. |
+| `explosion` | 16 × 16 | 4 | A fire explosion played once: 1) small white-hot flash, 2) round fireball, 3) ring of fire with an empty middle, 4) thin fading red ring. |
+| `chest` | 16 × 16 | 2 | A small wooden treasure chest with gold bands and a gold lock, front view. Frame 2: a gleam of light on the lock. |
+| `ember` | 2 × 2 | 1 | A single tiny pale-orange square (used for rising embers on the title screen). |
+
+**Logo** (`logo`, one image, about 31 × 9 px or any size with the same shape; it's scaled to fit
+248 × 72):
+```
+Pixel art game logo reading "PYROS" in thick blocky pixel letters, filled with a
+fire gradient from pale yellow at the top through orange to deep red at the bottom,
+with a 1px near-black outline around every letter. Transparent background.
+```
+
+---
+
+## Getting the images into the game
+
+1. **Save the PNG in `assets/sprites/`** (subfolders are fine, e.g. `assets/sprites/bosses/`).
+2. **Name it exactly like the "File" names above**, plus `.png`: `player.png`, `monster-imp.png`,
+   `boss-1-2.png`, `ground-0.png`, and so on. The mage is **`player.png`**.
+3. **Frames go side by side in one row**, in the order listed, all the same width. A 6-frame mage
+   at 16 × 16 is one image of 96 × 16 px.
+4. **Any whole-number size works.** The game scales each sprite to the right on-screen size with
+   sharp pixels, so 16 × 16 frames and 64 × 64 frames of the mage both work. Ground tiles and
+   decorations are shown at 2× their own size.
+5. **Transparent background, or magenta (#FF00FF).** Magenta is made transparent.
+6. **Check it:** with `npm run dev` running, the page reloads by itself. Open
+   http://localhost:5173/?art to see every sprite and its animation side by side.
+7. **If something is wrong,** open the browser console (F12). A file with an unknown name, or one
+   whose width doesn't split into the right number of frames, is reported there. The game then
+   keeps using the built-in placeholder art for that sprite, so nothing breaks.
+
+To go back to the placeholder art, delete (or rename) the PNG.
+
+| File | Frames | Art size per frame | Shown in game at |
+|---|---|---|---|
+| `player` | 6 (2 idle, 4 walk) | 16 × 16 | 32 × 32 |
+| `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
+| `monster-imp` | 2 | 12 × 12 | 24 × 24 |
+| `monster-brute` | 2 | 24 × 24 | 48 × 48 |
+| `monster-spitter` | 2 | 14 × 14 | 28 × 28 |
+| `monster-bloater` | 2 | 20 × 20 | 40 × 40 |
+| `boss-0-1`, `boss-1-1`, `boss-2-1` | 2 | 32 × 32 | 64 × 64 |
+| other `boss-…` | 2 | 32 × 32 | 96 × 96 |
+| `ground-0/1/2` | 1 | any (tiling) | 2× |
+| `deco-…` | 1 | any (about 10 × 8) | 2× |
+| `fireball` / `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
+| `great-fireball` | 2 | 16 × 16 | 32 × 32 |
+| `boss-shot` | 2 | 7 × 7 | 14 × 14 |
+| `explosion` | 4 | 16 × 16 | scaled to the blast |
+| `chest` | 2 | 16 × 16 | 32 × 32 |
+| `logo` | 1 | about 31 × 9 | 248 × 72 (title screen ×1.5) |
+| `ember` | 1 | 2 × 2 | 4 × 4 |
+
+**Licences:** if you use a bought or downloaded pack instead of AI, check that its licence allows
+use in a game you might publish. Keep a note of where each file came from.
