@@ -47,6 +47,8 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `src/art/`: interim pixel art written as text (`sprites.ts`), helpers (`pixel.ts`) and baking into textures (`bake.ts`) `tuning.test.ts` guards design rules the numbers must keep (e.g. Great Fireball one-shots a ghoul)
 - `public/`: static files served as-is (sprites and audio go here later)
 - `docs/`: `ART_PROMPTS.md` (AI art prompts, style guide, how to add images)
+- `assets/source/`: the user's original art files (not loaded by the game)
+- `tools/prepare-sprite.mjs` (`npm run sprite`): cleans an AI sprite sheet (crop, snap to a pixel grid, hard alpha) into `assets/sprites/<name>.png`
 
 ## Architecture rules
 

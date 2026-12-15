@@ -238,6 +238,24 @@ with a 1px near-black outline around every letter. Transparent background.
 
 ## Getting the images into the game
 
+**Images from an AI tool: clean them up first with one command.** AI images usually have lots of
+empty space around the sprite, no clean pixel grid, and half-transparent pixels. This command
+fixes all three and saves the result in the right place under the right name:
+
+```
+npm run sprite -- "assets/source/<your image>.png" <name> --frames <frames> --size <pixels>
+```
+
+- `<name>`: the file name from the table below, without `.png` (e.g. `player`, `monster-imp`).
+- `--frames`: how many frames sit side by side in your image.
+- `--size`: how many pixels tall the art should be. Use the "art size" from the table, or
+  double it for more detail (the mage was made with `--size 32`).
+- Keep your original images in `assets/source/`. The game only reads `assets/sprites/`.
+
+Example (the mage): `npm run sprite -- "assets/source/Hooded Mage Flame Animation Spritesheet.png" player --frames 6 --size 32`
+
+**Images that are already clean pixel art** go straight in:
+
 1. **Save the PNG in `assets/sprites/`** (subfolders are fine, e.g. `assets/sprites/bosses/`).
 2. **Name it exactly like the "File" names above**, plus `.png`: `player.png`, `monster-imp.png`,
    `boss-1-2.png`, `ground-0.png`, and so on. The mage is **`player.png`**.
