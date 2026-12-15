@@ -25,7 +25,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 ## Commands
 
 - `npm run dev`: start the dev server (http://localhost:5173)
-  - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`). Test mode plays a separate talent build with all 29 points (edit it on the talent screen, "Max all" fills it), stored under `pyros.testTalents` so the real save is never touched. Every new ability must be unlocked in test mode without spending talent points.
+  - Add `?test` to the URL for test mode: boss 1 spawns at once and each next boss as soon as the previous one dies (dev only, `src/config/testMode.ts`). Test mode plays a separate talent build with all 29 points (edit it on the talent screen, "Max all" fills it), stored under `pyros.testTalents` so the real save is never touched. A fresh test build starts maxed, so new abilities are available in test mode by default; abilities always follow the build.
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building
 - `npm run build`: type-check, then build into `dist/`

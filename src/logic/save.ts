@@ -73,15 +73,16 @@ function isValidXp(xp: unknown): xp is number {
 
 // Test mode (`?test`) has its own talent build with every point of a max-level
 // character, kept under a separate key so it never touches the real save.
+// A fresh (or broken) build starts with the whole tree maxed.
 
 export const TEST_TALENTS_KEY = 'pyros.testTalents';
 
 export function loadTestTalents(store: KeyValueStore): TalentPoints {
   try {
     const raw = store.getItem(TEST_TALENTS_KEY);
-    return raw ? sanitizeTalents(JSON.parse(raw), TUNING.progression.maxLevel) : {};
+    return raw ? sanitizeTalents(JSON.parse(raw), TUNING.progression.maxLevel) : maxAllTalents();
   } catch {
-    return {};
+    return maxAllTalents();
   }
 }
 

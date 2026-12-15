@@ -96,9 +96,15 @@ describe('test-mode talents', () => {
     expect(loadTestTalents(store)).toEqual({ flameGuard: 3, hotterFlames: 2 });
   });
 
-  it('start empty and survive broken data', () => {
-    expect(loadTestTalents(memoryStore())).toEqual({});
-    expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: '{oops' }))).toEqual({});
+  it('start with the whole tree maxed, also after broken data', () => {
+    expect(loadTestTalents(memoryStore())).toEqual(maxAllTalents());
+    expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: '{oops' }))).toEqual(maxAllTalents());
+  });
+
+  it('keep an emptied build empty', () => {
+    const store = memoryStore();
+    writeTestTalents(store, {});
+    expect(loadTestTalents(store)).toEqual({});
   });
 
   it('may use every point of a level-30 character', () => {

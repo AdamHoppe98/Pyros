@@ -87,8 +87,8 @@ export interface TalentEffects {
   burningSkinDamage: number;
 }
 
-/** What the spent points do in a run. Test mode unlocks the abilities without points. */
-export function talentEffects(points: TalentPoints, testMode: boolean): TalentEffects {
+/** What the spent points do in a run. */
+export function talentEffects(points: TalentPoints): TalentEffects {
   const p = (id: TalentId) => points[id] ?? 0;
   const t = TUNING.talents;
   return {
@@ -99,10 +99,10 @@ export function talentEffects(points: TalentPoints, testMode: boolean): TalentEf
     dashShield: t.flameGuardShieldPerPoint * p('flameGuard'),
     autoAttackDamageMult: 1 + t.hotterFlamesDamagePerPoint * p('hotterFlames'),
     twinFlame: p('twinFlame') > 0,
-    fireblast: testMode || p('fireblast') > 0,
+    fireblast: p('fireblast') > 0,
     fireblastDamageMult: 1 + t.concussiveBlastDamagePerPoint * p('concussiveBlast'),
     chainBlast: p('chainBlast') > 0,
-    blastWave: testMode || p('blastWave') > 0,
+    blastWave: p('blastWave') > 0,
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };

@@ -99,8 +99,8 @@ export class GameScene extends Phaser.Scene {
     const save = loadSave(browserStore());
     this.level = levelInfo(save.totalXp).level;
     this.difficulty = resolveDifficulty(save.difficulty);
-    // Test mode plays its own build (see TalentScene); E and F are always unlocked there.
-    this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents, TEST_MODE);
+    // Test mode plays its own build (see TalentScene).
+    this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
 
     const { width, height } = TUNING.world;

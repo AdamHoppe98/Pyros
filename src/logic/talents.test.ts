@@ -120,7 +120,7 @@ describe('sanitizeTalents', () => {
 
 describe('talentEffects', () => {
   it('changes nothing without talents', () => {
-    const e = talentEffects({}, false);
+    const e = talentEffects({});
     expect(e.maxHp).toBe(TUNING.player.maxHp);
     expect(e.greatFireballCooldownSeconds).toBe(TUNING.greatFireball.cooldownSeconds);
     expect(e.greatFireballDamageMult).toBe(1);
@@ -134,7 +134,7 @@ describe('talentEffects', () => {
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3 }, false);
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(10);
@@ -146,15 +146,13 @@ describe('talentEffects', () => {
   });
 
   it('turns on 1-point talents', () => {
-    const e = talentEffects({ fireblast: 1, twinFlame: 1, blastWave: 1, chainBlast: 1, overcharge: 1 }, false);
+    const e = talentEffects({ fireblast: 1, twinFlame: 1, blastWave: 1, chainBlast: 1, overcharge: 1 });
     expect([e.fireblast, e.twinFlame, e.blastWave, e.chainBlast, e.overcharge]).toEqual([true, true, true, true, true]);
   });
 
-  it('test mode unlocks the abilities, and only the abilities', () => {
-    const e = talentEffects({}, true);
-    expect(e.fireblast).toBe(true);
-    expect(e.blastWave).toBe(true);
-    expect(e.twinFlame).toBe(false);
-    expect(e.maxHp).toBe(TUNING.player.maxHp);
+  it('abilities need their talent', () => {
+    const e = talentEffects({ ...fullRow1 });
+    expect(e.fireblast).toBe(false);
+    expect(e.blastWave).toBe(false);
   });
 });

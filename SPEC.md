@@ -155,9 +155,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - The tree holds **29 points** (with Cauterize filling row 3), exactly what level 30 gives.
   That's accepted for now: at max level you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
 - **Test mode** (`?test`) has its own talent build with all 29 points (a level-30 character) and
-  a "Max all" button on the talent screen. It's stored apart from the real save
-  (`pyros.testTalents`), so testing never changes your real talents. Fireblast and Blast Wave
-  are always unlocked in test mode, even without points.
+  a "Max all" button on the talent screen. A fresh test build starts with the whole tree maxed,
+  so every ability is there; take points out to test a specific build. Abilities follow the
+  build exactly, also in test mode. It's stored apart from the real save (`pyros.testTalents`),
+  so testing never changes your real talents.
 
 **The tree** (values marked [P] are proposals, open to change)
 
@@ -175,7 +176,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   Targets the boss first when it's in range, otherwise the nearest enemy. **5 s cooldown.**
   An explosion effect shows the hit.
   - *Chain Blast:* also hits the nearest *other* enemy within 300 px of you.
-- **Blast Wave (F):** a ring of fire spreads from you out to **300 px [P]** over **0.4 s [P]**.
+- **Blast Wave (F):** a ring of fire spreads from you out to **180 px** over **0.4 s [P]**
+  (shrunk from 300 by the user on 2026-12-15).
   It deals **40 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
   brutes and bosses. **15 s cooldown.**
 - **Twin Flame:** every auto-attack also fires at the nearest enemy that isn't the main
@@ -260,7 +262,7 @@ Each one ends with something you can play.
 | M4 | Start screen and difficulty | Full menu flow, difficulty settings affect the run |
 | M5a | Content | Imp and Brute, chests and shield, balance pass for "barely winnable at level 1" |
 | M5b | Talent tree design | Design session with the user: rows, nodes, abilities (E/R/F), healing. Result goes into this spec |
-| M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) unlocks every talent ability without spending points |
+| M5c | Talent tree | Screen in the menu, spending and refunding points, talents working in the game. Test mode (`?test`) has its own build with all points, starting maxed |
 | M6 | Art | Swap shapes for pixel art and VFX |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 

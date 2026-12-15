@@ -165,7 +165,7 @@ export const TUNING = {
     cooldownSeconds: 5,
   },
   blastWave: {
-    radiusPx: 300,
+    radiusPx: 180,
     durationSeconds: 0.4,
     damage: 40,
     cooldownSeconds: 15,
