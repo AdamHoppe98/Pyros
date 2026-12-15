@@ -406,7 +406,10 @@ export class GameScene extends Phaser.Scene {
     if (!fire) return;
     if (fire.attack === 'zones') {
       const z = boss.zoneStats();
-      for (const p of placeZones(this.player, z.count, z.spreadPx, this.physics.world.bounds, Math.random)) {
+      // Ahead/behind follow where you're running, or where you last faced when standing still.
+      const v = this.player.body!.velocity;
+      const heading = v.lengthSq() > 0 ? v.clone().normalize() : this.facing;
+      for (const p of placeZones(this.player, heading, z, this.physics.world.bounds, Math.random)) {
         this.addZone(p.x, p.y, z.radiusPx, z.growSeconds, z.damage);
       }
     }

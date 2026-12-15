@@ -155,8 +155,11 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 | Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% |
 
 - **Eruption** (new attack, requested 2026-12-15): after the boss winds up (a shrinking ring
-  around it), red circles appear around you, one right on top of you and the rest within about
-  260 px. Each circle has a small orange circle in the middle that grows to the edge (1.2 s); then
+  around it), red circles appear around you: one right on top of you, **one about 220 px ahead**
+  along the way you're moving (where running straight on takes you), **one about 150 px behind**
+  (where a straight dash back lands you), and the rest scattered within about 260 px. Standing
+  still, "ahead" is the way you last faced. Safe ground is to the side, so you have to think
+  about movement and the dash (requested 2026-12-15). Each circle has a small orange circle in the middle that grows to the edge (1.2 s); then
   it detonates and hits you for 20 if you're in it. Dashing still dodges. Default 5 circles of
   70 px; bosses can change count, size, timing and damage. Map 2's second and last boss have it,
   and on map 3 the Sorcerer and the Pyre King (the Juggernaut stays charge-only).

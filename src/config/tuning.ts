@@ -83,7 +83,7 @@ export const TUNING = {
     nova: { count: 14 },
     projectile: { speed: 260, damage: 15, radius: 7, lifetimeSeconds: 4 },
     /** Eruption: circles around the player that detonate when their middle has grown to the edge. */
-    zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 20, spreadPx: 260 },
+    zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 20, spreadPx: 260, aheadPx: 220, behindPx: 150 },
   },
   spawning: {
     startIntervalSeconds: 1.4,

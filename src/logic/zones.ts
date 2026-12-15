@@ -13,14 +13,32 @@ export interface Zone {
   damage: number;
 }
 
-/** First zone right on the player, the rest scattered within `spreadPx`, all inside the map. */
-export function placeZones(player: Point, count: number, spreadPx: number, world: Rect, rng: () => number): Point[] {
+export interface ZonePlacement {
+  count: number;
+  spreadPx: number;
+  /** One zone this far ahead along the player's heading: where running straight on lands you. */
+  aheadPx: number;
+  /** One zone this far behind: where a straight dash back lands you. */
+  behindPx: number;
+}
+
+/**
+ * Zone centres: one on the player, one ahead and one behind along `heading` (a unit
+ * vector), the rest scattered within `spreadPx`. All inside the map. Safe ground is to
+ * the side, so the player has to think about movement and the dash.
+ */
+export function placeZones(player: Point, heading: Point, opts: ZonePlacement, world: Rect, rng: () => number): Point[] {
+  const { count, spreadPx } = opts;
   const clamp = (p: Point): Point => ({
     x: Math.min(world.x + world.width, Math.max(world.x, p.x)),
     y: Math.min(world.y + world.height, Math.max(world.y, p.y)),
   });
-  const zones: Point[] = [clamp({ x: player.x, y: player.y })];
-  for (let i = 1; i < count; i++) {
+  const zones: Point[] = [
+    clamp({ x: player.x, y: player.y }),
+    clamp({ x: player.x + heading.x * opts.aheadPx, y: player.y + heading.y * opts.aheadPx }),
+    clamp({ x: player.x - heading.x * opts.behindPx, y: player.y - heading.y * opts.behindPx }),
+  ].slice(0, count);
+  for (let i = zones.length; i < count; i++) {
     const angle = rng() * Math.PI * 2;
     // sqrt spreads them evenly over the area instead of bunching in the middle.
     const dist = Math.sqrt(rng()) * spreadPx;

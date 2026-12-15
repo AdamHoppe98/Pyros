@@ -28,7 +28,7 @@ export interface BossDef {
     volley?: { count: number; spreadRadians: number };
     nova?: { count: number };
     projectileSpeed?: number;
-    zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number };
+    zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number; aheadPx: number; behindPx: number };
   };
 }
 
@@ -145,7 +145,7 @@ export const MAPS: readonly MapDef[] = [
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: {
           volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340,
-          zones: { count: 7, radiusPx: 70, growSeconds: 1.1, damage: 25, spreadPx: 300 },
+          zones: { count: 7, radiusPx: 70, growSeconds: 1.1, damage: 25, spreadPx: 300, aheadPx: 220, behindPx: 150 },
         },
       },
       {
@@ -155,7 +155,7 @@ export const MAPS: readonly MapDef[] = [
         summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
         overrides: {
           windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300,
-          zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300 },
+          zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300, aheadPx: 230, behindPx: 160 },
         },
       },
     ],
