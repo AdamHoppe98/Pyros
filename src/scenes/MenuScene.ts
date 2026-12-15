@@ -3,7 +3,8 @@ import { TEST_MODE } from '../config/testMode';
 import { resolveDifficulty } from '../logic/difficulty';
 import { levelInfo } from '../logic/progression';
 import { pointsAvailable } from '../logic/talents';
-import { loadSave, resetProgress, writeSave } from '../logic/save';
+import { loadSave, loadTestTalents, resetProgress, writeSave } from '../logic/save';
+import { TUNING } from '../config/tuning';
 import { browserStore } from './storage';
 import { MenuList } from './ui/MenuList';
 
@@ -22,7 +23,9 @@ export class MenuScene extends Phaser.Scene {
     const save = loadSave(browserStore());
     const info = levelInfo(save.totalXp);
     const xpMult = resolveDifficulty(save.difficulty).xpMultiplier;
-    const freePoints = pointsAvailable(info.level, save.talents);
+    const freePoints = TEST_MODE
+      ? pointsAvailable(TUNING.progression.maxLevel, loadTestTalents(browserStore()))
+      : pointsAvailable(info.level, save.talents);
 
     this.add.text(cx, 130, 'PYROS', { fontFamily: FONT, fontSize: '96px', color: '#ff7a1a' }).setOrigin(0.5);
     if (TEST_MODE) this.add.text(width - 16, 16, 'TEST MODE', { fontFamily: FONT, fontSize: '18px', color: '#ff3b2a' }).setOrigin(1, 0);

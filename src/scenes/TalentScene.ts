@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { TALENTS, type TalentDef } from '../config/talentTree';
+import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
 import { levelInfo } from '../logic/progression';
-import { loadSave, writeSave, type SaveData } from '../logic/save';
+import { loadSave, loadTestTalents, maxAllTalents, writeSave, writeTestTalents, type SaveData } from '../logic/save';
 import { canRefund, canSpend, isRowUnlocked, pointsAvailable, refund, spend } from '../logic/talents';
 import { browserStore } from './storage';
 
@@ -17,7 +18,10 @@ const COLORS = {
   selected: 0xffd08a,
 };
 
-/** Talent tree (SPEC.md §6.2): left-click/Enter spends, right-click/Backspace refunds. Saved on every change. */
+/**
+ * Talent tree (SPEC.md §6.2): left-click/Enter spends, right-click/Backspace refunds. Saved on every change.
+ * In test mode it edits a separate build with a level-30 character's points.
+ */
 export class TalentScene extends Phaser.Scene {
   private save!: SaveData;
   private level = 1;
@@ -33,8 +37,14 @@ export class TalentScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     const cx = width / 2;
-    this.save = loadSave(browserStore());
+    const store = browserStore();
+    this.save = loadSave(store);
     this.level = levelInfo(this.save.totalXp).level;
+    if (TEST_MODE) {
+      this.save = { ...this.save, talents: loadTestTalents(store) };
+      this.level = TUNING.progression.maxLevel;
+      this.add.text(width - 16, 16, 'TEST MODE', { fontFamily: FONT, fontSize: '18px', color: '#ff3b2a' }).setOrigin(1, 0);
+    }
     this.selected = TALENTS[0]!;
     this.nodes.clear();
     this.input.mouse?.disableContextMenu();
@@ -58,6 +68,15 @@ export class TalentScene extends Phaser.Scene {
     this.info = this.add
       .text(cx, height - 100, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd08a', align: 'center', wordWrap: { width: 900 } })
       .setOrigin(0.5);
+
+    if (TEST_MODE) {
+      const maxAll = this.add
+        .text(cx - 400, height - 40, 'Max all', { fontFamily: FONT, fontSize: '20px', color: '#a8896a' })
+        .setOrigin(0.5)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.update_({ ...this.save, talents: maxAllTalents() }));
+      maxAll.on('pointerover', () => maxAll.setColor('#ffd08a')).on('pointerout', () => maxAll.setColor('#a8896a'));
+    }
 
     const resetAll = this.add
       .text(cx - 160, height - 40, 'Reset talents', { fontFamily: FONT, fontSize: '20px', color: '#a8896a' })
@@ -98,7 +117,9 @@ export class TalentScene extends Phaser.Scene {
 
   private update_(next: SaveData): void {
     this.save = next;
-    writeSave(browserStore(), next);
+    // Test mode keeps its build apart from the real save.
+    if (TEST_MODE) writeTestTalents(browserStore(), next.talents);
+    else writeSave(browserStore(), next);
     this.refresh();
   }
 
@@ -117,7 +138,8 @@ export class TalentScene extends Phaser.Scene {
 
   private refresh(): void {
     const free = pointsAvailable(this.level, this.save.talents);
-    this.header.setText(`Level ${this.level}  ·  ${free} point${free === 1 ? '' : 's'} to spend`);
+    const who = TEST_MODE ? 'Test build (level 30)' : `Level ${this.level}`;
+    this.header.setText(`${who}  ·  ${free} point${free === 1 ? '' : 's'} to spend`);
 
     for (const t of TALENTS) {
       const node = this.nodes.get(t.id)!;

@@ -1,4 +1,6 @@
 import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
+import { TALENTS } from '../config/talentTree';
+import { TUNING } from '../config/tuning';
 import { levelInfo } from './progression';
 import { sanitizeTalents, type TalentPoints } from './talents';
 
@@ -67,4 +69,31 @@ export function resetProgress(save: SaveData): SaveData {
 
 function isValidXp(xp: unknown): xp is number {
   return typeof xp === 'number' && Number.isFinite(xp) && xp >= 0;
+}
+
+// Test mode (`?test`) has its own talent build with every point of a max-level
+// character, kept under a separate key so it never touches the real save.
+
+export const TEST_TALENTS_KEY = 'pyros.testTalents';
+
+export function loadTestTalents(store: KeyValueStore): TalentPoints {
+  try {
+    const raw = store.getItem(TEST_TALENTS_KEY);
+    return raw ? sanitizeTalents(JSON.parse(raw), TUNING.progression.maxLevel) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeTestTalents(store: KeyValueStore, points: TalentPoints): void {
+  try {
+    store.setItem(TEST_TALENTS_KEY, JSON.stringify(points));
+  } catch {
+    // Blocked storage: the build just isn't remembered.
+  }
+}
+
+/** Every talent at its max. Fits exactly in a level-30 character's points. */
+export function maxAllTalents(): TalentPoints {
+  return Object.fromEntries(TALENTS.map((t) => [t.id, t.maxPoints]));
 }

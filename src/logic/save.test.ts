@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NORMAL_DIFFICULTY } from './difficulty';
-import { defaultSave, loadSave, resetProgress, SAVE_KEY, SAVE_VERSION, writeSave, type KeyValueStore, type SaveData } from './save';
+import { defaultSave, loadSave, loadTestTalents, maxAllTalents, resetProgress, SAVE_KEY, TEST_TALENTS_KEY, writeTestTalents, SAVE_VERSION, writeSave, type KeyValueStore, type SaveData } from './save';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
   const data = { ...initial };
@@ -84,5 +84,26 @@ describe('save data', () => {
   it('reset clears XP and talents but keeps the difficulty settings', () => {
     expect(resetProgress(sample)).toEqual({ ...defaultSave(), difficulty: sample.difficulty });
     expect(resetProgress(sample).talents).toEqual({});
+  });
+});
+
+describe('test-mode talents', () => {
+  it('are stored apart from the real save', () => {
+    const store = memoryStore();
+    writeSave(store, sample);
+    writeTestTalents(store, { flameGuard: 3, hotterFlames: 2 });
+    expect(loadSave(store).talents).toEqual(sample.talents);
+    expect(loadTestTalents(store)).toEqual({ flameGuard: 3, hotterFlames: 2 });
+  });
+
+  it('start empty and survive broken data', () => {
+    expect(loadTestTalents(memoryStore())).toEqual({});
+    expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: '{oops' }))).toEqual({});
+  });
+
+  it('may use every point of a level-30 character', () => {
+    const store = memoryStore();
+    writeTestTalents(store, maxAllTalents());
+    expect(loadTestTalents(store)).toEqual(maxAllTalents());
   });
 });

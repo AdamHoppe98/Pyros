@@ -11,7 +11,7 @@ import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { hpScaleAt, pickMonsterType, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
-import { loadSave, writeSave } from '../logic/save';
+import { loadSave, loadTestTalents, writeSave } from '../logic/save';
 import { talentEffects, type TalentEffects } from '../logic/talents';
 import { findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
@@ -99,7 +99,8 @@ export class GameScene extends Phaser.Scene {
     const save = loadSave(browserStore());
     this.level = levelInfo(save.totalXp).level;
     this.difficulty = resolveDifficulty(save.difficulty);
-    this.talents = talentEffects(save.talents, TEST_MODE);
+    // Test mode plays its own build (see TalentScene); E and F are always unlocked there.
+    this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents, TEST_MODE);
     this.ended = false;
 
     const { width, height } = TUNING.world;

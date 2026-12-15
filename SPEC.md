@@ -154,7 +154,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - The tree holds **29 points** (with Cauterize filling row 3), exactly what level 30 gives.
   That's accepted for now: at max level you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
-- Test mode (`?test`) unlocks the abilities (Fireblast, Blast Wave) without spending points.
+- **Test mode** (`?test`) has its own talent build with all 29 points (a level-30 character) and
+  a "Max all" button on the talent screen. It's stored apart from the real save
+  (`pyros.testTalents`), so testing never changes your real talents. Fireblast and Blast Wave
+  are always unlocked in test mode, even without points.
 
 **The tree** (values marked [P] are proposals, open to change)
 
