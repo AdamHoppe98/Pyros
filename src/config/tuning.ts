@@ -9,6 +9,8 @@ export const TUNING = {
     maxHp: 100,
     speed: 220,
     radius: 16,
+    /** Where his flaming hand is, from his centre, facing right; fireballs start here. */
+    handOffset: { x: 16, y: -4 },
     /** Shield can't go above this share of max HP (SPEC.md §4.4). */
     shieldCapFraction: 0.5,
     /** Seconds of invulnerability after a monster hits you. */

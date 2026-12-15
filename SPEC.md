@@ -202,9 +202,11 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 - **Fireball effects (decided 2026-12-15)**, for the auto-attack fireball and the Great Fireball:
   - **Launch:** fireballs start at his flaming hand (the side he faces), with a short fire flash.
   - **Flight:** an animated flame pointing the way it flies, with a trail of fire and embers.
-  - **Impact:** an animated burst with sparks on every hit. The Great Fireball also explodes
-    big when its flight ends after hitting something, with a small screen shake.
-  - **Fizzle:** a fireball that runs out of range without hitting anything puffs out in smoke.
+  - **Impact:** an animated burst with sparks on every hit. The Great Fireball explodes big on
+    its **first** hit, with a small screen shake, then keeps flying through with smaller bursts.
+    (First tried at the end of its flight, but that's usually off-screen.)
+  - **Fizzle:** a fireball that runs out of range puffs out in smoke (the Great Fireball always
+    burns out this way at the end of its flight).
   - The drawn parts (flash, flame, burst, explosion, smoke) are sprites with interim art until
     the user's AI sprites replace them (`docs/ART_PROMPTS.md`); trails, sparks and the shake are code.
 - **Mage animation frames** (one sheet, `assets/sprites/player.png`, square frames side by side):

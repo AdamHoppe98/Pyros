@@ -31,6 +31,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.hasHit = false;
     this.expiresAt = now + stats.lifetimeSeconds * 1000;
     this.setVelocity(Math.cos(angle) * stats.speed, Math.sin(angle) * stats.speed);
+    // Flame art flies right; turn it to its direction (round shots don't mind).
+    this.setRotation(angle);
   }
 
   /** True the first time this projectile touches `target`, false after that. */
@@ -38,6 +40,11 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     if (this.hitTargets.has(target)) return false;
     this.hitTargets.add(target);
     return true;
+  }
+
+  /** Has it hit anything yet (piercing projectiles keep flying after a hit)? */
+  get hasHitSomething(): boolean {
+    return this.hasHit;
   }
 
   /** Damage for the hit happening now: the first hit gets `firstHitMultiplier`. */

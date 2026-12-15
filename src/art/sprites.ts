@@ -377,24 +377,109 @@ export function bossArt(look: BossLook, color: number): PixelArt {
 
 // ── Projectiles and effects ──
 
-const flicker = (frame: string[]) => [frame, swapChars(frame, FLICKER)];
 const FIRE = { d: 0xd0381a, F: 0xff8a1a, f: 0xfff0a0, w: 0xffffe0 };
 
+/**
+ * A flame flying to the right: a round head on the right, a flickering tail tapering off to
+ * the left. `phase` (0–3) varies the tail so the frames loop.
+ */
+function comet(size: number, headR: number, phase: number): string[] {
+  const mid = (size - 1) / 2;
+  const hx = size - headR - 1.5;
+  const tailLen = hx;
+  const rows: string[] = [];
+  for (let y = 0; y < size; y++) {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - hx, y - mid);
+      let ch = '.';
+      if (d <= headR) ch = d <= headR * 0.35 ? 'w' : d <= headR * 0.65 ? 'f' : d <= headR * 0.9 ? 'F' : 'd';
+      else if (x < hx) {
+        const t = (hx - x) / tailLen; // 0 at the head, 1 at the end
+        const wave = Math.sin((x + phase * 1.7) * 1.3) * headR * 0.25;
+        const half = headR * (1 - t) * 0.95;
+        const dy = Math.abs(y - mid - wave * t);
+        if (dy <= half) ch = t < 0.35 && dy <= half * 0.5 ? 'f' : dy <= half * 0.6 ? 'F' : 'd';
+        // Embers breaking off the end of the tail.
+        else if (t > 0.6 && (x * 7 + y * 3 + phase * 5) % 11 === 0 && dy <= half + 2) ch = 'F';
+      }
+      row += ch;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** A round burst: frames grow from a white flash to a fading ring of fire. */
+function burst(size: number, steps: { r: number; hole: number; core: string }[]): string[][] {
+  return steps.map(({ r, hole, core }) =>
+    circleGrid(size, [
+      { radius: r, char: 'd' },
+      { radius: r * 0.8, char: 'F' },
+      { radius: r * 0.5, char: core },
+      ...(hole > 0 ? [{ radius: hole, char: '.' }] : []),
+    ]),
+  );
+}
+
+/** Auto-attack fireball, flying right (turned in code). 4 looping frames. */
 export const FIREBALL: PixelArt = {
   palette: FIRE,
-  frames: flicker(circleGrid(6, [{ radius: 3, char: 'd' }, { radius: 2, char: 'F' }, { radius: 1, char: 'f' }])),
+  frames: [0, 1, 2, 3].map((p) => comet(12, 3, p)),
 };
 
+/** Great Fireball, flying right (turned in code). 4 looping frames. */
 export const GREAT_FIREBALL: PixelArt = {
   palette: FIRE,
-  frames: flicker(
-    circleGrid(16, [
-      { radius: 7.6, char: 'd' },
-      { radius: 6.2, char: 'F' },
-      { radius: 4.2, char: 'f' },
-      { radius: 2, char: 'w' },
+  frames: [0, 1, 2, 3].map((p) => comet(24, 7, p)),
+};
+
+/** The flash at his hand when a fireball leaves it. 3 frames, played once. */
+export const CAST_FLASH: PixelArt = {
+  palette: FIRE,
+  frames: burst(12, [
+    { r: 2.5, hole: 0, core: 'w' },
+    { r: 5, hole: 0, core: 'f' },
+    { r: 5.8, hole: 4, core: 'F' },
+  ]),
+};
+
+/** A fireball hitting something. 5 frames, played once. */
+export const FIRE_IMPACT: PixelArt = {
+  palette: FIRE,
+  frames: burst(16, [
+    { r: 2.5, hole: 0, core: 'w' },
+    { r: 4.5, hole: 0, core: 'w' },
+    { r: 6.5, hole: 0, core: 'f' },
+    { r: 7.5, hole: 4.5, core: 'F' },
+    { r: 7.9, hole: 6.5, core: 'd' },
+  ]),
+};
+
+/** The Great Fireball's explosion when its flight ends. 6 frames, played once. */
+export const GREAT_EXPLOSION: PixelArt = {
+  palette: { ...FIRE, s: 0x5a504a, S: 0x7a6e66 },
+  frames: [
+    ...burst(32, [
+      { r: 4, hole: 0, core: 'w' },
+      { r: 9, hole: 0, core: 'w' },
+      { r: 13, hole: 0, core: 'f' },
+      { r: 15, hole: 8, core: 'F' },
     ]),
-  ),
+    circleGrid(32, [{ radius: 15.5, char: 'S' }, { radius: 13.5, char: 'd' }, { radius: 12, char: '.' }]),
+    circleGrid(32, [{ radius: 15.9, char: 's' }, { radius: 14.5, char: '.' }]),
+  ],
+};
+
+/** A fireball running out without hitting anything: a puff of smoke. 4 frames, played once. */
+export const FIZZLE: PixelArt = {
+  palette: { k: 0x2a2420, s: 0x5a504a, S: 0x8a7e76, F: 0xff8a1a },
+  frames: [
+    circleGrid(12, [{ radius: 2.5, char: 'S' }, { radius: 1.2, char: 'F' }]),
+    circleGrid(12, [{ radius: 4, char: 's' }, { radius: 2.8, char: 'S' }]),
+    circleGrid(12, [{ radius: 5.2, char: 's' }, { radius: 3.5, char: 'S' }, { radius: 2, char: '.' }]),
+    circleGrid(12, [{ radius: 5.8, char: 'k' }, { radius: 4.8, char: '.' }]),
+  ],
 };
 
 export const BOSS_SHOT: PixelArt = {

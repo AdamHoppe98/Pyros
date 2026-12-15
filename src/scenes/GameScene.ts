@@ -10,6 +10,7 @@ import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/he
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
+import { handPoint } from '../logic/hand';
 import { unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
 import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
@@ -61,6 +62,10 @@ export class GameScene extends Phaser.Scene {
   private telegraphs!: Phaser.GameObjects.Graphics;
   private hud!: Hud;
   private waveGfx!: Phaser.GameObjects.Graphics;
+  /** Fire trails behind fireballs, and sparks on impacts (shared emitters, fed each frame). */
+  private fireTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private greatTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Warm light around the mage, so he stays easy to find in a crowd. */
   private playerGlow!: Phaser.GameObjects.Container;
 
@@ -174,10 +179,14 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.fireballs, this.bosses, (f, b) => this.onFireballHitBoss(f as Projectile, b as Boss));
     // Great Fireballs fly through everything and hit each target once.
     this.physics.add.overlap(this.greatFireballs, this.monsters, (g, m) => {
-      if ((g as Projectile).firstHit(m)) this.damageMonster(m as Monster, (g as Projectile).hitDamage());
+      if (!(g as Projectile).firstHit(m)) return;
+      this.greatFireballImpact(g as Projectile, (m as Monster).x, (m as Monster).y);
+      this.damageMonster(m as Monster, (g as Projectile).hitDamage());
     });
     this.physics.add.overlap(this.greatFireballs, this.bosses, (g, b) => {
-      if ((g as Projectile).firstHit(b)) this.damageBoss(b as Boss, (g as Projectile).hitDamage());
+      if (!(g as Projectile).firstHit(b)) return;
+      this.greatFireballImpact(g as Projectile, (g as Projectile).x, (g as Projectile).y);
+      this.damageBoss(b as Boss, (g as Projectile).hitDamage());
     });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
       this.burn(m as Monster);
@@ -210,6 +219,7 @@ export class GameScene extends Phaser.Scene {
 
     this.hpBar = this.add.graphics().setDepth(11);
     this.waveGfx = this.add.graphics().setDepth(7);
+    this.createFireEffects();
     this.hud = new Hud(this);
   }
 
@@ -230,6 +240,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnTimedChest();
     this.autoFire(dt, time);
     this.expireProjectiles(time);
+    this.emitTrails();
     this.updateBlastWave(time);
 
     this.drawHpBar();
@@ -396,6 +407,7 @@ export class GameScene extends Phaser.Scene {
 
   private onFireballHitMonster(fireball: Projectile, monster: Monster): void {
     if (!fireball.active || !monster.active) return;
+    this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageMonster(monster, fireball.damage);
   }
@@ -464,6 +476,7 @@ export class GameScene extends Phaser.Scene {
 
   private onFireballHitBoss(fireball: Projectile, boss: Boss): void {
     if (!fireball.active || !boss.active) return;
+    this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageBoss(boss, fireball.damage);
   }
@@ -562,12 +575,15 @@ export class GameScene extends Phaser.Scene {
     const fireball = this.fireballs.get() as Projectile | null;
     if (!fireball) return;
     const stats = TUNING.fireball;
-    fireball.setTexture(Tex.Fireball);
-    fireball.launch(this.player, Math.atan2(target.y - this.player.y, target.x - this.player.x), now, {
+    // From his flaming hand, with a small flash.
+    const hand = this.handPoint();
+    fireball.setTexture(Tex.Fireball).setDepth(8);
+    fireball.launch(hand, Math.atan2(target.y - hand.y, target.x - hand.x), now, {
       ...stats,
       damage: stats.damage * this.talents.autoAttackDamageMult,
     });
     fireball.piercesMonsters = target === this.activeBoss();
+    this.playOnce(Tex.CastFlash, hand.x, hand.y, 0.8);
     this.events.emit(GameEvent.FireballCast);
   }
 
@@ -587,13 +603,15 @@ export class GameScene extends Phaser.Scene {
     if (!orb) return;
     const stats = TUNING.greatFireball;
     const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
-    const angle = target
-      ? Math.atan2(target.y - this.player.y, target.x - this.player.x)
-      : Math.atan2(this.facing.y, this.facing.x);
-    this.faceTowards(Math.cos(angle));
+    if (target) this.faceTowards(target.x - this.player.x);
+    else this.faceTowards(this.facing.x);
+    // From his hand (after turning), with a big flash.
+    const hand = this.handPoint();
+    const angle = target ? Math.atan2(target.y - hand.y, target.x - hand.x) : Math.atan2(this.facing.y, this.facing.x);
+    this.playOnce(Tex.CastFlash, hand.x, hand.y, 1.8);
 
     orb.setTexture(Tex.GreatFireball).setDepth(8);
-    orb.launch(this.player, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
+    orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
     if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
     this.events.emit(GameEvent.GreatFireballCast);
   }
@@ -723,9 +741,84 @@ export class GameScene extends Phaser.Scene {
   private expireProjectiles(now: number): void {
     for (const group of [this.fireballs, this.enemyShots, this.greatFireballs]) {
       for (const p of group.getChildren() as Projectile[]) {
-        if (p.active && p.isExpired(now)) p.kill();
+        if (!p.active || !p.isExpired(now)) continue;
+        // Ran out of range: a puff of smoke (the Great Fireball's is bigger).
+        if (group === this.fireballs) this.playOnce(Tex.Fizzle, p.x, p.y, 1);
+        if (group === this.greatFireballs) this.playOnce(Tex.Fizzle, p.x, p.y, 1.8);
+        p.kill();
       }
     }
+  }
+
+  // ── Fire effects ──────────────────────────────────────────────────────
+
+  private createFireEffects(): void {
+    const fire = [0xfff0a0, 0xffc23d, 0xff8a1a, 0xd0381a];
+    const trail = (scale: number, lifespan: number) =>
+      this.add
+        .particles(0, 0, textureKeys.ember, {
+          emitting: false,
+          lifespan: { min: lifespan * 0.6, max: lifespan },
+          speed: { min: 5, max: 35 },
+          scale: { start: scale, end: 0 },
+          alpha: { start: 0.9, end: 0 },
+          tint: fire,
+          blendMode: Phaser.BlendModes.ADD,
+        })
+        .setDepth(7);
+    this.fireTrail = trail(1.2, 320);
+    this.greatTrail = trail(2.4, 520);
+    this.sparks = this.add
+      .particles(0, 0, textureKeys.ember, {
+        emitting: false,
+        lifespan: { min: 220, max: 480 },
+        speed: { min: 80, max: 240 },
+        scale: { start: 1.2, end: 0 },
+        tint: fire,
+        blendMode: Phaser.BlendModes.ADD,
+      })
+      .setDepth(16);
+  }
+
+  /** Leave a trail of fire and embers behind every flying fireball. */
+  private emitTrails(): void {
+    for (const f of this.fireballs.getChildren() as Projectile[]) if (f.active) this.fireTrail.emitParticleAt(f.x, f.y, 1);
+    for (const g of this.greatFireballs.getChildren() as Projectile[]) {
+      if (g.active) this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
+    }
+  }
+
+  /**
+   * The Great Fireball hits: a big explosion and a small screen shake on its first hit (where
+   * you're looking; the end of its flight is usually off-screen), smaller bursts after that.
+   * It keeps flying through.
+   */
+  private greatFireballImpact(orb: Projectile, x: number, y: number): void {
+    if (orb.hasHitSomething) {
+      this.impactAt(x, y, 1.3);
+      return;
+    }
+    this.playOnce(Tex.GreatExplosion, x, y, 1);
+    this.sparks.explode(24, x, y);
+    this.cameras.main.shake(150, 0.006);
+  }
+
+  /** A fireball hits: an animated burst and a spray of sparks. */
+  private impactAt(x: number, y: number, scale: number): void {
+    this.playOnce(Tex.FireImpact, x, y, scale);
+    this.sparks.explode(Math.round(6 * scale), x, y);
+  }
+
+  /** An effect sprite that plays its animation once and removes itself. */
+  private playOnce(key: string, x: number, y: number, scale: number): void {
+    const fx = this.add.sprite(x, y, key).setScale(scale).setDepth(15);
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
+    if (playArt(fx, 'fx') === 0) fx.destroy();
+  }
+
+  /** His flaming hand, on the side he faces. */
+  private handPoint() {
+    return handPoint(this.player, this.player.flipX, TUNING.player.handOffset);
   }
 
   // ── Pause and run end ─────────────────────────────────────────────────

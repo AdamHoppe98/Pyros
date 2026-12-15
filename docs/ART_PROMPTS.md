@@ -161,6 +161,80 @@ left foot forward, passing; the robe swings, the body bobs one pixel." (Done: it
 
 ---
 
+## Fireball effects (post these in the mage chat too)
+
+The two fireballs and their effects. The flames are drawn **flying to the right**; the game turns
+them to the direction they fly. Same style, palette and pixel size as the mage. Transparent
+background, frames side by side in one row, each effect centred in its frames.
+
+**First message (paste once, before the six below):**
+```
+Now I need fire EFFECTS for this mage's spells, in exactly the same pixel art style, palette
+and pixel size as the mage. Each sheet: frames side by side in one row, all the same size,
+transparent background, the effect centred in every frame. No character in these, only fire.
+```
+
+**1. Fireball, flying (4 frames, loops)** — the small auto-attack
+```
+Sheet: FIREBALL, 4 frames that loop: a small fireball flying to the RIGHT. Bright white-yellow
+round head on the right, a short flickering tail of orange and red flames streaming to the
+left, a few sparks breaking off the end. Each frame the flames of the tail flicker differently.
+About the size of the flame in the mage's hand.
+```
+
+**2. Great Fireball, flying (4 frames, loops)** — Q
+```
+Sheet: GREAT FIREBALL, 4 frames that loop: a big, powerful fireball flying to the RIGHT, about
+twice the size of the mage's head. A swirling ball of fire with a white-hot core, orange and
+red flames rolling around it, a long trail of fire and embers streaming to the left. Each frame
+the flames swirl a bit further.
+```
+
+**3. Cast flash (3 frames, plays once)** — at his hand when a fireball leaves it
+```
+Sheet: CAST FLASH, 3 frames played once: a burst of fire at the mage's hand as he throws a
+fireball. 1) a small white-hot flash, 2) a bigger star-shaped burst of yellow and orange flame,
+3) a thin ring of red fire fading out.
+```
+
+**4. Fireball impact (5 frames, plays once)** — when a fireball hits
+```
+Sheet: FIRE IMPACT, 5 frames played once: a fireball hitting something. 1) a small white
+flash, 2) a round burst of yellow fire, 3) bigger orange flames bursting out with sparks,
+4) a ring of red fire with an empty middle, 5) a few fading embers and smoke wisps.
+```
+
+**5. Great Fireball explosion (6 frames, plays once)** — the Great Fireball's first hit
+```
+Sheet: GREAT EXPLOSION, 6 frames played once: a big fire explosion, much larger than the
+impact. 1) a white-hot flash, 2) a growing ball of yellow fire, 3) a huge orange fireball with
+flames licking outward, 4) a thick ring of fire with a dark empty centre and flying sparks,
+5) the ring breaking into dark red flames and grey smoke, 6) a fading ring of grey smoke.
+```
+
+**6. Fizzle (4 frames, plays once)** — a fireball running out of range
+```
+Sheet: FIZZLE, 4 frames played once: a small fireball going out. 1) a dying orange flame,
+2) it turns into a small puff of grey smoke with a last orange spark, 3) the smoke puff grows
+and thins out, 4) a faint grey wisp almost gone.
+```
+
+Save them in `assets/source/` and run (one command per effect; `--center` centres effects
+instead of lining them up by the feet):
+
+```
+npm run sprite -- fireball --center --size 12 "assets/source/fireball.png:4"
+npm run sprite -- great-fireball --center --size 24 "assets/source/great-fireball.png:4"
+npm run sprite -- cast-flash --center --size 12 "assets/source/cast-flash.png:3"
+npm run sprite -- fire-impact --center --size 16 "assets/source/fire-impact.png:5"
+npm run sprite -- great-explosion --center --size 32 "assets/source/great-explosion.png:6"
+npm run sprite -- fizzle --center --size 12 "assets/source/fizzle.png:4"
+```
+
+(Or just tell me you've added them and I'll run these.)
+
+---
+
 ## Monsters
 
 Each one has 2 frames (a small walk or idle loop) in one row.
@@ -282,8 +356,6 @@ during a fight.
 
 | File | Size per frame | Frames | Prompt |
 |---|---|---|---|
-| `fireball` | 6 × 6 | 2 | A small round fireball, yellow core, orange, red edge. Frame 2: core and middle swap colours (flicker). |
-| `great-fireball` | 16 × 16 | 2 | A big glowing fire orb like a small sun: white-yellow core, orange body, deep red rim. Frame 2: flicker. |
 | `boss-shot` | 7 × 7 | 2 | A round magic bolt, bright violet with a pink core and dark purple rim. Frame 2: core pulses. |
 | `spitter-shot` | 6 × 6 | 2 | A round glob of glowing green spit, pale mint core, dark green rim. Frame 2: core pulses. |
 | `explosion` | 16 × 16 | 4 | A fire explosion played once: 1) small white-hot flash, 2) round fireball, 3) ring of fire with an empty middle, 4) thin fading red ring. |
@@ -352,8 +424,13 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | other `boss-…` | 2 | 32 × 32 | 96 × 96 |
 | `ground-0/1/2` | 1 | any (tiling) | 2× |
 | `deco-…` | 1 | any (about 10 × 8) | 2× |
-| `fireball` / `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
-| `great-fireball` | 2 | 16 × 16 | 32 × 32 |
+| `fireball` | 4 (flies right) | 12 × 12 | 24 × 24 |
+| `great-fireball` | 4 (flies right) | 24 × 24 | 48 × 48 |
+| `cast-flash` | 3 | 12 × 12 | 24 × 24 (bigger for Q) |
+| `fire-impact` | 5 | 16 × 16 | 32 × 32 |
+| `great-explosion` | 6 | 32 × 32 | 96 × 96 |
+| `fizzle` | 4 | 12 × 12 | 24 × 24 |
+| `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |
 | `chest` | 2 | 16 × 16 | 32 × 32 |

@@ -16,6 +16,8 @@
 // - Every sheet is lined up by the character's feet: the bottom of the art sits on the same
 //   line, and the middle of the lowest quarter (robe, feet) sits in the middle of the frame.
 //   So separate images (idle, cast, dash …) don't make the character jump.
+//   With --center (for effects: fireballs, explosions, smoke) the art is centred in the frame
+//   instead, and --size is its biggest side (width or height), so long flames aren't cut off.
 // - Each output pixel takes the most common colour of its cell; pixels are fully visible or
 //   fully transparent (half-transparent AI pixels and magenta become clean).
 import fs from 'node:fs';
@@ -30,6 +32,7 @@ const flag = (name) => {
 const positional = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
 const [name, ...sheetArgs] = positional;
 const size = flag('size') ?? 32;
+const center = args.includes('--center');
 const frame = flag('frame') ?? size;
 if (!name || sheetArgs.length === 0 || frame < size) {
   console.error('Usage: npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames> [<sheet.png:frames> …]');
@@ -133,7 +136,8 @@ function artPixelSize({ width: W, height: H, data }) {
 
 const analysed = sheets.map(analyse);
 const first = analysed[0];
-const cell = (first.box.y1 - first.box.y0 + 1) / size; // first sheet: source pixels per output pixel
+// First sheet: source pixels per output pixel (by height, or by the biggest side for effects).
+const cell = (center ? Math.max(first.box.x1 - first.box.x0 + 1, first.box.y1 - first.box.y0 + 1) : first.box.y1 - first.box.y0 + 1) / size;
 // Later sheets: the same output pixel covers the same number of *art* pixels.
 for (const s of analysed) {
   s.cell = s.fit
@@ -144,6 +148,13 @@ const totalFrames = analysed.reduce((n, s) => n + s.use.length, 0);
 const out = new PNG({ width: frame * totalFrames, height: frame });
 const baseRow = Math.round((frame + size) / 2); // the character's feet land on this row
 const midCol = frame / 2;
+if (center) {
+  // Effects: the middle of each sheet's art lands in the middle of the frame.
+  for (const s of analysed) {
+    s.anchorX = (s.box.x0 + s.box.x1 + 1) / 2;
+    s.baseY = (s.box.y0 + s.box.y1 + 1) / 2 + (baseRow - frame / 2) * s.cell;
+  }
+}
 
 let outFrame = 0;
 for (const s of analysed) {
