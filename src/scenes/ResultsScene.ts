@@ -116,11 +116,9 @@ export class ResultsScene extends Phaser.Scene {
     });
   }
 
+  /** Map and difficulty bonuses stay under the hood; only the loss penalty is explained. */
   private xpDetails(s: RunSummary): string {
-    const parts: string[] = [];
-    if (s.xpMultiplier !== 1) parts.push(`${s.xpRaw} × ${s.xpMultiplier.toFixed(2)} (map × difficulty) = ${s.xpEarned}`);
-    if (s.outcome === 'lost') parts.push(`${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss`);
-    return parts.join('   ·   ') || 'All XP kept';
+    return s.outcome === 'lost' ? `${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss` : '';
   }
 
   /** Fill the bar piece by piece; each full piece is a level-up that pops in. */

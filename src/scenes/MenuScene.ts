@@ -3,7 +3,6 @@ import { textureKeys } from '../config/art';
 import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
-import { resolveDifficulty } from '../logic/difficulty';
 import { isMapUnlocked } from '../logic/maps';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, resetProgress, writeSave, writeTestMap } from '../logic/save';
@@ -49,7 +48,6 @@ export class MenuScene extends Phaser.Scene {
     }
 
     const info = levelInfo(save.totalXp);
-    const xpMult = resolveDifficulty(save.difficulty).xpMultiplier;
     const freePoints = TEST_MODE
       ? pointsAvailable(TUNING.progression.maxLevel, loadTestTalents(store))
       : pointsAvailable(info.level, save.talents);
@@ -68,10 +66,8 @@ export class MenuScene extends Phaser.Scene {
       // Restart so the backdrop shows the chosen map; keep the map row selected.
       this.scene.restart({ selectedRow: 1 });
     };
-    const mapName = () => {
-      const map = MAPS[mapIndex]!;
-      return `${map.name}${map.xp !== 1 ? `  ×${map.xp} XP` : ''}`;
-    };
+    // Map and difficulty XP bonuses work under the hood; the menu doesn't advertise them.
+    const mapName = () => MAPS[mapIndex]!.name;
 
     new MenuList(
       this,
@@ -79,7 +75,7 @@ export class MenuScene extends Phaser.Scene {
         { label: () => 'Start Run', onSelect: () => this.scene.start('Game') },
         { label: mapName, onAdjust: open.length > 1 ? pickMap : undefined },
         { label: () => (freePoints > 0 ? `Talents  (${freePoints} to spend)` : 'Talents'), onSelect: () => this.scene.start('Talents') },
-        { label: () => `Difficulty  ×${xpMult.toFixed(2)} XP`, onSelect: () => this.scene.start('Difficulty') },
+        { label: () => 'Difficulty', onSelect: () => this.scene.start('Difficulty') },
         { label: () => 'Reset Progress', onSelect: () => this.scene.restart({ confirmReset: true }) },
       ],
       { x: cx, y: PANEL.y + 58, spacing: 56, fontSize: 28, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },

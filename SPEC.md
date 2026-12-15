@@ -142,7 +142,8 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 | Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] |
 
 - The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
-  before the loss penalty.
+  before the loss penalty. **The player isn't told about the map bonus** (user's choice, 2026-12-15):
+  the menu shows only the map name and the results show only the XP gained.
 - Difficulty settings stack on top of the map (multiplied).
 
 **New monsters** (each one also appears on the maps after it)
@@ -283,7 +284,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   description panel.
 - **Difficulty screen:** each setting shows its step as pips, and the XP multiplier is shown large.
 - **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
-  large type, then an **animated XP bar**: it starts where you were, fills with what you gained,
+  large type (no breakdown of map or difficulty bonuses; only "50% kept on a loss" after a loss), then an **animated XP bar**: it starts where you were, fills with what you gained,
   and on each level-up the level number pops in and the bar starts over, until it stops at your
   new progress. A newly unlocked map gets its own banner. Play again / Menu as buttons.
 
@@ -298,9 +299,10 @@ The values live in `TUNING.difficulty`. The save stores the step, not the value,
 
 Harder settings increase the XP you earn and easier settings reduce it, so
 players can't farm XP on easy mode. XP multiplier = (amount × frequency × HP) ^ 0.5,
-kept between ×0.25 and ×3: all Very high gives ×2.53, all Very low gives ×0.39. The
-multiplier is shown on the start and difficulty screens and on the results screen.
-It applies to the run's XP before the loss penalty.
+kept between ×0.25 and ×3: all Very high gives ×2.53, all Very low gives ×0.39. It
+applies to the run's XP before the loss penalty. The multiplier is shown only on the
+difficulty screen itself, not in the start menu or on the results screen (user's choice,
+2026-12-15).
 
 ## 10. Save data
 
