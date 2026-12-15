@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.5, approved.** M0 to M4 and M5a are done.
+Status: **v0.6, approved.** M0 to M4, M5a and M5b (talent tree design, §6.2) are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -101,7 +101,8 @@ A slow player runs out of time.
   have to go and get it, at most 3 on the map. A gold arrow at the screen edge points to
   each one that's off-screen. Each boss drops a chest where it dies.
 - **Shield** absorbs damage before HP and shows as a blue bar just above the HP bar.
-  It doesn't decay and is capped at max HP.
+  It doesn't decay and is capped at **50% of max HP** (changed 2026-12-15, so chests plus
+  Flame Guard can't make you near-immortal).
 
 ### 4.5 End of run
 
@@ -117,9 +118,9 @@ and any levels gained. Then you go back to the start screen.
   - You start with two abilities:
     - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball, or straight ahead when nothing is in range. It exists so a level-1 player can clear a path and win a run.
-  - Talent abilities go on **E / R / F** **[PROPOSAL]**.
+  - Talent abilities: **Fireblast on E**, **Blast Wave on F** (§6.2). R stays free for later.
   - Cooldowns are shown in a HUD bar.
-- **Healing:** no built-in regen. HP only comes back from **chests** and from **talents** (lifesteal, heal-on-burn, a self-heal ability and so on).
+- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal per kill, §6.2).
 - **Pause:** Esc.
 
 ## 6. Progression (persistent, across runs)
@@ -144,12 +145,47 @@ and any levels gained. Then you go back to the start screen.
 
 ### 6.2 Talent tree
 
-- Organized in **rows**. Each row has **3 nodes**, and each node takes **up to 3 points**.
+Designed with the user on 2026-12-15, starting from `talentTree.md`.
+
+**Rules**
+- Organized in **rows** of up to **3 nodes**. A normal node takes **up to 3 points**; a
+  **1-point node** is an ability or a strong passive.
 - Spending **3 points in a row** (split any way) unlocks the next row.
-- Some rows also have a **1-cost node**: an ability or a strong passive.
-- Points are spent **only on the start screen**, between runs.
-- **What the tree contains is deferred.** The first version ships with placeholder talents so the system can be tested.
-- **[PROPOSAL]** Free respec on the start screen.
+- Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
+- The tree holds **26 points**; max level 30 gives 29. That's accepted for now: at max level
+  you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
+- Test mode (`?test`) unlocks the abilities (Fireblast, Blast Wave) without spending points.
+
+**The tree** (values marked [P] are proposals, open to change)
+
+| Row | Column 1 | Column 2 | Column 3 |
+|---|---|---|---|
+| 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +10 shield per point |
+| 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Fireblast** (1): new ability on **E** | **Hotter Flames** (3): auto-attack +10% damage per point |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Concussive Blast** (3): Fireblast +10% damage per point | **Cauterize** (3): each kill heals 1 HP per point |
+| 4 | **Blast Wave** (1): new ability on **F** | **Chain Blast** (1): Fireblast also hits one more enemy | **Burning Skin** (3): monsters touching you take 10 damage per point |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | *(empty, filled later)* | *(empty, filled later)* |
+
+**Abilities and effects in detail**
+- **Fireblast (E):** instant blast on one enemy within **300 px [P]**, no projectile to dodge.
+  **30 damage [P]**: kills imps and ghouls in one hit all run long (ghouls reach ~30 HP by boss 3).
+  Targets the boss first when it's in range, otherwise the nearest enemy. **5 s cooldown.**
+  An explosion effect shows the hit.
+  - *Chain Blast:* also hits the nearest *other* enemy within 300 px of you.
+- **Blast Wave (F):** a ring of fire spreads from you out to **300 px [P]** over **0.4 s [P]**.
+  It deals **40 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
+  brutes and bosses. **15 s cooldown.**
+- **Twin Flame:** every auto-attack also fires at the nearest enemy that isn't the main
+  target. While a boss is in range the main shot still goes to the boss, so the second shot
+  keeps the imps in check.
+- **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
+- **Cauterize:** heals 1 HP per point for every kill, up to max HP. This is the only
+  healing outside chests.
+- **Burning Skin:** a monster touching you takes 10 damage per point, at most once every
+  **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
+- **Flame Guard:** shield from the dash follows the normal shield cap (below).
+
+**Not decided yet:** the two empty row-5 slots. We leave them empty until the tree has been played.
 
 ## 7. Battlefield
 

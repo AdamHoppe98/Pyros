@@ -7,8 +7,8 @@ talent tree.
 
 **`SPEC.md` is the source of truth** for game design and scope. Read it before you
 work on a feature. If a decision changes, update `SPEC.md` in the same change. The
-code and the spec must never disagree silently. `ideas.md` holds the original
-brainstorm notes; the spec replaces them.
+code and the spec must never disagree silently. `ideas.md` and `talentTree.md`
+hold the user's original notes; the spec replaces them.
 
 ## Stack
 
