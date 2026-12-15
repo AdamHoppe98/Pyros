@@ -8,8 +8,8 @@ import { centerCircle, playArt } from './body';
 export type { BossDef };
 
 const TELEGRAPH_COLOR = 0xff2a2a;
-/** The line that grows along a charge lane. Same orange as the growing middle of Eruption circles. */
-const CHARGE_LINE_COLOR = 0xff5a00;
+/** The bar that fills a charge lane. Same orange as the growing middle of Eruption circles. */
+const CHARGE_FILL_COLOR = 0xff5a00;
 /** For bosses without a charge attack; never used by their brain. */
 const NO_CHARGE = { speed: 0, durationSeconds: 0 };
 
@@ -63,11 +63,20 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
           new V(end.x - side.x, end.y - side.y),
           new V(this.x - side.x, this.y - side.y),
         ];
-        // A steady lane, and a line growing from the boss to its end: when it gets there, the boss charges.
-        g.fillStyle(TELEGRAPH_COLOR, 0.15).fillPoints(corners, true);
-        g.lineStyle(2, TELEGRAPH_COLOR, 0.8).strokePoints(corners, true);
+        // The lane fills like a bar, from the boss to its end; when it's full, the boss charges.
+        g.fillStyle(TELEGRAPH_COLOR, 0.12).fillPoints(corners, true);
         const reach = Math.min(1, progress);
-        g.lineStyle(6, CHARGE_LINE_COLOR, 0.9).lineBetween(this.x, this.y, this.x + dir.x * length * reach, this.y + dir.y * length * reach);
+        const fillEnd = { x: this.x + dir.x * length * reach, y: this.y + dir.y * length * reach };
+        g.fillStyle(CHARGE_FILL_COLOR, 0.45).fillPoints(
+          [
+            new V(this.x + side.x, this.y + side.y),
+            new V(fillEnd.x + side.x, fillEnd.y + side.y),
+            new V(fillEnd.x - side.x, fillEnd.y - side.y),
+            new V(this.x - side.x, this.y - side.y),
+          ],
+          true,
+        );
+        g.lineStyle(2, TELEGRAPH_COLOR, 0.8).strokePoints(corners, true);
         break;
       }
       // No tell on the boss for these (user's choice, 2026-12-15). Volley and nova shots are slow
