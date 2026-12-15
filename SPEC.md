@@ -207,7 +207,10 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
     (First tried at the end of its flight, but that's usually off-screen.)
   - **Fizzle:** a fireball that runs out of range puffs out in smoke (the Great Fireball always
     burns out this way at the end of its flight).
-  - The drawn parts (flash, flame, burst, explosion, smoke) are sprites with interim art until
+  - **Blast Wave:** a ring of fire (an animated sprite, seen from above) grows from his feet out
+    to the wave's reach, shedding embers along its edge, and fades at the end (replaces the
+    drawn red circle).
+  - The drawn parts (flash, flame, burst, explosion, smoke, the Blast Wave ring) are sprites with interim art until
     the user's AI sprites replace them (`docs/ART_PROMPTS.md`); trails, sparks and the shake are code.
 - **Mage animation frames** (one sheet, `assets/sprites/player.png`, square frames side by side):
   0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast

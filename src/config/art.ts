@@ -49,6 +49,7 @@ export const textureKeys = {
   fireImpact: 'fire-impact',
   greatExplosion: 'great-explosion',
   fizzle: 'fizzle',
+  blastWave: 'blast-wave',
   chest: 'chest',
   logo: 'logo',
   ember: 'ember',
@@ -117,6 +118,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.fireImpact, pixel: { art: S.FIRE_IMPACT, pixelSize: 2 }, anims: [once('fx', [0, 1, 2, 3, 4], 24)] },
   { key: textureKeys.greatExplosion, pixel: { art: S.GREAT_EXPLOSION, pixelSize: 3 }, anims: [once('fx', [0, 1, 2, 3, 4, 5], 16)] },
   { key: textureKeys.fizzle, pixel: { art: S.FIZZLE, pixelSize: 2 }, anims: [once('fx', [0, 1, 2, 3], 14)] },
+  // Full size = the Blast Wave's reach (180 px radius); the game scales it up from the mage.
+  { key: textureKeys.blastWave, pixel: { art: S.FIRE_RING, pixelSize: 3 }, fileSize: 360, anims: [loop('fx', [0, 1, 2, 3], 14)] },
   { key: textureKeys.bossShot, pixel: { art: S.BOSS_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },

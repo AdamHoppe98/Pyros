@@ -16,8 +16,10 @@
 // - Every sheet is lined up by the character's feet: the bottom of the art sits on the same
 //   line, and the middle of the lowest quarter (robe, feet) sits in the middle of the frame.
 //   So separate images (idle, cast, dash …) don't make the character jump.
-//   With --center (for effects: fireballs, explosions, smoke) the art is centred in the frame
-//   instead, and --size is its biggest side (width or height), so long flames aren't cut off.
+//   With --center (for effects: fireballs, explosions, smoke) each frame's art is centred in
+//   its frame instead, and --size is the biggest side (width or height) of the biggest frame,
+//   so long flames aren't cut off. Effect frames are found by the empty gaps between them,
+//   because image tools often space them unevenly (a growing explosion gets wider frames).
 // - Each output pixel takes the most common colour of its cell; pixels are fully visible or
 //   fully transparent (half-transparent AI pixels and magenta become clean).
 import fs from 'node:fs';
@@ -82,16 +84,67 @@ function mirrorFrames(png, frames) {
   }
 }
 
+/**
+ * Where each frame sits in the sheet, as [start, end) columns: groups of columns with art,
+ * merged across the smallest gaps until there are `frames` of them. Falls back to equal widths
+ * (with a warning) when the art doesn't separate into that many groups.
+ */
+function findFrames(W, H, frames, solid) {
+  const filled = [];
+  for (let x = 0; x < W; x++) {
+    let any = false;
+    for (let y = 0; y < H && !any; y++) any = solid(x, y);
+    filled.push(any);
+  }
+  let groups = [];
+  for (let x = 0; x < W; x++) {
+    if (!filled[x]) continue;
+    if (groups.length && groups.at(-1)[1] === x) groups.at(-1)[1] = x + 1;
+    else groups.push([x, x + 1]);
+  }
+  while (groups.length > frames) {
+    let best = 1;
+    for (let i = 1; i < groups.length; i++) if (groups[i][0] - groups[i - 1][1] < groups[best][0] - groups[best - 1][1]) best = i;
+    groups[best - 1] = [groups[best - 1][0], groups[best][1]];
+    groups.splice(best, 1);
+  }
+  if (groups.length < frames) return null;
+  // Give each frame the empty space up to halfway to its neighbours.
+  return groups.map(([a, b], i) => [
+    i === 0 ? 0 : Math.ceil((groups[i - 1][1] + a) / 2),
+    i === groups.length - 1 ? W : Math.ceil((b + groups[i + 1][0]) / 2),
+  ]);
+}
+
 function analyse(sheet) {
   const { width: W, height: H, data } = sheet.png;
-  if (W % sheet.frames !== 0) console.warn(`${sheet.file}: ${W}px doesn't split evenly into ${sheet.frames} frames; the last pixels are dropped.`);
-  const fw = Math.floor(W / sheet.frames);
   const at = (x, y) => (y * W + x) * 4;
   const solid = (x, y) => {
     const i = at(x, y);
     const magenta = data[i] >= 235 && data[i + 2] >= 235 && data[i + 1] <= 40;
     return data[i + 3] >= 128 && !magenta;
   };
+  const fw = Math.floor(W / sheet.frames);
+  let ranges = center ? findFrames(W, H, sheet.frames, solid) : null;
+  if (!ranges) {
+    if (center) console.warn(`${sheet.file}: couldn't find ${sheet.frames} separate frames by their gaps; splitting into equal widths.`);
+    if (W % sheet.frames !== 0) console.warn(`${sheet.file}: ${W}px doesn't split evenly into ${sheet.frames} frames; the last pixels are dropped.`);
+    ranges = Array.from({ length: sheet.frames }, (_, f) => [f * fw, (f + 1) * fw]);
+  }
+  if (center) {
+    // Effects: each frame is centred on its own art.
+    const boxes = ranges.map(([a, b]) => {
+      let x0 = b, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = a; x < b; x++) if (solid(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return x1 < 0 ? { x0: a, y0: 0, x1: b - 1, y1: H - 1 } : { x0, y0, x1, y1 };
+    });
+    const used = sheet.use.map((f) => boxes[f]);
+    const biggest = Math.max(...used.map((b) => Math.max(b.x1 - b.x0 + 1, b.y1 - b.y0 + 1)));
+    return {
+      ...sheet, W, H, data, at, solid, ranges, boxes, biggest, pixel: artPixelSize(sheet.png),
+      box: { x0: 0, y0: 0, x1: biggest - 1, y1: biggest - 1 },
+    };
+  }
   let x0 = fw, y0 = H, x1 = -1, y1 = -1;
   for (const f of sheet.use)
     for (let y = 0; y < H; y++)
@@ -105,7 +158,7 @@ function analyse(sheet) {
     for (let y = footTop; y <= y1; y++)
       for (let x = x0; x <= x1; x++) if (solid(f * fw + x, y)) xs.push(x);
   xs.sort((a, b) => a - b);
-  return { ...sheet, W, H, data, fw, at, solid, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1, pixel: artPixelSize(sheet.png) };
+  return { ...sheet, W, H, data, fw, at, solid, ranges, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1, pixel: artPixelSize(sheet.png) };
 }
 
 /**
@@ -137,7 +190,7 @@ function artPixelSize({ width: W, height: H, data }) {
 const analysed = sheets.map(analyse);
 const first = analysed[0];
 // First sheet: source pixels per output pixel (by height, or by the biggest side for effects).
-const cell = (center ? Math.max(first.box.x1 - first.box.x0 + 1, first.box.y1 - first.box.y0 + 1) : first.box.y1 - first.box.y0 + 1) / size;
+const cell = (center ? first.biggest : first.box.y1 - first.box.y0 + 1) / size;
 // Later sheets: the same output pixel covers the same number of *art* pixels.
 for (const s of analysed) {
   s.cell = s.fit
@@ -148,31 +201,34 @@ const totalFrames = analysed.reduce((n, s) => n + s.use.length, 0);
 const out = new PNG({ width: frame * totalFrames, height: frame });
 const baseRow = Math.round((frame + size) / 2); // the character's feet land on this row
 const midCol = frame / 2;
-if (center) {
-  // Effects: the middle of each sheet's art lands in the middle of the frame.
-  for (const s of analysed) {
-    s.anchorX = (s.box.x0 + s.box.x1 + 1) / 2;
-    s.baseY = (s.box.y0 + s.box.y1 + 1) / 2 + (baseRow - frame / 2) * s.cell;
+/** Source point that lands on the output frame's anchor (feet, or the middle for effects), in sheet pixels. */
+function anchorOf(s, f) {
+  if (center) {
+    const b = s.boxes[f];
+    return { x: (b.x0 + b.x1 + 1) / 2, y: (b.y0 + b.y1 + 1) / 2 + (baseRow - frame / 2) * s.cell };
   }
+  return { x: s.ranges[f][0] + s.anchorX, y: s.baseY };
 }
 
 let outFrame = 0;
 for (const s of analysed) {
   for (const f of s.use) {
+    const anchor = anchorOf(s, f);
+    const [lo, hi] = s.ranges[f]; // this frame's columns in the sheet
     for (let cy = 0; cy < frame; cy++) {
       for (let cx = 0; cx < frame; cx++) {
-        const sx0 = Math.floor(s.anchorX + (cx - midCol) * s.cell);
-        const sy0 = Math.floor(s.baseY - (baseRow - cy) * s.cell);
-        const sx1 = Math.floor(s.anchorX + (cx + 1 - midCol) * s.cell);
-        const sy1 = Math.floor(s.baseY - (baseRow - cy - 1) * s.cell);
+        const sx0 = Math.floor(anchor.x + (cx - midCol) * s.cell);
+        const sy0 = Math.floor(anchor.y - (baseRow - cy) * s.cell);
+        const sx1 = Math.floor(anchor.x + (cx + 1 - midCol) * s.cell);
+        const sy1 = Math.floor(anchor.y - (baseRow - cy - 1) * s.cell);
         const counts = new Map();
         let total = 0, visible = 0;
         for (let y = Math.max(0, sy0); y < Math.min(s.H, sy1); y++) {
-          for (let x = Math.max(0, sx0); x < Math.min(s.fw, sx1); x++) {
+          for (let x = Math.max(lo, sx0); x < Math.min(hi, sx1); x++) {
             total++;
-            if (!s.solid(f * s.fw + x, y)) continue;
+            if (!s.solid(x, y)) continue;
             visible++;
-            const i = s.at(f * s.fw + x, y);
+            const i = s.at(x, y);
             const key = ((s.data[i] >> 3) << 10) | ((s.data[i + 1] >> 3) << 5) | (s.data[i + 2] >> 3);
             const c = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
             c.n++; c.r += s.data[i]; c.g += s.data[i + 1]; c.b += s.data[i + 2];

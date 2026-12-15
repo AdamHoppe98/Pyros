@@ -192,10 +192,13 @@ the flames swirl a bit further.
 
 **3. Cast flash (3 frames, plays once)** — at his hand when a fireball leaves it
 ```
-Sheet: CAST FLASH, 3 frames played once: a burst of fire at the mage's hand as he throws a
-fireball. 1) a small white-hot flash, 2) a bigger star-shaped burst of yellow and orange flame,
-3) a thin ring of red fire fading out.
+Sheet: CAST FLASH, 3 frames played once. ONLY the flash: no mage, no hand, no arm, no
+character at all, just the burst of fire floating on a transparent background, centred in
+each frame. 1) a small white-hot spark, 2) a bigger star-shaped burst of yellow and orange
+flame, 3) a thin ring of red fire fading out.
 ```
+(The first try included the mage, whose arm overlapped the flash, so it couldn't be cut out.
+If the image tool keeps adding him, say "effect only, like the explosion sheet".)
 
 **4. Fireball impact (5 frames, plays once)** — when a fireball hits
 ```
@@ -219,19 +222,43 @@ Sheet: FIZZLE, 4 frames played once: a small fireball going out. 1) a dying oran
 and thins out, 4) a faint grey wisp almost gone.
 ```
 
-Save them in `assets/source/` and run (one command per effect; `--center` centres effects
-instead of lining them up by the feet):
+Save them in `assets/source/` and run one command per effect. `--center` centres effects
+instead of lining them up by the feet, and finds the frames by the empty gaps between them
+(image tools often space a growing explosion unevenly). These built the current effects:
 
 ```
-npm run sprite -- fireball --center --size 12 "assets/source/fireball.png:4"
-npm run sprite -- great-fireball --center --size 24 "assets/source/great-fireball.png:4"
-npm run sprite -- cast-flash --center --size 12 "assets/source/cast-flash.png:3"
-npm run sprite -- fire-impact --center --size 16 "assets/source/fire-impact.png:5"
-npm run sprite -- great-explosion --center --size 32 "assets/source/great-explosion.png:6"
-npm run sprite -- fizzle --center --size 12 "assets/source/fizzle.png:4"
+npm run sprite -- fireball --center --size 12 "assets/source/Pixel-Art Fireball Animation Sprite Sheet.png:4"
+npm run sprite -- great-fireball --center --size 24 "assets/source/Pixel-Art Great Fireball Sprite Sheet.png:4"
+npm run sprite -- fire-impact --center --size 16 "assets/source/Pixel Art Fire Explosion Spritesheet.png:5"
+npm run sprite -- great-explosion --center --size 32 "assets/source/Pixel Art Explosion Animation Frames.png:6"
+npm run sprite -- fizzle --center --size 12 "assets/source/Pixel-Art Fire Fizzle Frames.png:4"
+npm run sprite -- cast-flash --center --size 12 "assets/source/<cast flash image>.png:3"
 ```
 
-(Or just tell me you've added them and I'll run these.)
+(Or just tell me you've added them and I'll run them.)
+
+---
+
+## Blast Wave: the ring of fire (post in the mage chat too)
+
+The ring that bursts out from the mage when he presses F. Drawn **at full size, seen from
+straight above**; the game grows it from his feet outward and fades it at the end.
+
+```
+Sheet: BLAST WAVE RING, 4 frames that loop, same pixel art style and palette as the mage.
+A flat ring of fire seen from straight above (a perfect circle, not tilted), filling the
+frame: a band of fire about one eighth of the ring's width, with flames licking OUTWARD from
+the ring and a few sparks flying off. The middle is completely EMPTY (transparent). White-yellow
+fire on the inner side of the band, orange in the middle, dark red at the outer flame tips.
+Each frame the flames flicker and shift a little around the ring. Transparent background,
+the ring centred in every frame, nothing else in the picture.
+```
+
+Save it in `assets/source/` and run (or tell me):
+
+```
+npm run sprite -- blast-wave --center --size 120 "assets/source/<blast wave image>.png:4"
+```
 
 ---
 
@@ -430,6 +457,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `fire-impact` | 5 | 16 × 16 | 32 × 32 |
 | `great-explosion` | 6 | 32 × 32 | 96 × 96 |
 | `fizzle` | 4 | 12 × 12 | 24 × 24 |
+| `blast-wave` | 4 (loops) | 120 × 120 | grows from 0 to 360 × 360 |
 | `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |

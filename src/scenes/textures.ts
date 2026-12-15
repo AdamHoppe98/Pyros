@@ -13,6 +13,7 @@ export const Tex = {
   FireImpact: textureKeys.fireImpact,
   GreatExplosion: textureKeys.greatExplosion,
   Fizzle: textureKeys.fizzle,
+  BlastWave: textureKeys.blastWave,
 } as const;
 
 export const bossTexture = textureKeys.boss;

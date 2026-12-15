@@ -61,7 +61,6 @@ export class GameScene extends Phaser.Scene {
   private hpBar!: Phaser.GameObjects.Graphics;
   private telegraphs!: Phaser.GameObjects.Graphics;
   private hud!: Hud;
-  private waveGfx!: Phaser.GameObjects.Graphics;
   /** Fire trails behind fireballs, and sparks on impacts (shared emitters, fed each frame). */
   private fireTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private greatTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -79,8 +78,8 @@ export class GameScene extends Phaser.Scene {
   private talents!: TalentEffects;
   private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
-  /** The Blast Wave ring while it's spreading: where it started and who it has hit. */
-  private wave: { x: number; y: number; startedAt: number; hit: Set<object> } | null = null;
+  /** The Blast Wave ring while it's spreading: where it started, who it has hit, and its sprite. */
+  private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
   private spawnTimer = 0;
@@ -218,7 +217,6 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
-    this.waveGfx = this.add.graphics().setDepth(7);
     this.createFireEffects();
     this.hud = new Hud(this);
   }
@@ -663,13 +661,15 @@ export class GameScene extends Phaser.Scene {
     this.playAction('blast');
     this.time.delayedCall(TUNING.casting.blastWaveReleaseSeconds * 1000, () => {
       if (this.ended) return;
-      this.wave = { x: this.player.x, y: this.player.y, startedAt: this.time.now, hit: new Set() };
+      const { x, y } = this.player;
+      const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
+      playArt(ring, 'fx');
+      this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring };
       this.events.emit(GameEvent.BlastWaveCast);
     });
   }
 
   private updateBlastWave(now: number): void {
-    this.waveGfx.clear();
     if (!this.wave) return;
     const { radiusPx, durationSeconds, damage } = TUNING.blastWave;
     const progress = Math.min(1, (now - this.wave.startedAt) / (durationSeconds * 1000));
@@ -684,9 +684,18 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    this.waveGfx.fillStyle(0xff5a00, 0.15 * (1 - progress)).fillCircle(this.wave.x, this.wave.y, radius);
-    this.waveGfx.lineStyle(10 * (1 - progress) + 2, 0xff7a1a, 1 - progress * 0.7).strokeCircle(this.wave.x, this.wave.y, radius);
-    if (progress >= 1) this.wave = null;
+    // The ring of fire grows from the mage out to the wave's reach, shedding embers, and fades at the end.
+    const { ring } = this.wave;
+    ring.setScale(Math.max(0.02, radius / (ring.width / 2)));
+    ring.setAlpha(progress < 0.75 ? 1 : 1 - (progress - 0.75) / 0.25);
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this.greatTrail.emitParticleAt(this.wave.x + Math.cos(a) * radius, this.wave.y + Math.sin(a) * radius, 1);
+    }
+    if (progress >= 1) {
+      ring.destroy();
+      this.wave = null;
+    }
   }
 
   /** Burning Skin: whatever touches you burns, at most once per interval per enemy. */

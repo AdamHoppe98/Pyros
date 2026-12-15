@@ -471,6 +471,42 @@ export const GREAT_EXPLOSION: PixelArt = {
   ],
 };
 
+/**
+ * Blast Wave: a ring of fire seen from above, flames licking outward, empty middle. `phase`
+ * (0–3) moves the flame tongues so the frames loop. The game grows it from the mage outward.
+ */
+function fireRing(size: number, phase: number): string[] {
+  const c = (size - 1) / 2;
+  const R = size / 2 - 1;
+  const rows: string[] = [];
+  for (let y = 0; y < size; y++) {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const d = Math.hypot(x - c, y - c);
+      const a = Math.atan2(y - c, x - c);
+      // Ragged outer edge: flame tongues around the ring, shifting each frame.
+      const tongue = (Math.sin(a * 14 + phase * 1.6) + Math.sin(a * 23 - phase * 2.1)) * 0.5;
+      const outer = R - 3 + tongue * 3;
+      const inner = R - 11 + Math.sin(a * 9 + phase) * 1.5;
+      let ch = '.';
+      if (d <= outer && d >= inner) {
+        const t = (d - inner) / Math.max(1, outer - inner); // 0 inside edge … 1 outer edge
+        ch = t < 0.25 ? 'd' : t < 0.5 ? 'F' : t < 0.8 ? 'f' : 'F';
+        if (t > 0.92) ch = 'd';
+      } else if (d > outer && d <= outer + 2 && (Math.round(a * 30 + phase * 3) % 7 === 0)) ch = 'F'; // sparks
+      row += ch;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** Blast Wave ring, 4 looping frames (grown from the mage outward in code). */
+export const FIRE_RING: PixelArt = {
+  palette: FIRE,
+  frames: [0, 1, 2, 3].map((p) => fireRing(120, p)),
+};
+
 /** A fireball running out without hitting anything: a puff of smoke. 4 frames, played once. */
 export const FIZZLE: PixelArt = {
   palette: { k: 0x2a2420, s: 0x5a504a, S: 0x8a7e76, F: 0xff8a1a },
