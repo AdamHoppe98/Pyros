@@ -187,6 +187,22 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball, or straight ahead when nothing is in range. It exists so a level-1 player can clear a path and win a run.
   - Talent abilities: **Fireblast on E**, **Blast Wave on F** (§6.2). R stays free for later.
   - Cooldowns are shown in a HUD bar.
+- **Casting (decided 2026-12-15):**
+  - **Global cooldown of 0.5 s** shared by Q, E and F, so cast animations never overlap. The
+    dash is not on it, so you can always dodge. The HUD dims the spell boxes during it.
+  - **Great Fireball (Q):** he pulls the flame to his chest, it swells, he throws it. The orb
+    leaves on the throw, 0.15 s after the key press, aimed at that moment.
+  - **Fireblast (E):** the same throw, quickly (its last two frames). The blast stays instant.
+  - **Blast Wave (F):** he pushes both hands down, fire flares at his feet, then it bursts. The
+    ring spawns 0.25 s after the key press, from where he stands then.
+  - **Flame Dash (Space):** he leans forward, then dashes stretched out. The lean plays as the dash
+    starts; there's no delay before the dash moves (a delay would make lethal charges unfair).
+  - Movement continues during casts. A cast or dash animation takes over from walk and idle
+    while it plays.
+- **Mage animation frames** (one sheet, `assets/sprites/player.png`, square frames side by side):
+  0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast
+  Wave (hands down, fire at the feet, burst). A sheet with fewer frames still works: missing
+  animations show the idle frame.
 - **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal per kill, §6.2).
 - **Pause:** Esc.
 
