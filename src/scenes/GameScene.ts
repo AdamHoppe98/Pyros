@@ -1,18 +1,19 @@
 import Phaser from 'phaser';
 import { TUNING } from '../config/tuning';
-import { runRulesFor } from '../config/testMode';
+import { runRulesFor, TEST_MODE } from '../config/testMode';
 import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
-import { applyDamage, isDead, type Vitals } from '../logic/health';
+import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/health';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { hpScaleAt, pickMonsterType, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, writeSave } from '../logic/save';
-import { pickTarget } from '../logic/targeting';
+import { talentEffects, type TalentEffects } from '../logic/talents';
+import { findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
 import { formatTime } from './format';
@@ -23,7 +24,7 @@ import type { RunSummary } from './ResultsScene';
 import { browserStore } from './storage';
 import { bossTexture, ChestTex, monsterTexture, Tex } from './textures';
 
-type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q', Phaser.Input.Keyboard.Key>;
+type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
 
 const HP_BAR = { width: 40, height: 5, offsetY: TUNING.player.radius + 8 };
 /** How far inside the screen edge the chest arrows sit. */
@@ -46,10 +47,18 @@ export class GameScene extends Phaser.Scene {
   private hpBar!: Phaser.GameObjects.Graphics;
   private telegraphs!: Phaser.GameObjects.Graphics;
   private hud!: Hud;
+  private waveGfx!: Phaser.GameObjects.Graphics;
 
   // Run state. Set in create() because scene.start() reuses this instance.
   private run!: RunState;
   private difficulty!: ResolvedDifficulty;
+  private talents!: TalentEffects;
+  private lastFireblastAt = 0;
+  private lastBlastWaveAt = 0;
+  /** The Blast Wave ring while it's spreading: where it started and who it has hit. */
+  private wave: { x: number; y: number; startedAt: number; hit: Set<object> } | null = null;
+  /** When Burning Skin last hurt each monster or boss. */
+  private burnedAt = new WeakMap<object, number>();
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
@@ -80,12 +89,17 @@ export class GameScene extends Phaser.Scene {
     this.lastDashAt = -Infinity;
     this.dashUntil = 0;
     this.lastGreatFireballAt = -Infinity;
+    this.lastFireblastAt = -Infinity;
+    this.lastBlastWaveAt = -Infinity;
+    this.wave = null;
+    this.burnedAt = new WeakMap();
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
     this.runXp = 0;
     const save = loadSave(browserStore());
     this.level = levelInfo(save.totalXp).level;
     this.difficulty = resolveDifficulty(save.difficulty);
+    this.talents = talentEffects(save.talents, TEST_MODE);
     this.ended = false;
 
     const { width, height } = TUNING.world;
@@ -96,7 +110,7 @@ export class GameScene extends Phaser.Scene {
 
     this.player = this.physics.add.image(width / 2, height / 2, Tex.Player).setDepth(10);
     this.player.setCircle(TUNING.player.radius).setCollideWorldBounds(true);
-    this.vitals = { hp: TUNING.player.maxHp, maxHp: TUNING.player.maxHp, shield: 0 };
+    this.vitals = { hp: this.talents.maxHp, maxHp: this.talents.maxHp, shield: 0 };
 
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
     this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
@@ -116,14 +130,18 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.fireballs, this.bosses, (f, b) => this.onFireballHitBoss(f as Projectile, b as Boss));
     // Great Fireballs fly through everything and hit each target once.
     this.physics.add.overlap(this.greatFireballs, this.monsters, (g, m) => {
-      if ((g as Projectile).firstHit(m)) this.damageMonster(m as Monster, (g as Projectile).damage);
+      if ((g as Projectile).firstHit(m)) this.damageMonster(m as Monster, (g as Projectile).hitDamage());
     });
     this.physics.add.overlap(this.greatFireballs, this.bosses, (g, b) => {
-      if ((g as Projectile).firstHit(b)) this.damageBoss(b as Boss, (g as Projectile).damage);
+      if ((g as Projectile).firstHit(b)) this.damageBoss(b as Boss, (g as Projectile).hitDamage());
     });
-    this.physics.add.overlap(this.player, this.monsters, (_p, m) => this.damagePlayer((m as Monster).contactDamage));
+    this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
+      this.burn(m as Monster);
+      this.damagePlayer((m as Monster).contactDamage);
+    });
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
+      this.burn(boss);
       // A charge always lands, even inside the short invulnerability after another hit. Dashing still dodges it.
       this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
     });
@@ -133,11 +151,13 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
     this.keys = this.input.keyboard!.addKeys({
-      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE', q: 'Q',
+      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE', q: 'Q', e: 'E', f: 'F',
     }) as Keys;
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.space.on('down', () => this.tryDash(this.time.now));
     this.keys.q.on('down', () => this.tryGreatFireball(this.time.now));
+    this.keys.e.on('down', () => this.tryFireblast(this.time.now));
+    this.keys.f.on('down', () => this.tryBlastWave(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -145,6 +165,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
+    this.waveGfx = this.add.graphics().setDepth(7);
     this.hud = new Hud(this);
   }
 
@@ -163,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnTimedChest();
     this.autoFire(dt, time);
     this.expireProjectiles(time);
+    this.updateBlastWave(time);
 
     this.drawHpBar();
     this.updateHud(time);
@@ -193,6 +215,7 @@ export class GameScene extends Phaser.Scene {
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
     this.leaveAfterimage();
+    if (this.talents.dashShield > 0) this.vitals = addShield(this.vitals, this.talents.dashShield); // Flame Guard
     this.events.emit(GameEvent.DashUsed);
   }
 
@@ -288,6 +311,7 @@ export class GameScene extends Phaser.Scene {
       monster.kill();
       this.kills++;
       this.runXp += monster.xp;
+      this.healOnKill();
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
@@ -348,6 +372,7 @@ export class GameScene extends Phaser.Scene {
       this.telegraphs.clear();
       this.run = bossKilled(this.run);
       this.runXp += boss.def.xp;
+      this.healOnKill();
       this.spawnChest(boss.x, boss.y);
       this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
       if (this.run.outcome === 'running') {
@@ -410,22 +435,36 @@ export class GameScene extends Phaser.Scene {
     this.fireTimer = Math.min(this.fireTimer + dt, intervalSeconds);
     if (this.fireTimer < intervalSeconds) return;
 
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
+    const boss = this.activeBoss();
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), boss, rangePx);
     if (!target) return;
+    this.launchFireball(target, now);
+    // Twin Flame: a second shot at the nearest enemy that isn't the main target.
+    if (this.talents.twinFlame) {
+      const others = this.enemiesInRange(rangePx).filter((e) => e !== target);
+      const second = findNearest(this.player, others, rangePx);
+      if (second) this.launchFireball(second, now);
+    }
+    this.fireTimer = 0;
+  }
+
+  private launchFireball(target: Phaser.Physics.Arcade.Sprite, now: number): void {
     const fireball = this.fireballs.get() as Projectile | null;
     if (!fireball) return;
-
+    const stats = TUNING.fireball;
     fireball.setTexture(Tex.Fireball);
-    fireball.launch(this.player, Math.atan2(target.y - this.player.y, target.x - this.player.x), now, TUNING.fireball);
+    fireball.launch(this.player, Math.atan2(target.y - this.player.y, target.x - this.player.x), now, {
+      ...stats,
+      damage: stats.damage * this.talents.autoAttackDamageMult,
+    });
     fireball.piercesMonsters = target === this.activeBoss();
-    this.fireTimer = 0;
     this.events.emit(GameEvent.FireballCast);
   }
 
   /** Q: a big piercing fireball, auto-aimed like the normal one, or straight ahead when nothing is in range. */
   private tryGreatFireball(now: number): void {
     const stats = TUNING.greatFireball;
-    if (this.ended || !isReady(now / 1000, this.lastGreatFireballAt / 1000, stats.cooldownSeconds)) return;
+    if (this.ended || !isReady(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) return;
     const orb = this.greatFireballs.get() as Projectile | null;
     if (!orb) return;
 
@@ -435,9 +474,92 @@ export class GameScene extends Phaser.Scene {
       : Math.atan2(this.facing.y, this.facing.x);
 
     orb.setTexture(Tex.GreatFireball).setDepth(8);
-    orb.launch(this.player, angle, now, stats);
+    orb.launch(this.player, angle, now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
+    if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
     this.lastGreatFireballAt = now;
     this.events.emit(GameEvent.GreatFireballCast);
+  }
+
+  // ── Talent abilities and effects ──────────────────────────────────────
+
+  /** E: instant blast on one enemy in short range (boss first); Chain Blast adds a second target. */
+  private tryFireblast(now: number): void {
+    const { rangePx, damage, cooldownSeconds } = TUNING.fireblast;
+    if (this.ended || !this.talents.fireblast || !isReady(now / 1000, this.lastFireblastAt / 1000, cooldownSeconds)) return;
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
+    if (!target) return; // nothing in range: keep the cooldown
+    const second = this.talents.chainBlast
+      ? findNearest(this.player, this.enemiesInRange(rangePx).filter((e) => e !== target), rangePx)
+      : null;
+
+    this.lastFireblastAt = now;
+    for (const t of second ? [target, second] : [target]) {
+      this.explosion(t.x, t.y);
+      this.damageEnemy(t, damage * this.talents.fireblastDamageMult);
+    }
+    this.events.emit(GameEvent.FireblastCast);
+  }
+
+  /** F: a ring of fire spreads from where you stand; see updateBlastWave. */
+  private tryBlastWave(now: number): void {
+    if (this.ended || !this.talents.blastWave || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
+    this.lastBlastWaveAt = now;
+    this.wave = { x: this.player.x, y: this.player.y, startedAt: now, hit: new Set() };
+    this.events.emit(GameEvent.BlastWaveCast);
+  }
+
+  private updateBlastWave(now: number): void {
+    this.waveGfx.clear();
+    if (!this.wave) return;
+    const { radiusPx, durationSeconds, damage } = TUNING.blastWave;
+    const progress = Math.min(1, (now - this.wave.startedAt) / (durationSeconds * 1000));
+    const radius = radiusPx * progress;
+
+    for (const enemy of this.enemiesInRange(Infinity)) {
+      if (this.wave.hit.has(enemy)) continue;
+      const reach = radius + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
+      if (Phaser.Math.Distance.Between(this.wave.x, this.wave.y, enemy.x, enemy.y) <= reach) {
+        this.wave.hit.add(enemy);
+        this.damageEnemy(enemy, damage);
+      }
+    }
+
+    this.waveGfx.fillStyle(0xff5a00, 0.15 * (1 - progress)).fillCircle(this.wave.x, this.wave.y, radius);
+    this.waveGfx.lineStyle(10 * (1 - progress) + 2, 0xff7a1a, 1 - progress * 0.7).strokeCircle(this.wave.x, this.wave.y, radius);
+    if (progress >= 1) this.wave = null;
+  }
+
+  /** Burning Skin: whatever touches you burns, at most once per interval per enemy. */
+  private burn(enemy: Monster | Boss): void {
+    const damage = this.talents.burningSkinDamage;
+    if (damage <= 0 || !enemy.active) return;
+    const now = this.time.now;
+    if (now - (this.burnedAt.get(enemy) ?? -Infinity) < TUNING.talents.burningSkinIntervalSeconds * 1000) return;
+    this.burnedAt.set(enemy, now);
+    this.damageEnemy(enemy, damage);
+  }
+
+  /** Cauterize: heal a little on every kill. */
+  private healOnKill(): void {
+    if (this.talents.cauterizeHealPerKill > 0) this.vitals = healBy(this.vitals, this.talents.cauterizeHealPerKill);
+  }
+
+  private damageEnemy(enemy: Phaser.Physics.Arcade.Sprite, amount: number): void {
+    if (enemy instanceof Boss) this.damageBoss(enemy, amount);
+    else this.damageMonster(enemy as Monster, amount);
+  }
+
+  /** Active monsters plus the boss, within `range` of the player. */
+  private enemiesInRange(range: number): Phaser.Physics.Arcade.Sprite[] {
+    const boss = this.activeBoss();
+    const all: Phaser.Physics.Arcade.Sprite[] = boss ? [...this.activeMonsters(), boss] : this.activeMonsters();
+    if (range === Infinity) return all;
+    return all.filter((e) => Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= range);
+  }
+
+  private explosion(x: number, y: number): void {
+    const blast = this.add.circle(x, y, 12, 0xffc23d, 0.9).setDepth(15);
+    this.tweens.add({ targets: blast, scale: 4, alpha: 0, duration: 280, onComplete: () => blast.destroy() });
   }
 
   private expireProjectiles(now: number): void {
@@ -531,7 +653,13 @@ export class GameScene extends Phaser.Scene {
       runXp: this.runXp,
       abilities: [
         { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
-        { key: 'Q', ready: cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, TUNING.greatFireball.cooldownSeconds) },
+        { key: 'Q', ready: cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds) },
+        ...(this.talents.fireblast
+          ? [{ key: 'E', ready: cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds) }]
+          : []),
+        ...(this.talents.blastWave
+          ? [{ key: 'F', ready: cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds) }]
+          : []),
       ],
     });
   }

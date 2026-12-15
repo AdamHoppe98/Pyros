@@ -13,8 +13,8 @@ describe('openChest', () => {
     expect(openChest({ hp: 90, maxHp: 100, shield: 0 }, reward).hp).toBe(100);
   });
 
-  it('caps the shield at max HP', () => {
-    expect(openChest({ hp: 100, maxHp: 100, shield: 85 }, reward).shield).toBe(100);
+  it('caps the shield at half of max HP', () => {
+    expect(openChest({ hp: 100, maxHp: 100, shield: 35 }, reward).shield).toBe(50);
   });
 });
 

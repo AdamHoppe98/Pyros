@@ -18,7 +18,9 @@ assuming Phaser 3 examples still work. Phaser ships its own guides in
 `node_modules/phaser/skills/` (start with `v3-to-v4-migration/` and `physics-arcade/`),
 and the types are in `node_modules/phaser/types/phaser.d.ts`. Known v4 differences:
 `setTintFill` is gone (use `setTint(c).setTintMode(Phaser.TintModes.FILL)`), and
-`group.children` is a native `Set`.
+`group.children` is a native `Set`. Arcade **overlaps between two circle bodies can still
+change velocities** (bug in `World.separateCircle` in 4.3), so bodies that only overlap and
+must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 
 ## Commands
 

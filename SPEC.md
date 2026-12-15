@@ -1,6 +1,6 @@
 # Pyros — Game Spec
 
-Status: **v0.6, approved.** M0 to M4, M5a and M5b (talent tree design, §6.2) are done.
+Status: **v0.7, approved.** M0 to M5 (including the talent tree) are done.
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -152,8 +152,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   **1-point node** is an ability or a strong passive.
 - Spending **3 points in a row** (split any way) unlocks the next row.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
-- The tree holds **26 points**; max level 30 gives 29. That's accepted for now: at max level
-  you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
+- The tree holds **29 points** (with Cauterize filling row 3), exactly what level 30 gives.
+  That's accepted for now: at max level you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
 - Test mode (`?test`) unlocks the abilities (Fireblast, Blast Wave) without spending points.
 
 **The tree** (values marked [P] are proposals, open to change)
@@ -195,8 +195,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 
 ## 8. Screens
 
-1. **Start screen:** level and XP bar, Start Run, Difficulty, Reset Progress (with a confirm step). Talent Tree comes with M5c, Settings (volume) with M7. Keyboard (↑/↓, Enter) and mouse both work.
-2. **Talent tree screen:** spend and refund points, see level and XP progress.
+1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Difficulty, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
+2. **Talent tree screen:** the tree as a grid. Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. The selected talent's description and what you can do with it show at the bottom. Saved on every change.
 3. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns, player HP/shield).
 4. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 5. **Results** screen.
@@ -218,9 +218,10 @@ It applies to the run's XP before the loss penalty.
 
 ## 10. Save data
 
-- Stored in `localStorage`: lifetime XP and difficulty settings (save version 2). Spent talent points and best results come later.
+- Stored in `localStorage`: lifetime XP, difficulty settings and spent talent points (save version 3). Best results come later.
+- Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
 - Versioned format, so later changes can migrate old saves instead of wiping them.
-- A "Reset Progress" button with a confirm step. It clears level and XP and keeps the difficulty settings.
+- A "Reset Progress" button with a confirm step. It clears level, XP and talents and keeps the difficulty settings.
 
 ## 11. Art and assets
 

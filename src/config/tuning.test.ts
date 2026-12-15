@@ -26,8 +26,13 @@ describe('tuning', () => {
     expect(TUNING.dash.speed).toBeGreaterThan(TUNING.monsters.imp.speed);
   });
 
-  it('a chest never gives more shield than max HP', () => {
-    expect(TUNING.chests.shield).toBeLessThanOrEqual(TUNING.player.maxHp);
+  it('one chest never fills more than the shield cap', () => {
+    expect(TUNING.chests.shield).toBeLessThanOrEqual(TUNING.player.maxHp * TUNING.player.shieldCapFraction);
+  });
+
+  it('Fireblast kills ghouls and imps in one hit all run long (ghouls at ~8 min)', () => {
+    const ghoulAt8Min = TUNING.monsters.ghoul.hp * (1 + TUNING.monsters.hpGrowthPerMinute * 8);
+    expect(TUNING.fireblast.damage).toBeGreaterThanOrEqual(Math.round(ghoulAt8Min));
   });
 
   it('every boss gives XP', () => {

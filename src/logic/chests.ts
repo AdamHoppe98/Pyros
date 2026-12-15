@@ -1,15 +1,11 @@
 import type { Point, Rect } from './geometry';
-import type { Vitals } from './health';
+import { addShield, healBy, type Vitals } from './health';
 
 // Chests (SPEC.md §4.4): HP + shield + XP. The XP is added by the caller.
 
-/** Heals up to max HP and adds shield up to max HP. */
+/** Heals up to max HP and adds shield up to the shield cap. */
 export function openChest(v: Vitals, reward: { heal: number; shield: number }): Vitals {
-  return {
-    ...v,
-    hp: Math.min(v.maxHp, v.hp + reward.heal),
-    shield: Math.min(v.maxHp, v.shield + reward.shield),
-  };
+  return addShield(healBy(v, reward.heal), reward.shield);
 }
 
 /**

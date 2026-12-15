@@ -13,7 +13,13 @@ function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { da
   };
 }
 
-const sample: SaveData = { version: SAVE_VERSION, totalXp: 1234, difficulty: { monsterAmount: 3, spawnFrequency: 1, monsterHp: 4 } };
+// 1234 XP is level 6, so 5 talent points.
+const sample: SaveData = {
+  version: SAVE_VERSION,
+  totalXp: 1234,
+  difficulty: { monsterAmount: 3, spawnFrequency: 1, monsterHp: 4 },
+  talents: { toughened: 3, fireblast: 1 },
+};
 
 describe('save data', () => {
   it('starts fresh when nothing is saved', () => {
@@ -38,12 +44,22 @@ describe('save data', () => {
 
   it('upgrades a version 1 save, keeping its XP', () => {
     const store = memoryStore({ [SAVE_KEY]: JSON.stringify({ version: 1, totalXp: 381 }) });
-    expect(loadSave(store)).toEqual({ version: SAVE_VERSION, totalXp: 381, difficulty: NORMAL_DIFFICULTY });
+    expect(loadSave(store)).toEqual({ version: SAVE_VERSION, totalXp: 381, difficulty: NORMAL_DIFFICULTY, talents: {} });
+  });
+
+  it('upgrades a version 2 save, keeping XP and difficulty', () => {
+    const v2 = { version: 2, totalXp: 381, difficulty: sample.difficulty };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v2) }))).toEqual({ ...v2, version: SAVE_VERSION, talents: {} });
   });
 
   it('keeps the XP when only the difficulty is broken', () => {
     const raw = JSON.stringify({ version: 2, totalXp: 50, difficulty: { monsterAmount: 'hard' } });
-    expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ version: SAVE_VERSION, totalXp: 50, difficulty: NORMAL_DIFFICULTY });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ version: SAVE_VERSION, totalXp: 50, difficulty: NORMAL_DIFFICULTY, talents: {} });
+  });
+
+  it('clears talents that the level can not pay for, keeping the XP', () => {
+    const raw = JSON.stringify({ ...sample, totalXp: 0 });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: raw })).talents).toEqual({});
   });
 
   it('starts fresh instead of crashing on broken data', () => {
@@ -65,7 +81,8 @@ describe('save data', () => {
     expect(() => writeSave(broken, defaultSave())).not.toThrow();
   });
 
-  it('reset clears progress but keeps the difficulty settings', () => {
+  it('reset clears XP and talents but keeps the difficulty settings', () => {
     expect(resetProgress(sample)).toEqual({ ...defaultSave(), difficulty: sample.difficulty });
+    expect(resetProgress(sample).talents).toEqual({});
   });
 });

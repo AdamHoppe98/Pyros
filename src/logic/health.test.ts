@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyDamage, isDead } from './health';
+import { addShield, applyDamage, healBy, isDead, shieldCap } from './health';
 
 describe('applyDamage', () => {
   it('takes damage from HP when there is no shield', () => {
@@ -27,5 +27,22 @@ describe('isDead', () => {
   it('is true at zero HP', () => {
     expect(isDead({ hp: 0, maxHp: 100, shield: 0 })).toBe(true);
     expect(isDead({ hp: 1, maxHp: 100, shield: 0 })).toBe(false);
+  });
+});
+
+describe('shield cap', () => {
+  it('is half of max HP', () => {
+    expect(shieldCap({ hp: 1, maxHp: 120, shield: 0 })).toBe(60);
+  });
+
+  it('addShield stops at the cap', () => {
+    expect(addShield({ hp: 100, maxHp: 100, shield: 45 }, 10).shield).toBe(50);
+  });
+});
+
+describe('healBy', () => {
+  it('heals up to max HP', () => {
+    expect(healBy({ hp: 95, maxHp: 100, shield: 0 }, 10).hp).toBe(100);
+    expect(healBy({ hp: 50, maxHp: 100, shield: 0 }, 2).hp).toBe(52);
   });
 });

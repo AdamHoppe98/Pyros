@@ -9,6 +9,8 @@ export const TUNING = {
     maxHp: 100,
     speed: 220,
     radius: 16,
+    /** Shield can't go above this share of max HP (SPEC.md §4.4). */
+    shieldCapFraction: 0.5,
     /** Seconds of invulnerability after a monster hits you. */
     hitCooldownSeconds: 0.5,
   },
@@ -142,6 +144,31 @@ export const TUNING = {
     bossKillBonusSeconds: 180,
     nextBossDelaySeconds: 120,
     bossCount: 3,
+  },
+  /** Talent values (SPEC.md §6.2). Per-point values multiply by points spent. */
+  talents: {
+    rowUnlockPoints: 3,
+    quickFuseSecondsPerPoint: 1,
+    toughenedHpPerPoint: 10,
+    flameGuardShieldPerPoint: 10,
+    biggerBangDamagePerPoint: 0.1,
+    hotterFlamesDamagePerPoint: 0.1,
+    concussiveBlastDamagePerPoint: 0.1,
+    cauterizeHealPerPoint: 1,
+    burningSkinDamagePerPoint: 10,
+    burningSkinIntervalSeconds: 0.5,
+    overchargeMultiplier: 2,
+  },
+  fireblast: {
+    rangePx: 300,
+    damage: 30,
+    cooldownSeconds: 5,
+  },
+  blastWave: {
+    radiusPx: 300,
+    durationSeconds: 0.4,
+    damage: 40,
+    cooldownSeconds: 15,
   },
   /**
    * Start-screen difficulty (SPEC.md §9). Each setting picks one step from its list;

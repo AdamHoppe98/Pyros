@@ -1,3 +1,5 @@
+import { TUNING } from '../config/tuning';
+
 export interface Vitals {
   hp: number;
   maxHp: number;
@@ -17,4 +19,17 @@ export function applyDamage(v: Vitals, amount: number): Vitals {
 
 export function isDead(v: Vitals): boolean {
   return v.hp <= 0;
+}
+
+/** Shield can't go above this (SPEC.md §4.4). */
+export function shieldCap(v: Vitals): number {
+  return v.maxHp * TUNING.player.shieldCapFraction;
+}
+
+export function addShield(v: Vitals, amount: number): Vitals {
+  return { ...v, shield: Math.min(shieldCap(v), v.shield + Math.max(0, amount)) };
+}
+
+export function healBy(v: Vitals, amount: number): Vitals {
+  return { ...v, hp: Math.min(v.maxHp, v.hp + Math.max(0, amount)) };
 }

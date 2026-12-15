@@ -7,15 +7,26 @@ export class Projectile extends Phaser.Physics.Arcade.Image {
   piercesMonsters = false;
   /** Targets already hit, so a projectile that flies through things hits each one only once. */
   private hitTargets = new Set<object>();
+  /** Damage multiplier for the very first target hit (Overcharge). */
+  firstHitMultiplier = 1;
+  private hasHit = false;
   private expiresAt = 0;
 
   launch(from: { x: number; y: number }, angle: number, now: number,
     stats: { speed: number; damage: number; lifetimeSeconds: number; radius: number }): void {
     this.enableBody(true, from.x, from.y, true, true);
     this.setCircle(stats.radius);
+    // Phaser 4.3 bug: an overlap between two circles whose boxes touch but circles don't
+    // runs a real collision and changes both velocities (World.separateCircle). Projectiles
+    // never need separating, so opt out; the overlap callbacks still fire.
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.customSeparateX = true;
+    body.customSeparateY = true;
     this.damage = stats.damage;
     this.piercesMonsters = false;
     this.hitTargets.clear();
+    this.firstHitMultiplier = 1;
+    this.hasHit = false;
     this.expiresAt = now + stats.lifetimeSeconds * 1000;
     this.setVelocity(Math.cos(angle) * stats.speed, Math.sin(angle) * stats.speed);
   }
@@ -25,6 +36,13 @@ export class Projectile extends Phaser.Physics.Arcade.Image {
     if (this.hitTargets.has(target)) return false;
     this.hitTargets.add(target);
     return true;
+  }
+
+  /** Damage for the hit happening now: the first hit gets `firstHitMultiplier`. */
+  hitDamage(): number {
+    const damage = this.hasHit ? this.damage : this.damage * this.firstHitMultiplier;
+    this.hasHit = true;
+    return damage;
   }
 
   isExpired(now: number): boolean {

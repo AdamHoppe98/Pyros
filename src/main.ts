@@ -5,6 +5,7 @@ import { GameScene } from './scenes/GameScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ResultsScene } from './scenes/ResultsScene';
+import { TalentScene } from './scenes/TalentScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -21,7 +22,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, DifficultyScene, GameScene, PauseScene, ResultsScene],
+  scene: [BootScene, MenuScene, TalentScene, DifficultyScene, GameScene, PauseScene, ResultsScene],
 });
 
 // Dev only: lets browser scripts and the console reach the running game.

@@ -1,0 +1,110 @@
+import { TALENTS, type TalentDef, type TalentId } from '../config/talentTree';
+import { TUNING } from '../config/tuning';
+
+// Talent tree rules (SPEC.md §6.2): one point per level after 1, 3 points in a row
+// open the next row, refunds may never leave points in a locked row.
+
+export type TalentPoints = Partial<Record<TalentId, number>>;
+
+const BY_ID = new Map<string, TalentDef>(TALENTS.map((t) => [t.id, t]));
+
+export function pointsSpent(points: TalentPoints): number {
+  return Object.values(points).reduce((sum, p) => sum + (p ?? 0), 0);
+}
+
+export function pointsAvailable(level: number, points: TalentPoints): number {
+  return Math.max(0, level - 1) - pointsSpent(points);
+}
+
+function rowPoints(points: TalentPoints, row: number): number {
+  return TALENTS.filter((t) => t.row === row).reduce((sum, t) => sum + (points[t.id] ?? 0), 0);
+}
+
+export function isRowUnlocked(points: TalentPoints, row: number): boolean {
+  if (row <= 0) return true;
+  return isRowUnlocked(points, row - 1) && rowPoints(points, row - 1) >= TUNING.talents.rowUnlockPoints;
+}
+
+/** Every talent with points sits in an open row. */
+function isValid(points: TalentPoints): boolean {
+  return TALENTS.every((t) => !(points[t.id] ?? 0) || isRowUnlocked(points, t.row));
+}
+
+export function canSpend(level: number, points: TalentPoints, id: TalentId): boolean {
+  const def = BY_ID.get(id);
+  if (!def) return false;
+  return pointsAvailable(level, points) > 0 && (points[id] ?? 0) < def.maxPoints && isRowUnlocked(points, def.row);
+}
+
+export function spend(level: number, points: TalentPoints, id: TalentId): TalentPoints {
+  return canSpend(level, points, id) ? { ...points, [id]: (points[id] ?? 0) + 1 } : points;
+}
+
+export function canRefund(points: TalentPoints, id: TalentId): boolean {
+  if (!(points[id] ?? 0)) return false;
+  return isValid(withOneLess(points, id));
+}
+
+export function refund(points: TalentPoints, id: TalentId): TalentPoints {
+  return canRefund(points, id) ? withOneLess(points, id) : points;
+}
+
+function withOneLess(points: TalentPoints, id: TalentId): TalentPoints {
+  const next = { ...points, [id]: (points[id] ?? 0) - 1 };
+  if (next[id] === 0) delete next[id];
+  return next;
+}
+
+/**
+ * Cleans talents read from a save: drops unknown talents and bad values, and starts
+ * over if the result spends more than the level allows or leaves points in a locked row.
+ */
+export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
+  if (typeof raw !== 'object' || raw === null) return {};
+  const points: TalentPoints = {};
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    const def = BY_ID.get(id);
+    if (!def || !Number.isInteger(value) || (value as number) <= 0 || (value as number) > def.maxPoints) continue;
+    points[def.id] = value as number;
+  }
+  if (pointsAvailable(level, points) < 0 || !isValid(points)) return {};
+  return points;
+}
+
+export interface TalentEffects {
+  maxHp: number;
+  greatFireballCooldownSeconds: number;
+  greatFireballDamageMult: number;
+  overcharge: boolean;
+  dashShield: number;
+  autoAttackDamageMult: number;
+  twinFlame: boolean;
+  fireblast: boolean;
+  fireblastDamageMult: number;
+  chainBlast: boolean;
+  blastWave: boolean;
+  cauterizeHealPerKill: number;
+  burningSkinDamage: number;
+}
+
+/** What the spent points do in a run. Test mode unlocks the abilities without points. */
+export function talentEffects(points: TalentPoints, testMode: boolean): TalentEffects {
+  const p = (id: TalentId) => points[id] ?? 0;
+  const t = TUNING.talents;
+  return {
+    maxHp: TUNING.player.maxHp + t.toughenedHpPerPoint * p('toughened'),
+    greatFireballCooldownSeconds: TUNING.greatFireball.cooldownSeconds - t.quickFuseSecondsPerPoint * p('quickFuse'),
+    greatFireballDamageMult: 1 + t.biggerBangDamagePerPoint * p('biggerBang'),
+    overcharge: p('overcharge') > 0,
+    dashShield: t.flameGuardShieldPerPoint * p('flameGuard'),
+    autoAttackDamageMult: 1 + t.hotterFlamesDamagePerPoint * p('hotterFlames'),
+    twinFlame: p('twinFlame') > 0,
+    fireblast: testMode || p('fireblast') > 0,
+    fireblastDamageMult: 1 + t.concussiveBlastDamagePerPoint * p('concussiveBlast'),
+    chainBlast: p('chainBlast') > 0,
+    blastWave: testMode || p('blastWave') > 0,
+    cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
+    burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
+  };
+}
+
