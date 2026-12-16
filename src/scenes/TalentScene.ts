@@ -13,7 +13,15 @@ import { COLOR, FILL, textStyle } from './ui/theme';
 const CARD = { w: 296, h: 68, gapX: 16, gapY: 10, top: 104 };
 const LABEL_W = 150;
 const GRID_LEFT = (1280 - (LABEL_W + 3 * CARD.w + 2 * CARD.gapX)) / 2;
-const INFO = { x: 140, y: 548, w: 1000, h: 104 };
+/** Middle of the card area; each row's cards are centred on it (SPEC.md §6.2). */
+const GRID_CENTER_X = GRID_LEFT + LABEL_W + (3 * CARD.w + 2 * CARD.gapX) / 2;
+const TIP = { w: 400, pad: 16, gap: 8, margin: 12 };
+
+/** Left edge of card `index` in a row of `count` cards, centred on the grid. */
+function cardX(index: number, count: number): number {
+  const rowW = count * CARD.w + (count - 1) * CARD.gapX;
+  return GRID_CENTER_X - rowW / 2 + index * (CARD.w + CARD.gapX);
+}
 
 interface Card {
   g: Phaser.GameObjects.Graphics;
@@ -23,9 +31,10 @@ interface Card {
 }
 
 /**
- * Talent tree (SPEC.md §6.2, §8): talents as framed cards. Left-click/Enter spends,
- * right-click/Backspace refunds, saved on every change. In test mode it edits a separate
- * build with a level-30 character's points.
+ * Talent tree (SPEC.md §6.2, §8): talents as framed cards, each row centred. Left-click/Enter
+ * spends, right-click/Backspace refunds, saved on every change. A tooltip by the hovered (or
+ * keyboard-selected) card says what it does. In test mode it edits a separate build with
+ * enough points for the whole tree.
  */
 export class TalentScene extends Phaser.Scene {
   private save!: SaveData;
@@ -34,9 +43,13 @@ export class TalentScene extends Phaser.Scene {
   private cards = new Map<string, Card>();
   private rowLabels: Phaser.GameObjects.Text[] = [];
   private points!: Phaser.GameObjects.Text;
-  private infoTitle!: Phaser.GameObjects.Text;
-  private infoBody!: Phaser.GameObjects.Text;
-  private infoHint!: Phaser.GameObjects.Text;
+  private tip!: Phaser.GameObjects.Container;
+  private tipBg!: Phaser.GameObjects.Graphics;
+  private tipTitle!: Phaser.GameObjects.Text;
+  private tipBody!: Phaser.GameObjects.Text;
+  private tipHint!: Phaser.GameObjects.Text;
+  /** The tooltip shows for the hovered or keyboard-selected card; hidden until then. */
+  private tipVisible = false;
 
   constructor() {
     super('Talents');
@@ -52,6 +65,7 @@ export class TalentScene extends Phaser.Scene {
       this.level = TEST_BUILD_LEVEL;
     }
     this.selected = TALENTS[0]!;
+    this.tipVisible = false;
     this.cards.clear();
     this.rowLabels = [];
     this.input.mouse?.disableContextMenu();
@@ -70,21 +84,23 @@ export class TalentScene extends Phaser.Scene {
     }
 
     for (const t of TALENTS) {
-      const x = GRID_LEFT + LABEL_W + t.col * (CARD.w + CARD.gapX);
+      const row = TALENTS.filter((o) => o.row === t.row).sort((a, b) => a.col - b.col);
+      const x = cardX(row.indexOf(t), row.length);
       const y = CARD.top + t.row * (CARD.h + CARD.gapY);
       const g = this.add.graphics();
       const name = this.add.text(x + CARD.w / 2, y + 24, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
       const hit = this.add.zone(x, y, CARD.w, CARD.h).setOrigin(0).setInteractive({ useHandCursor: true });
       hit.on('pointerover', () => this.select(t));
+      hit.on('pointerout', () => this.hideTip(t));
       hit.on('pointerdown', (p: Phaser.Input.Pointer) => (p.rightButtonDown() ? this.refundTalent(t) : this.spendTalent(t)));
       this.cards.set(t.id, { g, name, x, y });
     }
 
-    const info = this.add.graphics();
-    drawPanel(info, INFO.x, INFO.y, INFO.w, INFO.h);
-    this.infoTitle = this.add.text(INFO.x + 24, INFO.y + 16, '', textStyle(22, COLOR.gold));
-    this.infoBody = this.add.text(INFO.x + 24, INFO.y + 46, '', textStyle(18, COLOR.text, { wordWrap: { width: INFO.w - 48 } }));
-    this.infoHint = this.add.text(INFO.x + INFO.w - 24, INFO.y + 18, '', textStyle(16, COLOR.dim)).setOrigin(1, 0);
+    this.tipBg = this.add.graphics();
+    this.tipTitle = this.add.text(TIP.pad, TIP.pad, '', textStyle(22, COLOR.gold));
+    this.tipBody = this.add.text(TIP.pad, 0, '', textStyle(18, COLOR.text, { wordWrap: { width: TIP.w - 2 * TIP.pad }, lineSpacing: 2 }));
+    this.tipHint = this.add.text(TIP.pad, 0, '', textStyle(16, COLOR.dim, { wordWrap: { width: TIP.w - 2 * TIP.pad } }));
+    this.tip = this.add.container(0, 0, [this.tipBg, this.tipTitle, this.tipBody, this.tipHint]).setDepth(10).setVisible(false);
 
     const buttons: [string, () => void][] = [
       ...(TEST_MODE ? [['Max all', () => this.change({ ...this.save, talents: maxAllTalents() })] as [string, () => void]] : []),
@@ -131,14 +147,26 @@ export class TalentScene extends Phaser.Scene {
 
   private select(t: TalentDef): void {
     this.selected = t;
+    this.tipVisible = true;
     this.refresh();
   }
 
-  /** Arrow keys: the nearest talent in that direction, skipping empty slots. */
+  /** The mouse left a card: hide its tooltip (unless another card already took over). */
+  private hideTip(t: TalentDef): void {
+    if (t !== this.selected) return;
+    this.tipVisible = false;
+    this.tip.setVisible(false);
+  }
+
+  /** Arrow keys: the next card that way, by where the cards sit on screen (rows are centred). */
   private move(dx: number, dy: number): void {
-    const { row, col } = this.selected;
-    const candidates = TALENTS.filter((t) => (dx ? t.row === row && Math.sign(t.col - col) === dx : Math.sign(t.row - row) === dy));
-    const dist = (t: TalentDef) => Math.abs(t.row - row) + Math.abs(t.col - col);
+    const { row } = this.selected;
+    const x = this.cards.get(this.selected.id)!.x;
+    const cardAt = (t: TalentDef) => this.cards.get(t.id)!.x;
+    const candidates = dx
+      ? TALENTS.filter((t) => t.row === row && Math.sign(cardAt(t) - x) === dx)
+      : TALENTS.filter((t) => Math.sign(t.row - row) === dy);
+    const dist = (t: TalentDef) => Math.abs(t.row - row) * 10_000 + Math.abs(cardAt(t) - x);
     const next = candidates.sort((a, b) => dist(a) - dist(b))[0];
     if (next) this.select(next);
   }
@@ -155,7 +183,7 @@ export class TalentScene extends Phaser.Scene {
     });
 
     for (const t of TALENTS) this.drawCard(t, talents[t.id] ?? 0, isRowUnlocked(talents, t.row));
-    this.drawInfo(free);
+    this.drawTip(free);
   }
 
   private drawCard(t: TalentDef, pts: number, open: boolean): void {
@@ -183,12 +211,15 @@ export class TalentScene extends Phaser.Scene {
     card.name.setColor(!open ? COLOR.dim : isSelected ? COLOR.text : ability ? COLOR.gold : COLOR.text).setAlpha(open ? 1 : 0.5);
   }
 
-  private drawInfo(free: number): void {
+  /** Tooltip under the selected card (above it if there's no room), kept on screen. */
+  private drawTip(free: number): void {
+    this.tip.setVisible(this.tipVisible);
+    if (!this.tipVisible) return;
     const t = this.selected;
     const talents = this.save.talents;
     const pts = talents[t.id] ?? 0;
-    this.infoTitle.setText(`${t.maxPoints === 1 ? '★ ' : ''}${t.name}   ${pts} / ${t.maxPoints}`);
-    this.infoBody.setText(t.description);
+    this.tipTitle.setText(`${t.maxPoints === 1 ? '★ ' : ''}${t.name}   ${pts} / ${t.maxPoints}`);
+    this.tipBody.setText(t.description);
 
     let hint: string;
     if (!isRowUnlocked(talents, t.row)) hint = `Locked: needs ${TUNING.talents.rowUnlockPoints} points in row ${t.row}`;
@@ -196,6 +227,19 @@ export class TalentScene extends Phaser.Scene {
     else if (pts >= t.maxPoints) hint = canRefund(talents, t.id) ? 'Maxed   Right-click: remove' : 'Maxed   (rows below need it)';
     else if (free === 0) hint = canRefund(talents, t.id) ? 'No points left   Right-click: remove' : 'No points left: level up for more';
     else hint = 'Rows below need these points';
-    this.infoHint.setText(hint);
+    this.tipHint.setText(hint);
+
+    this.tipBody.setY(this.tipTitle.y + this.tipTitle.height + 6);
+    this.tipHint.setY(this.tipBody.y + this.tipBody.height + 10);
+    const h = this.tipHint.y + this.tipHint.height + TIP.pad;
+    this.tipBg.clear();
+    drawPanel(this.tipBg, 0, 0, TIP.w, h, { alpha: 0.97 });
+
+    const card = this.cards.get(t.id)!;
+    const { width, height } = this.scale;
+    const below = card.y + CARD.h + TIP.gap;
+    const y = below + h <= height - TIP.margin ? below : card.y - TIP.gap - h;
+    const x = Phaser.Math.Clamp(card.x + CARD.w / 2 - TIP.w / 2, TIP.margin, width - TIP.w - TIP.margin);
+    this.tip.setPosition(x, y);
   }
 }
