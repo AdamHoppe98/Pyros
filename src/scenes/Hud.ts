@@ -12,6 +12,8 @@ const LOW_CLOCK_SECONDS = 30;
 /** Grey box and icon for an ability with no enemy in range. */
 const OUT_OF_RANGE_FILL = 0x3a3a40;
 const OUT_OF_RANGE_TINT = 0x6a6a6a;
+/** How dark the cooldown shade is over the part of the icon still recharging (user: darker, 2026-12-16). */
+const COOLDOWN_SHADE_ALPHA = 0.82;
 /** Icons are 16×16 art at 3×. */
 const ICON_SIZE = 48;
 
@@ -121,7 +123,7 @@ export class Hud {
       const inner = ICON_SIZE;
       const ix = x + (size - inner) / 2;
       const iy = y + (size - inner) / 2;
-      if (ability.ready < 1) this.shades.fillStyle(0x000000, 0.6).fillRect(ix, iy, inner, inner * (1 - ability.ready));
+      if (ability.ready < 1) this.shades.fillStyle(0x000000, COOLDOWN_SHADE_ALPHA).fillRect(ix, iy, inner, inner * (1 - ability.ready));
       // The key sits in the bottom-right corner.
       this.abilityLabel(i)
         .setText(ability.key)
