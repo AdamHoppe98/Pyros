@@ -308,7 +308,9 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 **Rules**
 - Organized in **rows** of up to **3 nodes**. A normal node takes **up to 3 points**; a
   **1-point node** is an ability or a strong passive.
-- Spending **3 points in a row** (split any way) unlocks the next row.
+- A row unlocks when the **rows above it hold 3 points per row in total**, split any way:
+  row 2 needs 3 points in row 1, row 3 needs 6 in rows 1–2, row 4 needs 9, row 5 needs 12
+  (changed 2026-12-16 by the user; before, each row needed 3 points in the row right above it).
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - The tree holds **32 points** since Quick Wave was added (2026-12-16); level 30 gives 29. So at
   max level you can't own the whole tree and have to leave 3 points out. Whether to raise the max

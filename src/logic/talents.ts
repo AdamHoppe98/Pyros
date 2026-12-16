@@ -1,8 +1,9 @@
 import { TALENTS, type TalentDef, type TalentId } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 
-// Talent tree rules (SPEC.md §6.2): one point per level after 1, 3 points in a row
-// open the next row, refunds may never leave points in a locked row.
+// Talent tree rules (SPEC.md §6.2): one point per level after 1. A row opens when the rows
+// above it hold 3 points per row in total (3 for row 2, 6 for row 3, …), split any way.
+// Refunds may never leave points in a locked row.
 
 export type TalentPoints = Partial<Record<TalentId, number>>;
 
@@ -19,13 +20,19 @@ export function pointsAvailable(level: number, points: TalentPoints): number {
   return Math.max(0, level - 1) - pointsSpent(points);
 }
 
-function rowPoints(points: TalentPoints, row: number): number {
-  return TALENTS.filter((t) => t.row === row).reduce((sum, t) => sum + (points[t.id] ?? 0), 0);
+/** Points spent in all rows above `row`. */
+function pointsAbove(points: TalentPoints, row: number): number {
+  return TALENTS.filter((t) => t.row < row).reduce((sum, t) => sum + (points[t.id] ?? 0), 0);
+}
+
+/** Points the rows above must hold in total before `row` opens. */
+export function pointsToUnlockRow(row: number): number {
+  return TUNING.talents.rowUnlockPoints * row;
 }
 
 export function isRowUnlocked(points: TalentPoints, row: number): boolean {
   if (row <= 0) return true;
-  return isRowUnlocked(points, row - 1) && rowPoints(points, row - 1) >= TUNING.talents.rowUnlockPoints;
+  return isRowUnlocked(points, row - 1) && pointsAbove(points, row) >= pointsToUnlockRow(row);
 }
 
 /** Every talent with points sits in an open row. */

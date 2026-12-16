@@ -37,15 +37,28 @@ describe('row locks', () => {
     expect(isRowUnlocked({}, 0)).toBe(true);
   });
 
-  it('opens a row once the row above has 3 points, split any way', () => {
+  it('opens row 2 with 3 points in row 1, split any way', () => {
     expect(isRowUnlocked({ toughened: 2 }, 1)).toBe(false);
     expect(isRowUnlocked({ toughened: 3 }, 1)).toBe(true);
     expect(isRowUnlocked(fullRow1, 1)).toBe(true);
   });
 
+  it('opens row 3 with 6 points in the rows above, in total (user, 2026-12-16)', () => {
+    expect(isRowUnlocked({ ...fullRow1, fireblast: 1, biggerBang: 1 }, 2)).toBe(false); // 5
+    expect(isRowUnlocked({ ...fullRow1, fireblast: 1, biggerBang: 2 }, 2)).toBe(true); // 3 + 3
+    expect(isRowUnlocked({ quickFuse: 3, toughened: 3 }, 2)).toBe(true); // all 6 in row 1
+  });
+
+  it('opens each later row with 3 more points: 9 for row 4, 12 for row 5', () => {
+    const nine = { quickFuse: 3, toughened: 3, flameGuard: 3 };
+    expect(isRowUnlocked(nine, 3)).toBe(true);
+    expect(isRowUnlocked(nine, 4)).toBe(false);
+    expect(isRowUnlocked({ ...nine, hotterFlames: 3 }, 4)).toBe(true);
+  });
+
   it('needs every row above to be open', () => {
-    // 3 points in row 2 don't count if row 2 itself is locked.
-    expect(isRowUnlocked({ biggerBang: 3 }, 2)).toBe(false);
+    // Points in a locked row 2 don't open row 3.
+    expect(isRowUnlocked({ biggerBang: 3, hotterFlames: 3 }, 2)).toBe(false);
   });
 });
 
@@ -90,9 +103,15 @@ describe('refund', () => {
     expect(canRefund(points, 'fireblast')).toBe(true);
   });
 
-  it('can refund in a row above when that row keeps 3 points', () => {
+  it('can refund in a row above when the rows above keep enough points', () => {
     const points = { quickFuse: 2, toughened: 2, fireblast: 1 };
     expect(canRefund(points, 'quickFuse')).toBe(true);
+  });
+
+  it('can not refund below the total a lower row needs', () => {
+    const points = { quickFuse: 3, toughened: 3, twinFlame: 1 }; // row 3 open on 6 points in row 1
+    expect(canRefund(points, 'toughened')).toBe(false);
+    expect(canRefund({ ...points, flameGuard: 1 }, 'toughened')).toBe(true);
   });
 });
 

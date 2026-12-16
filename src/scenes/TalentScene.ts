@@ -2,10 +2,9 @@ import Phaser from 'phaser';
 import { textureKeys } from '../config/art';
 import { TALENTS, TALENT_ROWS, type TalentDef } from '../config/talentTree';
 import { TEST_MODE } from '../config/testMode';
-import { TUNING } from '../config/tuning';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, maxAllTalents, TEST_BUILD_LEVEL, writeSave, writeTestTalents, type SaveData } from '../logic/save';
-import { canRefund, canSpend, isRowUnlocked, pointsAvailable, refund, spend } from '../logic/talents';
+import { canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsToUnlockRow, refund, spend } from '../logic/talents';
 import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
 import { drawPanel } from './ui/Panel';
@@ -185,7 +184,7 @@ export class TalentScene extends Phaser.Scene {
 
     this.rowLabels.forEach((label, row) => {
       const open = isRowUnlocked(talents, row);
-      label.setText(open ? `Row ${row + 1}` : `Row ${row + 1}\nneeds ${TUNING.talents.rowUnlockPoints} in row ${row}`);
+      label.setText(open ? `Row ${row + 1}` : `Row ${row + 1}\nneeds ${pointsToUnlockRow(row)} above`);
       label.setColor(open ? COLOR.text : COLOR.dim);
     });
 
@@ -231,7 +230,7 @@ export class TalentScene extends Phaser.Scene {
     this.tipBody.setText(t.description);
 
     let hint: string;
-    if (!isRowUnlocked(talents, t.row)) hint = `Locked: needs ${TUNING.talents.rowUnlockPoints} points in row ${t.row}`;
+    if (!isRowUnlocked(talents, t.row)) hint = `Locked: needs ${pointsToUnlockRow(t.row)} points in the rows above`;
     else if (canSpend(this.level, talents, t.id)) hint = canRefund(talents, t.id) ? 'Click: add   Right-click: remove' : 'Click / Enter: add a point';
     else if (pts >= t.maxPoints) hint = canRefund(talents, t.id) ? 'Maxed   Right-click: remove' : 'Maxed   (rows below need it)';
     else if (free === 0) hint = canRefund(talents, t.id) ? 'No points left   Right-click: remove' : 'No points left: level up for more';

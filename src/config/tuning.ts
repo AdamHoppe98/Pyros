@@ -111,6 +111,7 @@ export const TUNING = {
   },
   /** Talent values (SPEC.md §6.2). Per-point values multiply by points spent. */
   talents: {
+    /** Points per row above: row 2 opens at 3 points spent above it, row 3 at 6, and so on. */
     rowUnlockPoints: 3,
     quickFuseSecondsPerPoint: 1,
     quickWaveSecondsPerPoint: 2,
