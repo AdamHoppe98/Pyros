@@ -115,6 +115,8 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 ### 4.4 Chests
 
 - Give **HP + shield + XP** when you walk into them.
+- Easy to spot (2026-12-16): drawn at 48 px with a pulsing gold glow and a gold ring that keeps
+  pinging outward.
 - A chest gives **+30 HP** (up to max), **+30 shield** and **+15 XP**.
 - The first chest appears at **0:15**, then **one every 30 s**, 500–1100 px away from you so you
   have to go and get it, **at most 4** on the map (doubled on 2026-12-16 at the user's request,

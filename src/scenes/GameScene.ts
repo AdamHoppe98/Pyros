@@ -62,6 +62,8 @@ export class GameScene extends Phaser.Scene {
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private greatFireballs!: Phaser.Physics.Arcade.Group;
   private chests!: Phaser.Physics.Arcade.Group;
+  /** The gold glow and pinging ring under each chest on the map. */
+  private chestGlows = new Map<Phaser.GameObjects.GameObject, Phaser.GameObjects.Container>();
   private keys!: Keys;
   private bindings: KeyBindings = DEFAULT_BINDINGS;
   private hpBar!: Phaser.GameObjects.Graphics;
@@ -121,6 +123,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnTimer = 0;
     this.spawnCarry = 0;
     this.nextChestAt = TUNING.chests.firstAtSeconds;
+    this.chestGlows.clear();
     this.fireTimer = 0;
     this.lastHitAt = -Infinity;
     this.lastDashAt = -Infinity;
@@ -604,12 +607,32 @@ export class GameScene extends Phaser.Scene {
     if (!chest) return;
     chest.enableBody(true, x, y, true, true).setDepth(5);
     playArt(chest, 'fx');
+    this.addChestGlow(chest, x, y);
     this.events.emit(GameEvent.ChestSpawned, x, y);
+  }
+
+  /** A pulsing gold glow and a ring that keeps pinging outward, so a chest stands out from the ground. */
+  private addChestGlow(chest: Phaser.GameObjects.GameObject, x: number, y: number): void {
+    const glow = this.add.container(x, y, [
+      this.add.circle(0, 0, 46, 0xffc23d, 0.1),
+      this.add.circle(0, 0, 30, 0xffd870, 0.16),
+    ]).setDepth(4).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: glow, scale: 1.2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    const ring = this.add.circle(0, 0, 30).setStrokeStyle(3, 0xffc23d, 0.9);
+    glow.add(ring);
+    this.tweens.add({ targets: ring, scale: { from: 0.8, to: 2 }, alpha: { from: 1, to: 0 }, duration: 1100, repeat: -1, ease: 'Quad.Out' });
+    this.chestGlows.set(chest, glow);
   }
 
   private onChestOpened(chest: Phaser.Physics.Arcade.Sprite): void {
     if (!chest.active || this.ended) return;
     chest.disableBody(true, true);
+    const glow = this.chestGlows.get(chest);
+    if (glow) {
+      this.tweens.killTweensOf([glow, ...glow.list]);
+      glow.destroy();
+      this.chestGlows.delete(chest);
+    }
     const { heal, shield, xp } = TUNING.chests;
     this.vitals = openChest(this.vitals, { heal, shield });
     this.runXp += xp;

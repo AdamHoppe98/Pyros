@@ -513,7 +513,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `tide-orb` | 2 | 12 × 12 | 24 × 24 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |
-| `chest` | 2 | 16 × 16 | 32 × 32 |
+| `chest` | 2 | 16 × 16 | 48 × 48 |
 | `logo` | 1 | about 31 × 9 | 248 × 72 (title screen ×1.5) |
 | `ember` | 1 | 2 × 2 | 4 × 4 |
 | `icon-…` | 1 | 16 × 16 | 48 × 48 |

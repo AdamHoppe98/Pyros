@@ -120,7 +120,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.tideOrb, pixel: { art: S.TIDE_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },
-  { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 2 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },
+  // Shown at 48 px (3×) so chests stand out (user, 2026-12-16).
+  { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 3 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },
   { key: textureKeys.logo, pixel: { art: S.LOGO, pixelSize: 8 } },
   { key: textureKeys.ember, pixel: { art: S.EMBER, pixelSize: 2 } },
   // Ability and talent icons: 16×16 shown at 48 px in the HUD boxes and on the talent cards.
