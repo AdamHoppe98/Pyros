@@ -126,7 +126,11 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 ### 4.5 End of run
 
 A results screen shows win or loss, time survived, kills, bosses killed, XP earned,
-and any levels gained. Then you go back to the start screen.
+and any levels gained. Then you go back to the start screen, play the same map again, or,
+**after a win, go on to the next map** (added 2026-12-16, user's request): a **Next map** button
+starts a run on the next map right away and makes it the chosen map on the start screen. It's
+there only after a win and only when a next map exists (not after map 3). In test mode every
+map is open, so it's there after any win but the last map's.
 
 ### 4.6 Maps
 
@@ -188,6 +192,40 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 - Every boss keeps the rule that each attack is telegraphed and dodgeable. To remix them,
   bosses can override the shared attack values (windup time, volley size and spread, nova
   size, projectile speed) and choose which monster they summon.
+- **Orb Tide** (new attack, requested 2026-12-16): a wall of slow fire orbs sweeps across the
+  map from one side, picked at random (north, south, east or west). The wall spans the **whole
+  map**, so you can't run around it; you have to **squeeze through a gap** between orbs, or dash
+  through it (the dash makes you untouchable). Values [P], all overridable per boss:
+  - **Warning:** for **1.2 s** before the orbs appear, the screen edge on that side glows red with
+    arrows pointing the way the tide will move. The boss stands still for its windup as usual.
+  - The orbs enter just off-screen on that side and travel straight across at **150 px/s** until
+    they leave the map. They pass through monsters and the boss.
+  - **2 rows**, 140 px apart. In each row an orb every **80 px** (orb about 24 px across, so the gaps
+    are about 56 px: room for you, 32 px wide, but not much). The second row is shifted by half
+    a step, so you can't just walk straight through both: you weave.
+  - Each orb hits for **15** and then is gone (it doesn't hit twice).
+  - **[P] Who uses it:** The Caster (map 1, 1 row), The Storm Caller (map 2), The Sorcerer and
+    The Pyre King (map 3, 3 rows). The orbs are pooled like every projectile (a 2-row tide across
+    the 4000 px map is about 100 orbs).
+
+**Bosses are built from parts (decided 2026-12-16, user's request).** Attacks are already a kit
+that each boss mixes and remixes. Boss **looks** work the same way, so a new boss, or a new map
+with its three bosses, is mostly a matter of picking parts in `src/config/maps.ts`:
+- **A boss is data:** name, stats (HP, size, speed, contact damage, XP), **look** (below) and
+  **attacks** (which ones, their overrides, what it summons and when). No boss-specific code.
+- **A look is a set of parts plus a palette**, drawn in layers on one canvas so they always line up:
+  - **Body** (the base shape): beast, caster, king, and later more, e.g. brute, crawler, serpent [P].
+  - **Head:** horns, hood, crown, helm, skull, bare [P].
+  - **Arms / hands:** claws, orbs, blades, staff, none [P].
+  - **Extras (any number):** cape, wings, spikes, egg sacs, flame aura, floating runes [P].
+  - **Palette:** main colour, accent colour and eye/glow colour. Parts are drawn with colour
+    slots (main, shade, accent, glow) that the palette fills, so one part works in any colour.
+- Today's nine bosses are rebuilt from parts so they look about the same as now (each keeps its
+  body template and colour; heads, arms and extras add what the art prompts describe, e.g. the
+  Brood Mother's egg sacs, the Pyre King's flame crown and cape).
+- **Real art:** each part can be replaced by a PNG like any sprite (`boss-part-<slot>-<name>.png`,
+  drawn in neutral colour-slot colours so the palette can recolour it). A finished full-boss PNG
+  (`boss-<map>-<index>.png`) still wins over the parts, for a boss that needs one-off art.
 
 ## 5. The player
 
@@ -336,6 +374,9 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 **Look of all screens (M6c, decided with the user 2026-12-15):**
 - **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
   and the mage stands on the left in his glow. "PYROS" is a pixel-art logo in fire colours.
+  **Every 4–7 s [P] the mage uses one of his abilities** (added 2026-12-16): the Great Fireball
+  throw (an orb flies off and fizzles), Blast Wave (the ring of fire at his feet) or the dash lean,
+  picked at random, with the same animations and effects as in a run. Just for show: nothing to hit.
 - Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
   it, a ▶ marker, and brighter text.
 - **Font: Nunito bold everywhere** (OFL licence, bundled so it works offline), the HUD too.
@@ -350,7 +391,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
   large type (no breakdown of map or difficulty bonuses; only "50% kept on a loss" after a loss), then an **animated XP bar**: it starts where you were, fills with what you gained,
   and on each level-up the level number pops in and the bar starts over, until it stops at your
-  new progress. A newly unlocked map gets its own banner. Play again / Menu as buttons.
+  new progress. A newly unlocked map gets its own banner. **Next map** (after a win, §4.5) /
+  Play again / Menu as buttons; Next map comes first and is selected when it's there.
 
 ## 9. Difficulty settings (start screen)
 
@@ -411,7 +453,8 @@ How to get *good* assets (no quick fixes):
   his 32 px hitbox, so the hero reads well (user, 2026-12-15).
 - **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters
   (added in M6a after screenshots showed him getting lost among imps).
-- **Bosses** use three body templates (beast, caster, king) in each boss's colour.
+- **Bosses** are built from parts (body, head, arms, extras) and a palette (§4.6); until that's
+  built they use three body templates (beast, caster, king) in each boss's colour.
 - **Each map scatters its own decorations** on the ground (not solid): bones, rocks and embers;
   reeds, puddles and mushrooms; crystals, skulls and lava cracks.
 - **Icons (2026-12-16, user's request):** every ability and every talent gets an icon, shown in
@@ -446,7 +489,7 @@ Each one ends with something you can play.
 | M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
 | M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
-| M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, icons (prompts and interim art), Controls screen with key binds, font chosen |
+| M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, font chosen, Next map after a win, the menu mage casting, Orb Tide, bosses built from parts, icons (prompts and interim art), Controls screen with key binds |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
