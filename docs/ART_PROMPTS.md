@@ -385,6 +385,7 @@ during a fight.
 |---|---|---|---|
 | `boss-shot` | 7 × 7 | 2 | A round magic bolt, bright violet with a pink core and dark purple rim. Frame 2: core pulses. |
 | `spitter-shot` | 6 × 6 | 2 | A round glob of glowing green spit, pale mint core, dark green rim. Frame 2: core pulses. |
+| `tide-orb` | 12 × 12 | 2 | A round orb of fire for the Orb Tide (a wall of them sweeps the map): dark red rim, red and orange body, pale yellow hot core. Frame 2: the core flares bigger. |
 | `explosion` | 16 × 16 | 4 | A fire explosion played once: 1) small white-hot flash, 2) round fireball, 3) ring of fire with an empty middle, 4) thin fading red ring. |
 | `chest` | 16 × 16 | 2 | A small wooden treasure chest with gold bands and a gold lock, front view. Frame 2: a gleam of light on the lock. |
 | `ember` | 2 × 2 | 1 | A single tiny pale-orange square (used for rising embers on the title screen). |
@@ -459,6 +460,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `fizzle` | 4 | 12 × 12 | 24 × 24 |
 | `blast-wave` | 4 (loops) | 120 × 120 | grows from 0 to 360 × 360 |
 | `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
+| `tide-orb` | 2 | 12 × 12 | 24 × 24 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |
 | `chest` | 2 | 16 × 16 | 32 × 32 |

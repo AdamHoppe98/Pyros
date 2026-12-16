@@ -1,5 +1,7 @@
 import type { AttackKind } from '../logic/bossBrain';
 import type { MixSchedule, MonsterType } from '../logic/monsters';
+import type { TideRules } from '../logic/tide';
+import { TUNING } from './tuning';
 
 // The maps (SPEC.md §4.6): played in order, each with its own bosses, monster mix and scaling.
 
@@ -29,6 +31,7 @@ export interface BossDef {
     nova?: { count: number };
     projectileSpeed?: number;
     zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number; aheadPx: number; behindPx: number };
+    tide?: TideRules;
   };
 }
 
@@ -46,6 +49,7 @@ export interface MapDef {
 }
 
 const LETHAL = 9999;
+const TIDE = TUNING.bossAttacks.tide;
 
 export const MAPS: readonly MapDef[] = [
   {
@@ -71,8 +75,9 @@ export const MAPS: readonly MapDef[] = [
       },
       {
         name: 'The Caster', color: 0x5b3a8a, xp: 100, hp: 900, radius: 36, speed: 80, contactDamage: 20,
-        preferredRange: 350, attackEverySeconds: 2.2, attacks: ['volley', 'volley', 'nova'],
+        preferredRange: 350, attackEverySeconds: 2.2, attacks: ['volley', 'tide', 'volley', 'nova'],
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { tide: { ...TIDE, rows: 1 } },
       },
       {
         // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
@@ -112,7 +117,7 @@ export const MAPS: readonly MapDef[] = [
       },
       {
         name: 'The Storm Caller', color: 0x2e4a8a, xp: 320, hp: 1400, radius: 46, speed: 75, contactDamage: 25,
-        preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'nova', 'volley'],
+        preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'tide', 'nova', 'volley'],
         charge: null, summonAtHpFractions: [0.5], summonType: 'spitter', summonCount: 4,
         overrides: { volley: { count: 7, spreadRadians: 1.2 }, nova: { count: 18 } },
       },
@@ -141,20 +146,20 @@ export const MAPS: readonly MapDef[] = [
       },
       {
         name: 'The Sorcerer', color: 0x6a2e8a, xp: 240, hp: 1100, radius: 36, speed: 85, contactDamage: 25,
-        preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'volley', 'nova'],
+        preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'volley', 'tide', 'nova'],
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: {
-          volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340,
+          volley: { count: 7, spreadRadians: 1.0 }, nova: { count: 20 }, projectileSpeed: 340, tide: { ...TIDE, rows: 3 },
           zones: { count: 7, radiusPx: 70, growSeconds: 1.1, damage: 25, spreadPx: 300, aheadPx: 220, behindPx: 150 },
         },
       },
       {
         name: 'The Pyre King', color: 0x8a1a1a, xp: 480, hp: 1500, radius: 52, speed: 95, contactDamage: 35,
-        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'zones', 'volley', 'nova'],
+        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'zones', 'volley', 'tide', 'nova'],
         charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
         overrides: {
-          windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300,
+          windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300, tide: { ...TIDE, rows: 3 },
           zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300, aheadPx: 230, behindPx: 160 },
         },
       },

@@ -99,3 +99,12 @@ describe('eruption attack', () => {
     expect(shot.fire!.angles).toEqual([]);
   });
 });
+
+describe('orb tide attack', () => {
+  it('fires with no aimed projectiles: the scene sends the wall', () => {
+    const tider: BossBehaviour = { speed: 80, preferredRange: 300, attackEverySeconds: 2, attacks: ['tide'] };
+    const shot = run(tider, 2 + 0.8 + 0.05).outputs.find((o) => o.fire)!;
+    expect(shot.fire!.attack).toBe('tide');
+    expect(shot.fire!.angles).toEqual([]);
+  });
+});

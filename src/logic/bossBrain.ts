@@ -3,8 +3,11 @@ import type { Point } from './geometry';
 // Boss behaviour as a small state machine (SPEC.md §4.3):
 // move → windup (telegraph, aim locked) → attack → recover → move …
 
-/** `zones` (Eruption) fires no projectiles: the scene places danger circles around the player. */
-export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones';
+/**
+ * `zones` (Eruption) fires no projectiles: the scene places danger circles around the player.
+ * `tide` (Orb Tide) neither: the scene warns at a screen edge, then sends a wall of orbs.
+ */
+export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones' | 'tide';
 
 export interface BossBehaviour {
   speed: number;

@@ -13,6 +13,7 @@ import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic
 import { handPoint } from '../logic/hand';
 import { nextMapAfter, unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
+import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
 import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
@@ -75,6 +76,9 @@ export class GameScene extends Phaser.Scene {
   private map!: MapDef;
   /** Danger circles waiting to detonate: Eruption attacks and bloater bursts. */
   private zones: Zone[] = [];
+  /** Orb Tides whose screen-edge warning is showing; the orbs come at `fireAt` (scene ms). */
+  private tides: { side: Side; fireAt: number; rules: TideRules }[] = [];
+  private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
   private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
@@ -134,6 +138,7 @@ export class GameScene extends Phaser.Scene {
     this.mapIndex = TEST_MODE ? loadTestMap(browserStore()) : save.selectedMap;
     this.map = MAPS[this.mapIndex] ?? MAPS[0]!;
     this.zones = [];
+    this.tides = [];
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
@@ -144,6 +149,8 @@ export class GameScene extends Phaser.Scene {
     this.scatterDecorations();
     this.add.graphics().lineStyle(6, 0xff5a00, 0.8).strokeRect(0, 0, width, height);
     this.telegraphs = this.add.graphics().setDepth(1);
+    // Above monsters and bosses, below the HUD: the edge warning must be seen.
+    this.tideWarnings = this.add.graphics().setDepth(50);
 
     this.player = this.physics.add.sprite(width / 2, height / 2, Tex.Player).setDepth(10);
     playArt(this.player, 'idle');
@@ -165,7 +172,8 @@ export class GameScene extends Phaser.Scene {
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
     this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
     this.fireballs = this.physics.add.group({ classType: Projectile, maxSize: 100 });
-    this.enemyShots = this.physics.add.group({ classType: Projectile, maxSize: 200 });
+    // Room for a 3-row Orb Tide (about 150 orbs) on top of volleys and spitter shots.
+    this.enemyShots = this.physics.add.group({ classType: Projectile, maxSize: 400 });
     this.greatFireballs = this.physics.add.group({ classType: Projectile, maxSize: 5 });
     // Timed chests plus one per boss.
     this.chests = this.physics.add.group({ maxSize: TUNING.chests.maxOnMap + this.map.bosses.length, allowGravity: false, immovable: true });
@@ -236,6 +244,7 @@ export class GameScene extends Phaser.Scene {
     this.updateBoss(dt, time);
     this.spitterShots(time);
     this.updateZones(time);
+    this.updateTides(time);
     this.spawnMonsters(dt);
     this.spawnTimedChest();
     this.autoFire(dt, time);
@@ -358,6 +367,60 @@ export class GameScene extends Phaser.Scene {
     this.zones = this.zones.filter((z) => now < z.detonateAt);
   }
 
+  /**
+   * Orb Tide (SPEC.md §4.6): the screen edge on the tide's side glows red with arrows, then a
+   * wall of orbs enters just off-screen there and crosses the whole map. Orbs only hit the player.
+   */
+  private updateTides(now: number): void {
+    this.tideWarnings.clear();
+    const view = this.cameras.main.worldView;
+    for (const tide of this.tides) {
+      if (now < tide.fireAt) {
+        this.drawTideWarning(tide.side, view, now);
+        continue;
+      }
+      for (const o of tideOrbs(tide.side, this.physics.world.bounds, view, tide.rules, Math.random)) {
+        const orb = this.enemyShots.get() as Projectile | null;
+        if (!orb) break;
+        orb.setTexture(Tex.TideOrb);
+        orb.launch(o, o.angle, now, { speed: tide.rules.speed, damage: tide.rules.damage, radius: tide.rules.orbRadius, lifetimeSeconds: o.lifetimeSeconds });
+      }
+    }
+    this.tides = this.tides.filter((t) => now < t.fireAt);
+  }
+
+  /** A pulsing red band along one edge of the view, with arrows pointing the way the tide moves. */
+  private drawTideWarning(side: Side, view: Phaser.Geom.Rectangle, now: number): void {
+    const g = this.tideWarnings;
+    const band = 70;
+    const pulse = 0.6 + 0.4 * Math.abs(Math.sin(now / 120));
+    const horizontal = side === 'west' || side === 'east';
+    // The band fades from the edge inwards.
+    for (let i = 0; i < 7; i++) {
+      const d = (i * band) / 7;
+      const w = band / 7;
+      g.fillStyle(0xff2a2a, 0.32 * pulse * (1 - i / 7));
+      if (side === 'west') g.fillRect(view.x + d, view.y, w, view.height);
+      if (side === 'east') g.fillRect(view.right - d - w, view.y, w, view.height);
+      if (side === 'north') g.fillRect(view.x, view.y + d, view.width, w);
+      if (side === 'south') g.fillRect(view.x, view.bottom - d - w, view.width, w);
+    }
+    // Arrows along the edge, pointing into the screen.
+    const angle = side === 'west' ? 0 : side === 'east' ? Math.PI : side === 'north' ? Math.PI / 2 : -Math.PI / 2;
+    const length = horizontal ? view.height : view.width;
+    const inset = band / 2;
+    g.fillStyle(0xffd0a0, 0.9 * pulse);
+    for (let along = 90; along < length; along += 180) {
+      const cx = horizontal ? (side === 'west' ? view.x + inset : view.right - inset) : view.x + along;
+      const cy = horizontal ? view.y + along : side === 'north' ? view.y + inset : view.bottom - inset;
+      const p = (a: number, r: number) => ({ x: cx + Math.cos(angle + a) * r, y: cy + Math.sin(angle + a) * r });
+      const tip = p(0, 16);
+      const left = p(2.5, 16);
+      const right = p(-2.5, 16);
+      g.fillTriangle(tip.x, tip.y, left.x, left.y, right.x, right.y);
+    }
+  }
+
   private addZone(x: number, y: number, radius: number, delaySeconds: number, damage: number): void {
     const now = this.time.now;
     this.zones.push({ x, y, radius, startAt: now, detonateAt: now + delaySeconds * 1000, damage });
@@ -464,6 +527,9 @@ export class GameScene extends Phaser.Scene {
       for (const p of placeZones(this.player, heading, z, this.physics.world.bounds, Math.random)) {
         this.addZone(p.x, p.y, z.radiusPx, z.growSeconds, z.damage);
       }
+    }
+    if (fire.attack === 'tide') {
+      this.tides.push({ side: pickSide(Math.random), fireAt: now + boss.tideRules().warningSeconds * 1000, rules: boss.tideRules() });
     }
     for (const angle of fire.angles) {
       const shot = this.enemyShots.get() as Projectile | null;

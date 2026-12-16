@@ -526,6 +526,15 @@ export const BOSS_SHOT: PixelArt = {
   ],
 };
 
+/** Orb Tide: a fire orb, 12 px (24 on screen), bigger than a boss shot so the wall reads. */
+export const TIDE_ORB: PixelArt = {
+  palette: { k: 0x6a1a08, r: 0xd0381a, o: 0xff8a1a, y: 0xffe080 },
+  frames: [
+    circleGrid(12, [{ radius: 6, char: 'k' }, { radius: 5, char: 'r' }, { radius: 3.5, char: 'o' }, { radius: 1.8, char: 'y' }]),
+    circleGrid(12, [{ radius: 6, char: 'k' }, { radius: 5, char: 'o' }, { radius: 3.5, char: 'y' }, { radius: 1.8, char: 'o' }]),
+  ],
+};
+
 export const SPITTER_SHOT: PixelArt = {
   palette: { k: 0x1a5a40, g: 0x7fe0b0, G: 0xd0ffe8 },
   frames: [

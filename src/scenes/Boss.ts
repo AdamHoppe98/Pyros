@@ -84,6 +84,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       case 'volley':
       case 'nova':
       case 'zones':
+      case 'tide': // its warning is at the screen edge, drawn by the scene
         break;
     }
   }
@@ -114,6 +115,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   /** Settings for this boss's Eruption circles. */
   zoneStats() {
     return this.def.overrides?.zones ?? TUNING.bossAttacks.zones;
+  }
+
+  /** Settings for this boss's Orb Tide. */
+  tideRules() {
+    return this.def.overrides?.tide ?? TUNING.bossAttacks.tide;
   }
 
   /** Stats for this boss's projectiles. */

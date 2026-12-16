@@ -204,8 +204,9 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
     are about 56 px: room for you, 32 px wide, but not much). The second row is shifted by half
     a step, so you can't just walk straight through both: you weave.
   - Each orb hits for **15** and then is gone (it doesn't hit twice).
-  - **[P] Who uses it:** The Caster (map 1, 1 row), The Storm Caller (map 2), The Sorcerer and
-    The Pyre King (map 3, 3 rows). The orbs are pooled like every projectile (a 2-row tide across
+  - **[P] Who uses it:** The Caster (map 1, 1 row), The Storm Caller (map 2, 2 rows), The Sorcerer
+    and The Pyre King (map 3, 3 rows), once in each of their attack cycles.
+  - If the boss dies during the warning, the tide still comes. The orbs are pooled like every projectile (a 2-row tide across
     the 4000 px map is about 100 orbs).
 
 **Bosses are built from parts (decided 2026-12-16, user's request).** Attacks are already a kit
