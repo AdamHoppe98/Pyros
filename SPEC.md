@@ -340,11 +340,12 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   it, a ▶ marker, and brighter text.
 - **Pixel font everywhere** (Tiny5, OFL licence, bundled so it works offline), the HUD too. Pixelify Sans was tried first and dropped: its B, 5, E and "fi" read as G, S, € and A.
 - **Font under review (2026-12-16):** the user finds Tiny5 hard to read. We try a few
-  candidates side by side in the real screens with a dev-only switch (`?font=<name>`), then the
-  user picks. Candidates [P]: m6x11 or m5x7 (Daniel Linssen, free), Silkscreen, Jersey 10,
-  VT323, and a non-pixel option for long text (e.g. the logo and titles stay pixel, descriptions
-  use a clean sans). Requirements: free licence, bundled, clear B/8, 5/S, 0/O, readable at the
-  HUD's size. Until the user picks, Tiny5 stays.
+  candidates side by side in the real screens with a dev-only switch (`?font=<key>`,
+  `src/scenes/ui/fonts.ts`), then the user picks. Candidates (all OFL, from Fontsource, bundled):
+  `jersey10` (Jersey 10), `vt323` (VT323), `dotgothic16` (DotGothic16), `silkscreen` (Silkscreen),
+  `pressstart` (Press Start 2P), and the non-pixel `nunito` (Nunito bold). Each has a size factor
+  so it reads about as large as Tiny5. Requirements: free licence, bundled, clear B/8, 5/S, 0/O,
+  readable at the HUD's size. Until the user picks, Tiny5 stays; then the other fonts are removed.
 - **Talent screen:** talents as framed cards. Points shown as pips (●●○), abilities (1-point
   talents) with a gold frame, locked rows clearly marked with what opens them, and descriptions in a
   hover tooltip (was a description panel at the bottom until 2026-12-16).

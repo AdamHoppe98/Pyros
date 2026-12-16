@@ -26,6 +26,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 
 - `npm run dev`: start the dev server (http://localhost:5173)
   - Add `?art` to see every sprite and animation in a gallery (dev only).
+  - Add `?font=<key>` to try another font in every screen (dev only, keys in `src/scenes/ui/fonts.ts`). New text sizes go through `textStyle`/`fontPx` so each font's size factor applies.
   - Add `?test` to the URL for test mode: every map is open (dev only, `src/config/testMode.ts`). Bosses come at once in every run anyway (boss rush). Test mode plays a separate talent build with enough points for the whole tree (edit it on the talent screen, "Max all" fills it), stored under `pyros.testTalents` so the real save is never touched. A fresh test build starts maxed, so new abilities are available in test mode by default; abilities always follow the build.
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building

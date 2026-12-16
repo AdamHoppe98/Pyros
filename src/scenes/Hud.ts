@@ -3,7 +3,7 @@ import { TEST_MODE } from '../config/testMode';
 import { ChestTex } from './textures';
 import { formatTime } from './format';
 import { drawBar, drawPanel } from './ui/Panel';
-import { COLOR, FILL, textStyle } from './ui/theme';
+import { COLOR, FILL, fontPx, textStyle } from './ui/theme';
 
 const BOSS_BAR = { width: 520, height: 14, y: 106 };
 const ABILITY_BOX = { size: 58, gap: 14, bottom: 30 };
@@ -106,7 +106,7 @@ export class Hud {
       if (ability.ready < 1) this.bars.fillStyle(0x000000, 0.55).fillRect(x + 6, y + 6, size - 12, (size - 12) * (1 - ability.ready));
       this.abilityLabel(i)
         .setText(ability.key)
-        .setFontSize(ability.key.length > 1 ? 13 : 22)
+        .setFontSize(fontPx(ability.key.length > 1 ? 13 : 22))
         .setPosition(x + size / 2, y + size / 2)
         .setColor(ready ? COLOR.text : COLOR.dim);
     });

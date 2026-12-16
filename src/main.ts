@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import '@fontsource/tiny5/400.css';
 import { ArtGallery } from './scenes/ArtGallery';
 import { BootScene } from './scenes/BootScene';
 import { DifficultyScene } from './scenes/DifficultyScene';
@@ -8,9 +7,10 @@ import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { TalentScene } from './scenes/TalentScene';
+import { loadFont } from './scenes/ui/fonts';
 
-// Phaser draws text onto canvases, so the pixel font must be loaded before the first screen.
-await document.fonts.load('16px "Tiny5"').catch(() => {});
+// Phaser draws text onto canvases, so the font must be loaded before the first screen.
+await loadFont();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

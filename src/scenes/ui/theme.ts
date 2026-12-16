@@ -1,8 +1,14 @@
 import type Phaser from 'phaser';
+import { FONT_CHOICE } from './fonts';
 
 // One look for every screen (SPEC.md §8, M6c): pixel font, warm dark panels, fire accents.
 
-export const FONT = '"Tiny5", monospace';
+export const FONT = `"${FONT_CHOICE.family}", monospace`;
+
+/** A nominal text size in pixels for the current font (sizes are tuned for Tiny5). */
+export function fontPx(size: number): number {
+  return Math.round(size * FONT_CHOICE.scale);
+}
 
 export const COLOR = {
   text: '#ffe2b0',
@@ -30,5 +36,5 @@ export const FILL = {
 
 /** Text style with a dark outline, so it reads over the moving background. */
 export function textStyle(size: number, color: string = COLOR.text, extra: Phaser.Types.GameObjects.Text.TextStyle = {}): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#0a0605', strokeThickness: Math.max(2, Math.round(size / 7)), ...extra };
+  return { fontFamily: FONT, fontSize: `${fontPx(size)}px`, fontStyle: FONT_CHOICE.fontStyle ?? '', color, stroke: '#0a0605', strokeThickness: Math.max(2, Math.round(size / 7)), ...extra };
 }
