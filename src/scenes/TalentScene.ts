@@ -3,7 +3,7 @@ import { TALENTS, TALENT_ROWS, type TalentDef } from '../config/talentTree';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
 import { levelInfo } from '../logic/progression';
-import { loadSave, loadTestMap, loadTestTalents, maxAllTalents, writeSave, writeTestTalents, type SaveData } from '../logic/save';
+import { loadSave, loadTestMap, loadTestTalents, maxAllTalents, TEST_BUILD_LEVEL, writeSave, writeTestTalents, type SaveData } from '../logic/save';
 import { canRefund, canSpend, isRowUnlocked, pointsAvailable, refund, spend } from '../logic/talents';
 import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
@@ -49,7 +49,7 @@ export class TalentScene extends Phaser.Scene {
     this.level = levelInfo(this.save.totalXp).level;
     if (TEST_MODE) {
       this.save = { ...this.save, talents: loadTestTalents(store) };
-      this.level = TUNING.progression.maxLevel;
+      this.level = TEST_BUILD_LEVEL;
     }
     this.selected = TALENTS[0]!;
     this.cards.clear();
@@ -59,7 +59,7 @@ export class TalentScene extends Phaser.Scene {
     addBackdrop(this, TEST_MODE ? loadTestMap(store) : this.save.selectedMap, { dim: 0.6 });
     this.add.text(GRID_LEFT, 34, 'TALENTS', textStyle(40, COLOR.accent));
     this.add
-      .text(GRID_LEFT + 210, 52, TEST_MODE ? 'test build · level 30' : `level ${this.level}`, textStyle(20, COLOR.dim))
+      .text(GRID_LEFT + 210, 52, TEST_MODE ? 'test build · all points' : `level ${this.level}`, textStyle(20, COLOR.dim))
       .setOrigin(0, 0.5);
     this.points = this.add.text(width - GRID_LEFT, 54, '', textStyle(26, COLOR.gold)).setOrigin(1, 0.5);
     if (TEST_MODE) this.add.text(width - 16, 12, 'TEST MODE', textStyle(18, COLOR.danger)).setOrigin(1, 0);

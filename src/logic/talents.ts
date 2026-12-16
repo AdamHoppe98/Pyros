@@ -8,6 +8,9 @@ export type TalentPoints = Partial<Record<TalentId, number>>;
 
 const BY_ID = new Map<string, TalentDef>(TALENTS.map((t) => [t.id, t]));
 
+/** Every point the whole tree can hold. */
+export const TREE_POINTS = TALENTS.reduce((sum, t) => sum + t.maxPoints, 0);
+
 export function pointsSpent(points: TalentPoints): number {
   return Object.values(points).reduce((sum, p) => sum + (p ?? 0), 0);
 }
@@ -83,6 +86,7 @@ export interface TalentEffects {
   fireblastDamageMult: number;
   chainBlast: boolean;
   blastWave: boolean;
+  blastWaveCooldownSeconds: number;
   cauterizeHealPerKill: number;
   burningSkinDamage: number;
 }
@@ -103,6 +107,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     fireblastDamageMult: 1 + t.concussiveBlastDamagePerPoint * p('concussiveBlast'),
     chainBlast: p('chainBlast') > 0,
     blastWave: p('blastWave') > 0,
+    blastWaveCooldownSeconds: TUNING.blastWave.cooldownSeconds - t.quickWaveSecondsPerPoint * p('quickWave'),
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };

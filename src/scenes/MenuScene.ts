@@ -2,10 +2,9 @@ import Phaser from 'phaser';
 import { textureKeys } from '../config/art';
 import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
-import { TUNING } from '../config/tuning';
 import { isMapUnlocked } from '../logic/maps';
 import { levelInfo } from '../logic/progression';
-import { loadSave, loadTestMap, loadTestTalents, resetProgress, writeSave, writeTestMap } from '../logic/save';
+import { loadSave, loadTestMap, loadTestTalents, resetProgress, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
 import { pointsAvailable } from '../logic/talents';
 import { playArt } from './body';
 import { browserStore } from './storage';
@@ -50,7 +49,7 @@ export class MenuScene extends Phaser.Scene {
 
     const info = levelInfo(save.totalXp);
     const freePoints = TEST_MODE
-      ? pointsAvailable(TUNING.progression.maxLevel, loadTestTalents(store))
+      ? pointsAvailable(TEST_BUILD_LEVEL, loadTestTalents(store))
       : pointsAvailable(info.level, save.talents);
 
     // Map choice: ◀ ▶ through the unlocked maps (every map in test mode).

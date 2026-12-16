@@ -125,7 +125,7 @@ describe('test-mode talents', () => {
     expect(loadTestTalents(store)).toEqual({});
   });
 
-  it('may use every point of a level-30 character', () => {
+  it('may use every point of the tree, more than a level-30 character has', () => {
     const store = memoryStore();
     writeTestTalents(store, maxAllTalents());
     expect(loadTestTalents(store)).toEqual(maxAllTalents());

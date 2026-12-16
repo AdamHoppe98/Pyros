@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { TALENTS } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 import {
-  canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsSpent, refund, sanitizeTalents, spend, talentEffects,
+  canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsSpent, refund, sanitizeTalents, spend, talentEffects, TREE_POINTS,
   type TalentPoints,
 } from './talents';
 
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 29 points, as SPEC.md §6.2 says (exactly what level 30 gives)', () => {
-    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(29);
+  it('holds 32 points, as SPEC.md §6.2 says (3 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(32);
+    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(32);
   });
 
   it('has no two talents in the same slot', () => {
@@ -123,6 +124,7 @@ describe('talentEffects', () => {
     const e = talentEffects({});
     expect(e.maxHp).toBe(TUNING.player.maxHp);
     expect(e.greatFireballCooldownSeconds).toBe(TUNING.greatFireball.cooldownSeconds);
+    expect(e.blastWaveCooldownSeconds).toBe(TUNING.blastWave.cooldownSeconds);
     expect(e.greatFireballDamageMult).toBe(1);
     expect(e.autoAttackDamageMult).toBe(1);
     expect(e.fireblast).toBe(false);
@@ -134,8 +136,9 @@ describe('talentEffects', () => {
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3 });
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3, quickWave: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
+    expect(e.blastWaveCooldownSeconds).toBe(9);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);

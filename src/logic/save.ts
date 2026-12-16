@@ -1,9 +1,8 @@
 import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
 import { MAPS } from '../config/maps';
 import { TALENTS } from '../config/talentTree';
-import { TUNING } from '../config/tuning';
 import { levelInfo } from './progression';
-import { sanitizeTalents, type TalentPoints } from './talents';
+import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 
 // Persistent progress (SPEC.md §10). Stored as versioned JSON; bump SAVE_VERSION
 // and add a migration in `loadSave` whenever the shape changes.
@@ -92,7 +91,7 @@ export const TEST_TALENTS_KEY = 'pyros.testTalents';
 export function loadTestTalents(store: KeyValueStore): TalentPoints {
   try {
     const raw = store.getItem(TEST_TALENTS_KEY);
-    return raw ? sanitizeTalents(JSON.parse(raw), TUNING.progression.maxLevel) : maxAllTalents();
+    return raw ? sanitizeTalents(JSON.parse(raw), TEST_BUILD_LEVEL) : maxAllTalents();
   } catch {
     return maxAllTalents();
   }
@@ -106,7 +105,10 @@ export function writeTestTalents(store: KeyValueStore, points: TalentPoints): vo
   }
 }
 
-/** Every talent at its max. Fits exactly in a level-30 character's points. */
+/** Test mode's level: enough points for the whole tree, which holds more than level 30 gives. */
+export const TEST_BUILD_LEVEL = TREE_POINTS + 1;
+
+/** Every talent at its max. Fits exactly in the test build's points. */
 export function maxAllTalents(): TalentPoints {
   return Object.fromEntries(TALENTS.map((t) => [t.id, t.maxPoints]));
 }

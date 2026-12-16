@@ -9,6 +9,16 @@ const BOSS_BAR = { width: 520, height: 14, y: 106 };
 const ABILITY_BOX = { size: 58, gap: 14, bottom: 30 };
 const STATS = { x: 10, y: 10, w: 216, h: 144 };
 const LOW_CLOCK_SECONDS = 30;
+/** Grey box for an ability with no enemy in range. */
+const OUT_OF_RANGE_FILL = 0x3a3a40;
+
+export interface Ability {
+  key: string;
+  /** Goes from 0 (just used) to 1 (ready). */
+  ready: number;
+  /** False greys the box out: the ability needs a target and none is in range. */
+  inRange?: boolean;
+}
 
 /** Screen-space UI: countdown, boss bar, dash cooldown, stats and banners. */
 export class Hud {
@@ -49,8 +59,7 @@ export class Hud {
     mapName: string;
     level: number;
     runXp: number;
-    /** `ready` goes from 0 (just used) to 1 (ready). */
-    abilities: { key: string; ready: number }[];
+    abilities: Ability[];
   }): void {
     const low = state.clock < LOW_CLOCK_SECONDS;
     this.clock.setText(formatTime(state.clock)).setColor(low ? COLOR.danger : COLOR.text);
@@ -80,7 +89,7 @@ export class Hud {
   }
 
   /** A row of cooldown boxes, centred at the bottom. */
-  private drawAbilities(abilities: { key: string; ready: number }[]): void {
+  private drawAbilities(abilities: Ability[]): void {
     const { size, gap, bottom } = ABILITY_BOX;
     const { width, height } = this.scene.scale;
     const rowWidth = abilities.length * size + (abilities.length - 1) * gap;
@@ -88,10 +97,13 @@ export class Hud {
 
     abilities.forEach((ability, i) => {
       const x = (width - rowWidth) / 2 + i * (size + gap);
-      const ready = ability.ready >= 1;
-      drawPanel(this.bars, x, y, size, size, { fill: ready ? 0xc0581a : 0x3a1e10, edge: ready ? FILL.selectEdge : FILL.panelEdge });
+      // Greyed out: no enemy in range, so pressing it does nothing (SPEC.md §5).
+      const outOfRange = ability.inRange === false;
+      const ready = ability.ready >= 1 && !outOfRange;
+      const fill = outOfRange ? OUT_OF_RANGE_FILL : ready ? 0xc0581a : 0x3a1e10;
+      drawPanel(this.bars, x, y, size, size, { fill, edge: ready ? FILL.selectEdge : FILL.panelEdge });
       // Cooldown: a dark shade that shrinks from the top as the ability recharges.
-      if (!ready) this.bars.fillStyle(0x000000, 0.55).fillRect(x + 6, y + 6, size - 12, (size - 12) * (1 - ability.ready));
+      if (ability.ready < 1) this.bars.fillStyle(0x000000, 0.55).fillRect(x + 6, y + 6, size - 12, (size - 12) * (1 - ability.ready));
       this.abilityLabel(i)
         .setText(ability.key)
         .setFontSize(ability.key.length > 1 ? 13 : 22)

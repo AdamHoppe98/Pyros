@@ -99,23 +99,27 @@ export const TUNING = {
     aheadSpreadRadians: 0.7,
     maxAlive: 300,
   },
+  /** Boss rush (SPEC.md §4.1): boss 1 at once, each next boss right after the last one dies. */
   run: {
     startClockSeconds: 180,
-    firstBossAtSeconds: 120,
+    firstBossAtSeconds: 0,
     bossKillBonusSeconds: 180,
-    nextBossDelaySeconds: 120,
+    nextBossDelaySeconds: 0,
     bossCount: 3,
   },
   /** Talent values (SPEC.md §6.2). Per-point values multiply by points spent. */
   talents: {
     rowUnlockPoints: 3,
     quickFuseSecondsPerPoint: 1,
+    quickWaveSecondsPerPoint: 2,
     toughenedHpPerPoint: 10,
     flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
     concussiveBlastDamagePerPoint: 0.1,
     cauterizeHealPerPoint: 1,
+    /** Cauterize heals at most this often, so one Blast Wave into a crowd isn't a full heal. */
+    cauterizeCooldownSeconds: 1,
     burningSkinDamagePerPoint: 10,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,

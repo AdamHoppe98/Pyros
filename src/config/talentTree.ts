@@ -7,7 +7,7 @@ export type TalentId =
   | 'biggerBang' | 'fireblast' | 'hotterFlames'
   | 'twinFlame' | 'concussiveBlast' | 'cauterize'
   | 'blastWave' | 'chainBlast' | 'burningSkin'
-  | 'overcharge';
+  | 'overcharge' | 'quickWave';
 
 export interface TalentDef {
   id: TalentId;
@@ -42,7 +42,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'concussiveBlast', name: 'Concussive Blast', row: 2, col: 1, maxPoints: 3,
     description: `Fireblast +${pct(T.concussiveBlastDamagePerPoint)} damage per point.` },
   { id: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 3,
-    description: `Each kill heals ${T.cauterizeHealPerPoint} HP per point.` },
+    description: `A kill heals ${T.cauterizeHealPerPoint} HP per point, at most once every ${T.cauterizeCooldownSeconds} s.` },
 
   { id: 'blastWave', name: 'Blast Wave', row: 3, col: 0, maxPoints: 1,
     description: `New ability on F: a ring of fire out to ${TUNING.blastWave.radiusPx} px, ${TUNING.blastWave.damage} damage to everything it passes. ${TUNING.blastWave.cooldownSeconds} s cooldown.` },
@@ -53,6 +53,8 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
+  { id: 'quickWave', name: 'Quick Wave', row: 4, col: 1, maxPoints: 3,
+    description: `Blast Wave (F) cooldown −${T.quickWaveSecondsPerPoint} s per point.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

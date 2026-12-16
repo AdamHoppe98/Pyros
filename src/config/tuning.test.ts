@@ -44,7 +44,7 @@ describe('tuning', () => {
 
   it('the global cooldown is shorter than every spell cooldown', () => {
     const { globalCooldownSeconds } = TUNING.casting;
-    for (const cd of [TUNING.greatFireball.cooldownSeconds - 3 * TUNING.talents.quickFuseSecondsPerPoint, TUNING.fireblast.cooldownSeconds, TUNING.blastWave.cooldownSeconds]) {
+    for (const cd of [TUNING.greatFireball.cooldownSeconds - 3 * TUNING.talents.quickFuseSecondsPerPoint, TUNING.fireblast.cooldownSeconds, TUNING.blastWave.cooldownSeconds - 3 * TUNING.talents.quickWaveSecondsPerPoint]) {
       expect(globalCooldownSeconds).toBeLessThan(cd);
     }
   });

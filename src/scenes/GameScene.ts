@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MAPS, type MapDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
-import { runRulesFor, TEST_MODE } from '../config/testMode';
+import { TEST_MODE } from '../config/testMode';
 import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady } from '../logic/cooldown';
@@ -78,6 +78,7 @@ export class GameScene extends Phaser.Scene {
   private talents!: TalentEffects;
   private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
+  private lastCauterizeAt = 0;
   /** The Blast Wave ring while it's spreading: where it started, who it has hit, and its sprite. */
   private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
@@ -107,7 +108,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.run = createRun(runRulesFor(TUNING.run));
+    this.run = createRun(TUNING.run);
     this.spawnTimer = 0;
     this.spawnCarry = 0;
     this.nextChestAt = TUNING.chests.firstAtSeconds;
@@ -120,6 +121,7 @@ export class GameScene extends Phaser.Scene {
     this.actionUntil = 0;
     this.lastFireblastAt = -Infinity;
     this.lastBlastWaveAt = -Infinity;
+    this.lastCauterizeAt = -Infinity;
     this.wave = null;
     this.burnedAt = new WeakMap();
     this.facing = new Phaser.Math.Vector2(1, 0);
@@ -585,9 +587,10 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.FireballCast);
   }
 
-  /** Q: a big piercing fireball, auto-aimed like the normal one, or straight ahead when nothing is in range. */
+  /** Q: a big piercing fireball, auto-aimed like the normal one. Needs an enemy in range (SPEC.md §5). */
   private tryGreatFireball(now: number): void {
     if (!this.canCast(now) || !isReady(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) return;
+    if (!this.hasTargetWithin(TUNING.fireball.rangePx)) return; // nothing in range: keep the cooldown
     this.lastGreatFireballAt = now;
     this.lastCastAt = now;
     this.playAction('cast');
@@ -612,6 +615,11 @@ export class GameScene extends Phaser.Scene {
     orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
     if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
     this.events.emit(GameEvent.GreatFireballCast);
+  }
+
+  /** Is any enemy (boss or monster) within this range of the player? Greys out Q and E in the HUD. */
+  private hasTargetWithin(rangePx: number): boolean {
+    return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx) !== null;
   }
 
   /** Spells (Q, E, F) share a global cooldown so their animations never overlap. The dash doesn't. */
@@ -655,7 +663,7 @@ export class GameScene extends Phaser.Scene {
 
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
   private tryBlastWave(now: number): void {
-    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
+    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds)) return;
     this.lastBlastWaveAt = now;
     this.lastCastAt = now;
     this.playAction('blast');
@@ -708,9 +716,13 @@ export class GameScene extends Phaser.Scene {
     this.damageEnemy(enemy, damage);
   }
 
-  /** Cauterize: heal a little on every kill. */
+  /** Cauterize: a kill heals a little, at most once per cooldown. */
   private healOnKill(): void {
-    if (this.talents.cauterizeHealPerKill > 0) this.vitals = healBy(this.vitals, this.talents.cauterizeHealPerKill);
+    const now = this.time.now;
+    if (this.talents.cauterizeHealPerKill <= 0) return;
+    if (!isReady(now / 1000, this.lastCauterizeAt / 1000, TUNING.talents.cauterizeCooldownSeconds)) return;
+    this.lastCauterizeAt = now;
+    this.vitals = healBy(this.vitals, this.talents.cauterizeHealPerKill);
   }
 
   private damageEnemy(enemy: Phaser.Physics.Arcade.Sprite, amount: number): void {
@@ -922,12 +934,20 @@ export class GameScene extends Phaser.Scene {
       runXp: this.runXp,
       abilities: [
         { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
-        { key: 'Q', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) },
+        {
+          key: 'Q',
+          ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)),
+          inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
+        },
         ...(this.talents.fireblast
-          ? [{ key: 'E', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds)) }]
+          ? [{
+              key: 'E',
+              ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds)),
+              inRange: this.hasTargetWithin(TUNING.fireblast.rangePx),
+            }]
           : []),
         ...(this.talents.blastWave
-          ? [{ key: 'F', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) }]
+          ? [{ key: 'F', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds)) }]
           : []),
       ],
     });
