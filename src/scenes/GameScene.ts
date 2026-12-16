@@ -4,7 +4,7 @@ import { TUNING } from '../config/tuning';
 import { TEST_MODE } from '../config/testMode';
 import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
-import { cooldownProgress, isReady } from '../logic/cooldown';
+import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
 import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/health';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
@@ -936,18 +936,18 @@ export class GameScene extends Phaser.Scene {
         { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
         {
           key: 'Q',
-          ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)),
+          ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
           inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
         },
         ...(this.talents.fireblast
           ? [{
               key: 'E',
-              ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds)),
+              ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds), gcd),
               inRange: this.hasTargetWithin(TUNING.fireblast.rangePx),
             }]
           : []),
         ...(this.talents.blastWave
-          ? [{ key: 'F', ready: Math.min(gcd, cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds)) }]
+          ? [{ key: 'F', ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
           : []),
       ],
     });

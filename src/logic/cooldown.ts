@@ -8,3 +8,11 @@ export function isReady(now: number, lastUsed: number, cooldown: number): boolea
 export function cooldownProgress(now: number, lastUsed: number, cooldown: number): number {
   return Math.min(1, Math.max(0, (now - lastUsed) / cooldown));
 }
+
+/**
+ * What a spell's HUD box shows: its own cooldown while it recharges, otherwise the
+ * global cooldown. Casting another spell must not reset a recharging box (SPEC.md §5).
+ */
+export function spellBoxProgress(own: number, globalCooldown: number): number {
+  return own < 1 ? own : globalCooldown;
+}

@@ -208,7 +208,7 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
     Blast Wave and the dash never grey out.
 - **Casting (decided 2026-12-15):**
   - **Global cooldown of 0.5 s** shared by Q, E and F, so cast animations never overlap. The
-    dash is not on it, so you can always dodge. The HUD dims the spell boxes during it.
+    dash is not on it, so you can always dodge. The HUD dims the ready spell boxes during it; a spell that is still recharging keeps showing its own cooldown.
   - **Great Fireball (Q):** he pulls the flame to his chest, it swells, he throws it. The orb
     leaves on the throw, 0.15 s after the key press, aimed at that moment.
   - **Fireblast (E):** the same throw, quickly (its last two frames). The blast stays instant.
