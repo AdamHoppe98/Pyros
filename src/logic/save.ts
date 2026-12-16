@@ -1,6 +1,7 @@
 import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
 import { MAPS } from '../config/maps';
 import { TALENTS } from '../config/talentTree';
+import { DEFAULT_BINDINGS, sanitizeBindings, type KeyBindings } from './keybinds';
 import { levelInfo } from './progression';
 import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 
@@ -11,9 +12,10 @@ import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 // v2: + difficulty
 // v3: + talents
 // v4: + unlockedMap, selectedMap
+// v5: + keys (key bindings)
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveData {
   version: number;
@@ -26,6 +28,8 @@ export interface SaveData {
   unlockedMap: number;
   /** The map the next run is played on. Never above `unlockedMap`. */
   selectedMap: number;
+  /** Key bindings from the Controls screen. */
+  keys: KeyBindings;
 }
 
 /** The part of `localStorage` we use, so tests can pass a fake. */
@@ -35,7 +39,7 @@ export interface KeyValueStore {
 }
 
 export function defaultSave(): SaveData {
-  return { version: SAVE_VERSION, totalXp: 0, difficulty: { ...NORMAL_DIFFICULTY }, talents: {}, unlockedMap: 0, selectedMap: 0 };
+  return { version: SAVE_VERSION, totalXp: 0, difficulty: { ...NORMAL_DIFFICULTY }, talents: {}, unlockedMap: 0, selectedMap: 0, keys: { ...DEFAULT_BINDINGS } };
 }
 
 /** Never throws: missing, broken or unknown data gives a fresh save. */
@@ -47,14 +51,16 @@ export function loadSave(store: KeyValueStore): SaveData {
     if (typeof data !== 'object' || data === null) return defaultSave();
     const d = data as Record<string, unknown>;
 
-    if (d.version !== 1 && d.version !== 2 && d.version !== 3 && d.version !== 4) return defaultSave();
+    const version = d.version;
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1 || version > SAVE_VERSION) return defaultSave();
     if (!isValidXp(d.totalXp)) return defaultSave();
     // Older versions lack later fields; a broken field isn't worth losing XP over.
-    const difficulty = d.version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
-    const talents = d.version >= 3 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
-    const unlockedMap = d.version >= 4 ? validMap(d.unlockedMap) : 0;
-    const selectedMap = d.version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
-    return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap };
+    const difficulty = version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
+    const talents = version >= 3 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
+    const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
+    const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
+    const keys = version >= 5 ? sanitizeBindings(d.keys) : { ...DEFAULT_BINDINGS };
+    return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap, keys };
   } catch {
     return defaultSave();
   }
@@ -69,9 +75,9 @@ export function writeSave(store: KeyValueStore, data: SaveData): void {
   }
 }
 
-/** "Reset Progress": level, XP, talents and maps go back to the start; settings such as difficulty stay. */
+/** "Reset Progress": level, XP, talents and maps go back to the start; settings (difficulty, keys) stay. */
 export function resetProgress(save: SaveData): SaveData {
-  return { ...defaultSave(), difficulty: save.difficulty };
+  return { ...defaultSave(), difficulty: save.difficulty, keys: save.keys };
 }
 
 function validMap(value: unknown): number {

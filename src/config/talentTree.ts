@@ -27,7 +27,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export const TALENTS: readonly TalentDef[] = [
   { id: 'quickFuse', icon: 'quick-fuse', name: 'Quick Fuse', row: 0, col: 0, maxPoints: 3,
-    description: `Great Fireball (Q) cooldown −${T.quickFuseSecondsPerPoint} s per point.` },
+    description: `Great Fireball cooldown −${T.quickFuseSecondsPerPoint} s per point.` },
   { id: 'toughened', icon: 'toughened', name: 'Toughened', row: 0, col: 1, maxPoints: 3,
     description: `+${T.toughenedHpPerPoint} max HP per point.` },
   { id: 'flameGuard', icon: 'flame-guard', name: 'Flame Guard', row: 0, col: 2, maxPoints: 3,
@@ -36,7 +36,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'biggerBang', icon: 'bigger-bang', name: 'Bigger Bang', row: 1, col: 0, maxPoints: 3,
     description: `Great Fireball +${pct(T.biggerBangDamagePerPoint)} damage per point.` },
   { id: 'fireblast', icon: 'fireblast', name: 'Fireblast', row: 1, col: 1, maxPoints: 1,
-    description: `New ability on E: instant blast on one enemy within ${TUNING.fireblast.rangePx} px for ${TUNING.fireblast.damage} damage. Boss first. ${TUNING.fireblast.cooldownSeconds} s cooldown.` },
+    description: `New ability: instant blast on one enemy within ${TUNING.fireblast.rangePx} px for ${TUNING.fireblast.damage} damage. Boss first. ${TUNING.fireblast.cooldownSeconds} s cooldown.` },
   { id: 'hotterFlames', icon: 'hotter-flames', name: 'Hotter Flames', row: 1, col: 2, maxPoints: 3,
     description: `Auto-attack +${pct(T.hotterFlamesDamagePerPoint)} damage per point.` },
 
@@ -48,7 +48,7 @@ export const TALENTS: readonly TalentDef[] = [
     description: `A kill heals ${T.cauterizeHealPerPoint} HP per point, at most once every ${T.cauterizeCooldownSeconds} s.` },
 
   { id: 'blastWave', icon: 'blast-wave', name: 'Blast Wave', row: 3, col: 0, maxPoints: 1,
-    description: `New ability on F: a ring of fire out to ${TUNING.blastWave.radiusPx} px, ${TUNING.blastWave.damage} damage to everything it passes. ${TUNING.blastWave.cooldownSeconds} s cooldown.` },
+    description: `New ability: a ring of fire out to ${TUNING.blastWave.radiusPx} px, ${TUNING.blastWave.damage} damage to everything it passes. ${TUNING.blastWave.cooldownSeconds} s cooldown.` },
   { id: 'chainBlast', icon: 'chain-blast', name: 'Chain Blast', row: 3, col: 1, maxPoints: 1,
     description: 'Fireblast also hits the nearest other enemy.' },
   { id: 'burningSkin', icon: 'burning-skin', name: 'Burning Skin', row: 3, col: 2, maxPoints: 3,
@@ -57,7 +57,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 4, col: 1, maxPoints: 3,
-    description: `Blast Wave (F) cooldown −${T.quickWaveSecondsPerPoint} s per point.` },
+    description: `Blast Wave cooldown −${T.quickWaveSecondsPerPoint} s per point.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

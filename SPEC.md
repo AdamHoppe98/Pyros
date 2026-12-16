@@ -371,7 +371,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
    to bind it. A key that's already used swaps with the other action, so no key does two things
    and no action is left unbound. Esc cancels a rebind and stays fixed for pause and back.
    "Reset to defaults" restores WASD, Space, Q, E, F. The arrow keys keep working for moving
-   alongside the bound keys. The HUD shows the bound key on each ability. Saved on every change.
+   alongside the bound keys. Bindable: letters, digits, Space, Shift, Ctrl, Alt, Tab, Enter and
+   Backspace. The HUD shows the bound key on each ability, and the line of keys at the bottom of
+   the start screen follows the bindings (talent texts no longer name keys). Bindings are a setting,
+   so test mode uses the real ones. Saved on every change.
 4. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns with icons, player HP/shield).
 5. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 6. **Results** screen.
@@ -422,7 +425,7 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
 - Versioned format, so later changes can migrate old saves instead of wiping them.
-- A "Reset Progress" button with a confirm step. It clears level, XP and talents and keeps the difficulty settings.
+- A "Reset Progress" button with a confirm step. It clears level, XP, talents and maps and keeps the settings (difficulty and key bindings).
 
 ## 11. Art and assets
 

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { textureKeys } from '../config/art';
 import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
+import { keyLabel, type KeyBindings } from '../logic/keybinds';
 import { isMapUnlocked } from '../logic/maps';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, resetProgress, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
@@ -32,6 +33,13 @@ const SHOWCASE = {
   ringSeconds: 0.5,
 };
 
+/** The keys line at the bottom, from the player's bindings. */
+function controlsHint(k: KeyBindings): string {
+  const move = [k.up, k.left, k.down, k.right].map(keyLabel);
+  const moveText = move.every((m) => m.length === 1) ? move.join('') : move.join('/');
+  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.fireblast)} Fireblast · ${keyLabel(k.blastWave)} Blast Wave · ESC pause`;
+}
+
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -54,7 +62,7 @@ export class MenuScene extends Phaser.Scene {
     const cx = PANEL.x + PANEL.w / 2;
 
     this.add
-      .text(width / 2, height - 22, 'WASD move · SPACE dash · Q Great Fireball · E Fireblast · F Blast Wave · ESC pause', textStyle(16, COLOR.dim))
+      .text(width / 2, height - 22, controlsHint(save.keys), textStyle(16, COLOR.dim))
       .setOrigin(0.5);
 
     if (data.confirmReset) {
@@ -91,9 +99,10 @@ export class MenuScene extends Phaser.Scene {
         { label: mapName, onAdjust: open.length > 1 ? pickMap : undefined },
         { label: () => (freePoints > 0 ? `Talents  (${freePoints} to spend)` : 'Talents'), onSelect: () => this.scene.start('Talents') },
         { label: () => 'Difficulty', onSelect: () => this.scene.start('Difficulty') },
+        { label: () => 'Controls', onSelect: () => this.scene.start('Controls') },
         { label: () => 'Reset Progress', onSelect: () => this.scene.restart({ confirmReset: true }) },
       ],
-      { x: cx, y: PANEL.y + 58, spacing: 56, fontSize: 28, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
+      { x: cx, y: PANEL.y + 54, spacing: 47, fontSize: 26, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
     );
 
     // Level and XP in the panel's footer.

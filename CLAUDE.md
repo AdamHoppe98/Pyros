@@ -34,7 +34,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 ## Layout
 
 - `src/main.ts`: Phaser game config and the scene list
-- `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Difficulty, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
+- `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Talents / Difficulty / Controls, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
 - `src/scenes/ui/`: the shared screen kit: `theme.ts` (font Nunito bold, colours, `textStyle`; sizes go through `textStyle`/`fontPx`), `Panel.ts` (framed panels and bars), `Backdrop.ts` (the living background), `MenuList.ts` (keyboard-and-mouse menu with a highlight bar). New screens use these instead of their own styles.
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events

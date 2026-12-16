@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NORMAL_DIFFICULTY } from './difficulty';
+import { DEFAULT_BINDINGS, rebind } from './keybinds';
 import { defaultSave, loadSave, loadTestMap, loadTestTalents, maxAllTalents, resetProgress, SAVE_KEY, TEST_MAP_KEY, TEST_TALENTS_KEY, writeTestMap, writeTestTalents, SAVE_VERSION, writeSave, type KeyValueStore, type SaveData } from './save';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Record<string, string> } {
@@ -21,6 +22,7 @@ const sample: SaveData = {
   talents: { toughened: 3, fireblast: 1 },
   unlockedMap: 1,
   selectedMap: 1,
+  keys: rebind(DEFAULT_BINDINGS, 'dash', 'SHIFT'),
 };
 
 describe('save data', () => {
@@ -56,7 +58,21 @@ describe('save data', () => {
 
   it('upgrades a version 3 save, keeping talents, on map 1', () => {
     const v3 = { version: 3, totalXp: 1234, difficulty: sample.difficulty, talents: sample.talents };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v3) }))).toEqual({ ...v3, version: SAVE_VERSION, unlockedMap: 0, selectedMap: 0 });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v3) }))).toEqual({ ...v3, version: SAVE_VERSION, unlockedMap: 0, selectedMap: 0, keys: DEFAULT_BINDINGS });
+  });
+
+  it('upgrades a version 4 save, keeping its maps, with the default keys', () => {
+    const { keys: _, ...v4 } = { ...sample, version: 4 };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v4) }))).toEqual({ ...v4, version: SAVE_VERSION, keys: DEFAULT_BINDINGS });
+  });
+
+  it('resets only the keys when they are broken', () => {
+    const raw = JSON.stringify({ ...sample, keys: { ...sample.keys, dash: 'ESC' } });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ ...sample, keys: DEFAULT_BINDINGS });
+  });
+
+  it('keeps the key bindings on Reset Progress (they are a setting)', () => {
+    expect(resetProgress(sample).keys).toEqual(sample.keys);
   });
 
   it('never selects a map that is not unlocked', () => {
@@ -99,8 +115,8 @@ describe('save data', () => {
     expect(() => writeSave(broken, defaultSave())).not.toThrow();
   });
 
-  it('reset clears XP, talents and maps but keeps the difficulty settings', () => {
-    expect(resetProgress(sample)).toEqual({ ...defaultSave(), difficulty: sample.difficulty });
+  it('reset clears XP, talents and maps but keeps the settings (difficulty, keys)', () => {
+    expect(resetProgress(sample)).toEqual({ ...defaultSave(), difficulty: sample.difficulty, keys: sample.keys });
     expect(resetProgress(sample).talents).toEqual({});
   });
 });

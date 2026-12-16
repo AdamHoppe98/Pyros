@@ -11,6 +11,7 @@ import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type 
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { handPoint } from '../logic/hand';
+import { DEFAULT_BINDINGS, keyLabel, type Action, type KeyBindings } from '../logic/keybinds';
 import { nextMapAfter, unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
 import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
@@ -33,7 +34,8 @@ import { centerCircle, playArt } from './body';
 import { COLOR, textStyle } from './ui/theme';
 import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
 
-type Keys = Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd' | 'space' | 'q' | 'e' | 'f', Phaser.Input.Keyboard.Key>;
+/** The arrow keys always move; every other key comes from the player's bindings (SPEC.md §8, Controls). */
+type Keys = Record<'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | Action, Phaser.Input.Keyboard.Key>;
 
 /**
  * Just below the mage's feet. He's 48 px tall and centred on his hitbox (art files have empty
@@ -59,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   private greatFireballs!: Phaser.Physics.Arcade.Group;
   private chests!: Phaser.Physics.Arcade.Group;
   private keys!: Keys;
+  private bindings: KeyBindings = DEFAULT_BINDINGS;
   private hpBar!: Phaser.GameObjects.Graphics;
   private telegraphs!: Phaser.GameObjects.Graphics;
   private hud!: Hud;
@@ -132,6 +135,7 @@ export class GameScene extends Phaser.Scene {
     this.kills = 0;
     this.runXp = 0;
     const save = loadSave(browserStore());
+    this.bindings = save.keys;
     this.level = levelInfo(save.totalXp).level;
     this.difficulty = resolveDifficulty(save.difficulty);
     // Test mode can play any map (chosen on the start screen, stored apart from the save).
@@ -213,13 +217,13 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
 
     this.keys = this.input.keyboard!.addKeys({
-      up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D', space: 'SPACE', q: 'Q', e: 'E', f: 'F',
+      arrowUp: 'UP', arrowDown: 'DOWN', arrowLeft: 'LEFT', arrowRight: 'RIGHT', ...this.bindings,
     }) as Keys;
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
-    this.keys.space.on('down', () => this.tryDash(this.time.now));
-    this.keys.q.on('down', () => this.tryGreatFireball(this.time.now));
-    this.keys.e.on('down', () => this.tryFireblast(this.time.now));
-    this.keys.f.on('down', () => this.tryBlastWave(this.time.now));
+    this.keys.dash.on('down', () => this.tryDash(this.time.now));
+    this.keys.greatFireball.on('down', () => this.tryGreatFireball(this.time.now));
+    this.keys.fireblast.on('down', () => this.tryFireblast(this.time.now));
+    this.keys.blastWave.on('down', () => this.tryBlastWave(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -263,8 +267,8 @@ export class GameScene extends Phaser.Scene {
   private movePlayer(now: number): void {
     const k = this.keys;
     const input = new Phaser.Math.Vector2(
-      Number(k.right.isDown || k.d.isDown) - Number(k.left.isDown || k.a.isDown),
-      Number(k.down.isDown || k.s.isDown) - Number(k.up.isDown || k.w.isDown),
+      Number(k.arrowRight.isDown || k.right.isDown) - Number(k.arrowLeft.isDown || k.left.isDown),
+      Number(k.arrowDown.isDown || k.down.isDown) - Number(k.arrowUp.isDown || k.up.isDown),
     ).normalize();
     if (input.lengthSq() > 0) this.facing = input.clone();
 
@@ -1000,21 +1004,21 @@ export class GameScene extends Phaser.Scene {
       level: this.level,
       runXp: this.runXp,
       abilities: [
-        { key: 'SPACE', icon: textureKeys.icon('flame-dash'), ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
+        { key: keyLabel(this.bindings.dash), icon: textureKeys.icon('flame-dash'), ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
         {
-          key: 'Q', icon: textureKeys.icon('great-fireball'),
+          key: keyLabel(this.bindings.greatFireball), icon: textureKeys.icon('great-fireball'),
           ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
           inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
         },
         ...(this.talents.fireblast
           ? [{
-              key: 'E', icon: textureKeys.icon('fireblast'),
+              key: keyLabel(this.bindings.fireblast), icon: textureKeys.icon('fireblast'),
               ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds), gcd),
               inRange: this.hasTargetWithin(TUNING.fireblast.rangePx),
             }]
           : []),
         ...(this.talents.blastWave
-          ? [{ key: 'F', icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
+          ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
           : []),
       ],
     });
