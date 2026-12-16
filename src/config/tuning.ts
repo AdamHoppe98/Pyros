@@ -66,9 +66,10 @@ export const TUNING = {
     burstDamage: 20,
   },
   chests: {
-    firstAtSeconds: 30,
-    intervalSeconds: 60,
-    maxOnMap: 3,
+    /** Twice as often since Cauterize was nerfed (user, 2026-12-16; was 0:30, then every 60 s, at most 3). */
+    firstAtSeconds: 15,
+    intervalSeconds: 30,
+    maxOnMap: 4,
     heal: 30,
     shield: 30,
     xp: 15,

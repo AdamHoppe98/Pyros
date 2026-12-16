@@ -116,8 +116,9 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 
 - Give **HP + shield + XP** when you walk into them.
 - A chest gives **+30 HP** (up to max), **+30 shield** and **+15 XP**.
-- The first chest appears at 0:30, then one every 60 s, 500–1100 px away from you so you
-  have to go and get it, at most 3 on the map. A gold arrow at the screen edge points to
+- The first chest appears at **0:15**, then **one every 30 s**, 500–1100 px away from you so you
+  have to go and get it, **at most 4** on the map (doubled on 2026-12-16 at the user's request,
+  since Cauterize was nerfed; was 0:30, every 60 s, at most 3). A gold arrow at the screen edge points to
   each one that's off-screen. Each boss drops a chest where it dies.
 - **Shield** absorbs damage before HP and shows as a blue bar just above the HP bar.
   It doesn't decay and is capped at **50% of max HP** (changed 2026-12-15, so chests plus
