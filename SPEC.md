@@ -338,14 +338,11 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   and the mage stands on the left in his glow. "PYROS" is a pixel-art logo in fire colours.
 - Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
   it, a ▶ marker, and brighter text.
-- **Pixel font everywhere** (Tiny5, OFL licence, bundled so it works offline), the HUD too. Pixelify Sans was tried first and dropped: its B, 5, E and "fi" read as G, S, € and A.
-- **Font under review (2026-12-16):** the user finds Tiny5 hard to read. We try a few
-  candidates side by side in the real screens with a dev-only switch (`?font=<key>`,
-  `src/scenes/ui/fonts.ts`), then the user picks. Candidates (all OFL, from Fontsource, bundled):
-  `jersey10` (Jersey 10), `vt323` (VT323), `dotgothic16` (DotGothic16), `silkscreen` (Silkscreen),
-  `pressstart` (Press Start 2P), and the non-pixel `nunito` (Nunito bold). Each has a size factor
-  so it reads about as large as Tiny5. Requirements: free licence, bundled, clear B/8, 5/S, 0/O,
-  readable at the HUD's size. Until the user picks, Tiny5 stays; then the other fonts are removed.
+- **Font: Nunito bold everywhere** (OFL licence, bundled so it works offline), the HUD too.
+  Chosen by the user on 2026-12-16 after a side-by-side trial in the real screens: the pixel font
+  Tiny5 was hard to read. Also tried: Jersey 10, VT323, DotGothic16, Silkscreen, Press Start 2P.
+  Nunito is not a pixel font; the logo and all art stay pixel art. (Before Tiny5, Pixelify Sans
+  was dropped: its B, 5, E and "fi" read as G, S, € and A.)
 - **Talent screen:** talents as framed cards. Points shown as pips (●●○), abilities (1-point
   talents) with a gold frame, locked rows clearly marked with what opens them, and descriptions in a
   hover tooltip (was a description panel at the bottom until 2026-12-16).

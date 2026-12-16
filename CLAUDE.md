@@ -26,7 +26,6 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 
 - `npm run dev`: start the dev server (http://localhost:5173)
   - Add `?art` to see every sprite and animation in a gallery (dev only).
-  - Add `?font=<key>` to try another font in every screen (dev only, keys in `src/scenes/ui/fonts.ts`). New text sizes go through `textStyle`/`fontPx` so each font's size factor applies.
   - Add `?test` to the URL for test mode: every map is open (dev only, `src/config/testMode.ts`). Bosses come at once in every run anyway (boss rush). Test mode plays a separate talent build with enough points for the whole tree (edit it on the talent screen, "Max all" fills it), stored under `pyros.testTalents` so the real save is never touched. A fresh test build starts maxed, so new abilities are available in test mode by default; abilities always follow the build.
 - `npm test`: run the logic tests once (`npm run test:watch` to watch)
 - `npm run typecheck`: type-check without building
@@ -36,7 +35,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 
 - `src/main.ts`: Phaser game config and the scene list
 - `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Difficulty, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
-- `src/scenes/ui/`: the shared screen kit: `theme.ts` (pixel font Tiny5, colours, `textStyle`), `Panel.ts` (framed panels and bars), `Backdrop.ts` (the living background), `MenuList.ts` (keyboard-and-mouse menu with a highlight bar). New screens use these instead of their own styles.
+- `src/scenes/ui/`: the shared screen kit: `theme.ts` (font Nunito bold, colours, `textStyle`; sizes go through `textStyle`/`fontPx`), `Panel.ts` (framed panels and bars), `Backdrop.ts` (the living background), `MenuList.ts` (keyboard-and-mouse menu with a highlight bar). New screens use these instead of their own styles.
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module

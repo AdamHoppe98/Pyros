@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import '@fontsource/nunito/700.css';
 import { ArtGallery } from './scenes/ArtGallery';
 import { BootScene } from './scenes/BootScene';
 import { DifficultyScene } from './scenes/DifficultyScene';
@@ -7,10 +8,9 @@ import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ResultsScene } from './scenes/ResultsScene';
 import { TalentScene } from './scenes/TalentScene';
-import { loadFont } from './scenes/ui/fonts';
 
 // Phaser draws text onto canvases, so the font must be loaded before the first screen.
-await loadFont();
+await document.fonts.load('bold 16px "Nunito"').catch(() => {});
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

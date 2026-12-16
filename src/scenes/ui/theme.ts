@@ -1,13 +1,15 @@
 import type Phaser from 'phaser';
-import { FONT_CHOICE } from './fonts';
 
-// One look for every screen (SPEC.md §8, M6c): pixel font, warm dark panels, fire accents.
+// One look for every screen (SPEC.md §8): Nunito bold, warm dark panels, fire accents.
 
-export const FONT = `"${FONT_CHOICE.family}", monospace`;
+export const FONT = '"Nunito", sans-serif';
+const FONT_WEIGHT = 'bold';
+/** Sizes in the scenes were tuned for the old pixel font; this keeps Nunito at the same visual size. */
+const FONT_SCALE = 0.95;
 
-/** A nominal text size in pixels for the current font (sizes are tuned for Tiny5). */
+/** A nominal text size in pixels, scaled for the font. */
 export function fontPx(size: number): number {
-  return Math.round(size * FONT_CHOICE.scale);
+  return Math.round(size * FONT_SCALE);
 }
 
 export const COLOR = {
@@ -36,5 +38,5 @@ export const FILL = {
 
 /** Text style with a dark outline, so it reads over the moving background. */
 export function textStyle(size: number, color: string = COLOR.text, extra: Phaser.Types.GameObjects.Text.TextStyle = {}): Phaser.Types.GameObjects.Text.TextStyle {
-  return { fontFamily: FONT, fontSize: `${fontPx(size)}px`, fontStyle: FONT_CHOICE.fontStyle ?? '', color, stroke: '#0a0605', strokeThickness: Math.max(2, Math.round(size / 7)), ...extra };
+  return { fontFamily: FONT, fontSize: `${fontPx(size)}px`, fontStyle: FONT_WEIGHT, color, stroke: '#0a0605', strokeThickness: Math.max(2, Math.round(size / 7)), ...extra };
 }
