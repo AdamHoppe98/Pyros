@@ -1,6 +1,8 @@
 # Pyros — Game Spec
 
-Status: **v1.0, approved.** M0 to M6a (interim art) and M6c (screens) are done.
+Status: **v1.1.** M0 to M6a (interim art) and M6c (screens) are done. v1.1 (2026-12-16)
+adds the user's playtest notes: boss-rush runs, talent changes, icons, key binds, a font
+review (milestone M6d).
 Items marked **[PROPOSAL]** are my defaults. Change them if they're wrong.
 Section 14 lists the open questions.
 
@@ -8,16 +10,17 @@ Section 14 lists the open questions.
 
 Pyros is a 2D top-down survival action game in the browser. You play a hunched,
 half-burnt fire mage with flaming hands. Monsters flood a large arena and your
-fireballs fire on their own while you move and trigger fire abilities. A countdown
-clock is your lifeline: it starts at 3:00, and the only way to get more time is to
-kill bosses. Kill the third boss and you win the run. Let the clock or your HP hit
+fireballs fire on their own while you move and trigger fire abilities. Every map is a
+boss fight: the first boss is there from the start, and the next one comes as soon as
+the last one dies. A countdown clock is your lifeline: it starts at 3:00, and the only
+way to get more time is to kill bosses. Kill the third boss and you win the run. Let the clock or your HP hit
 zero and you lose. XP from each run carries over. It raises your permanent level,
 and each level gives a talent point for the talent tree. That tree is the only way
 your mage gets stronger.
 
 ## 2. Design pillars
 
-1. **Pressure from the clock.** You can't play it safe, because the timer forces you to hunt bosses.
+1. **Pressure from the clock, fun boss fights.** There's no waiting for bosses: a run is three boss fights back to back, with monsters flooding in the whole time, and the timer means you can't play it safe.
 2. **Dodge and fight at the same time.** Basic attacks are automatic, so your attention goes to positioning, dodging boss attacks and timing abilities.
 3. **Every run counts.** You always walk away with XP, even from a loss.
 4. **The talent tree is the build.** Choices in the tree change how the mage plays, not just how big the numbers are.
@@ -42,17 +45,27 @@ unit-tested without rendering anything. Phaser scenes read and call into that lo
 
 ### 4.1 Clock and bosses
 
+**Boss rush (changed 2026-12-16, user's request).** What used to be test mode's timing is now
+how every run works. Waiting two minutes for a boss felt long and pointless, and this lets
+us focus on making the boss fights fun.
+
 - The countdown starts at **3:00**.
-- **Boss 1** spawns **2:00** into the run, when 1:00 is left on the clock.
+- **Boss 1 spawns at once**, when the run starts.
 - Killing a boss **adds 3:00** to the countdown.
-- The next boss spawns **2:00 after the previous boss dies**. There is never more than one boss alive.
+- The next boss spawns **right after the previous boss dies** (delay **0 s [PROPOSAL]**, in
+  tuning; a few seconds of breather can be added if back-to-back feels too abrupt).
+  There is never more than one boss alive.
+- Regular monsters spawn from the start and keep coming during every boss fight (§4.2).
 - **Killing Boss 3 wins the run.**
-- The clock keeps ticking during boss fights. **[PROPOSAL]**
+- The clock keeps ticking during boss fights.
 - **Clock reaches 0:00 → run lost.** Player HP reaches 0 → run lost.
 
-Example: you kill Boss 1 at 2:40. The clock had 0:20 left and goes up to 3:20.
-Boss 2 spawns at 4:40, when 1:20 is left. A fast player builds up a time buffer.
-A slow player runs out of time.
+Example: you kill Boss 1 at 2:10. The clock had 0:50 left and goes up to 3:50, and
+Boss 2 spawns right away. A fast player builds up a time buffer. A slow player runs out of time.
+
+Before 2026-12-16 boss 1 came at 2:00 and each next boss 2:00 after the last kill. The monster
+schedule (imps from 0:45, brutes from 1:30, HP +6% a minute) still runs on run time.
+Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhythm (§14).
 
 ### 4.2 Regular monsters
 
@@ -126,7 +139,7 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
   the menu says which win opens the next map. The choice is saved. The map name shows in the
   HUD and on the results screen, which also announces a newly unlocked map.
 - Test mode (`?test`) has every map unlocked. Its map choice is stored apart from the real save,
-  and winning in test mode doesn't unlock real maps (test mode's instant bosses would make it free).
+  and winning in test mode doesn't unlock real maps (its maxed talent build would make it free).
 - The run works the same on every map: clock, 3 bosses, the third one wins. Chests too.
 
 **What changes per map**
@@ -184,9 +197,15 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 - **Abilities:** fire on hotkeys and have cooldowns. They're unlocked through the talent tree's 1-cost nodes.
   - You start with two abilities:
     - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
-    - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball, or straight ahead when nothing is in range. It exists so a level-1 player can clear a path and win a run.
+    - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball (550 px range). It exists so a level-1 player can clear a path and win a run.
   - Talent abilities: **Fireblast on E**, **Blast Wave on F** (§6.2). R stays free for later.
+  - The keys above are the defaults; players can rebind them (§8, Controls).
   - Cooldowns are shown in a HUD bar.
+  - **Out of range (2026-12-16, user's request):** an ability that needs a target is **greyed out
+    in the HUD while no enemy is within its range**: Great Fireball (550 px) and Fireblast (300 px).
+    Pressing it then does nothing and costs no cooldown. **[PROPOSAL]** Great Fireball no longer
+    flies straight ahead with nothing in range, so grey always means "won't fire".
+    Blast Wave and the dash never grey out.
 - **Casting (decided 2026-12-15):**
   - **Global cooldown of 0.5 s** shared by Q, E and F, so cast animations never overlap. The
     dash is not on it, so you can always dodge. The HUD dims the spell boxes during it.
@@ -216,8 +235,8 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
   0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst). A sheet with fewer frames still works: missing
   animations show the idle frame.
-- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal per kill, §6.2).
-- **Pause:** Esc.
+- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal on a kill, at most once a second, §6.2).
+- **Pause:** Esc (fixed, not rebindable).
 
 ## 6. Progression (persistent, across runs)
 
@@ -248,9 +267,12 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   **1-point node** is an ability or a strong passive.
 - Spending **3 points in a row** (split any way) unlocks the next row.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
-- The tree holds **29 points** (with Cauterize filling row 3), exactly what level 30 gives.
-  That's accepted for now: at max level you own the whole tree. The tree will grow (more rows or a higher max level) as content arrives.
-- **Test mode** (`?test`) has its own talent build with all 29 points (a level-30 character) and
+- The tree holds **32 points** since Quick Wave was added (2026-12-16); level 30 gives 29. So at
+  max level you can't own the whole tree and have to leave 3 points out. Whether to raise the max
+  level instead is open (§14).
+- **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
+  middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
+- **Test mode** (`?test`) has its own talent build with enough points for the whole tree and
   a "Max all" button on the talent screen. A fresh test build starts with the whole tree maxed,
   so every ability is there; take points out to test a specific build. Abilities follow the
   build exactly, also in test mode. It's stored apart from the real save (`pyros.testTalents`),
@@ -262,9 +284,9 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Fireblast** (1): new ability on **E** | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Concussive Blast** (3): Fireblast +10% damage per point | **Cauterize** (3): each kill heals 1 HP per point |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Concussive Blast** (3): Fireblast +10% damage per point | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
 | 4 | **Blast Wave** (1): new ability on **F** | **Chain Blast** (1): Fireblast also hits one more enemy | **Burning Skin** (3): monsters touching you take 10 damage per point |
-| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | *(empty, filled later)* | *(empty, filled later)* |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Quick Wave** [P name] (3): Blast Wave cooldown −2 s per point (15 → 9 s) | *(empty, filled later)* |
 
 **Abilities and effects in detail**
 - **Fireblast (E):** instant blast on one enemy within **300 px [P]**, no projectile to dodge.
@@ -280,13 +302,16 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   target. While a boss is in range the main shot still goes to the boss, so the second shot
   keeps the imps in check.
 - **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
-- **Cauterize:** heals 1 HP per point for every kill, up to max HP. This is the only
+- **Cauterize:** a kill heals 1 HP per point, up to max HP, **at most once per second**
+  (nerfed 2026-12-16: it was too strong, since a Blast Wave into a crowd healed you for every kill).
+  So 3 points heal at most 3 HP a second, and only while you keep killing. This is the only
   healing outside chests.
+- **Quick Wave:** Blast Wave's cooldown drops by 2 s per point, 15 → 9 s at 3 points (user, 2026-12-16).
 - **Burning Skin:** a monster touching you takes 10 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
-**Not decided yet:** the two empty row-5 slots. We leave them empty until the tree has been played.
+**Not decided yet:** the last empty row-5 slot. We leave it empty until the tree has been played.
 
 ## 7. Battlefield
 
@@ -296,11 +321,17 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 
 ## 8. Screens
 
-1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Difficulty, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
-2. **Talent tree screen:** the tree as a grid. Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. The selected talent's description and what you can do with it show at the bottom. Saved on every change.
-3. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns, player HP/shield).
-4. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
-5. **Results** screen.
+1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
+2. **Talent tree screen:** the tree as rows of cards, each row centred (§6.2). Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. **A talent's description shows as a tooltip** next to its card when the mouse hovers it (user, 2026-12-16, replacing the panel at the bottom). With the keyboard, the tooltip follows the selected card. It says what the talent does, its points, and why it's locked if it is. Saved on every change.
+3. **Controls screen** (new 2026-12-16, user's request): one row per action (move up, down, left,
+   right, Flame Dash, Great Fireball, Fireblast, Blast Wave) with its key. Pick a row, press a key
+   to bind it. A key that's already used swaps with the other action, so no key does two things
+   and no action is left unbound. Esc cancels a rebind and stays fixed for pause and back.
+   "Reset to defaults" restores WASD, Space, Q, E, F. The arrow keys keep working for moving
+   alongside the bound keys. The HUD shows the bound key on each ability. Saved on every change.
+4. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns with icons, player HP/shield).
+5. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
+6. **Results** screen.
 
 **Look of all screens (M6c, decided with the user 2026-12-15):**
 - **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
@@ -308,9 +339,15 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
   it, a ▶ marker, and brighter text.
 - **Pixel font everywhere** (Tiny5, OFL licence, bundled so it works offline), the HUD too. Pixelify Sans was tried first and dropped: its B, 5, E and "fi" read as G, S, € and A.
+- **Font under review (2026-12-16):** the user finds Tiny5 hard to read. We try a few
+  candidates side by side in the real screens with a dev-only switch (`?font=<name>`), then the
+  user picks. Candidates [P]: m6x11 or m5x7 (Daniel Linssen, free), Silkscreen, Jersey 10,
+  VT323, and a non-pixel option for long text (e.g. the logo and titles stay pixel, descriptions
+  use a clean sans). Requirements: free licence, bundled, clear B/8, 5/S, 0/O, readable at the
+  HUD's size. Until the user picks, Tiny5 stays.
 - **Talent screen:** talents as framed cards. Points shown as pips (●●○), abilities (1-point
-  talents) with a gold frame, locked rows clearly marked with what opens them, and a larger
-  description panel.
+  talents) with a gold frame, locked rows clearly marked with what opens them, and descriptions in a
+  hover tooltip (was a description panel at the bottom until 2026-12-16).
 - **Difficulty screen:** each setting shows its step as pips, and the XP multiplier is shown large.
 - **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
   large type (no breakdown of map or difficulty bonuses; only "50% kept on a loss" after a loss), then an **animated XP bar**: it starts where you were, fills with what you gained,
@@ -335,7 +372,9 @@ difficulty screen itself, not in the start menu or on the results screen (user's
 
 ## 10. Save data
 
-- Stored in `localStorage`: lifetime XP, difficulty settings, spent talent points (save version 3), and from M5d the highest unlocked map and the chosen map (version 4). Best results come later.
+- Stored in `localStorage`: lifetime XP, difficulty settings, spent talent points (save version 3), and from M5d the highest unlocked map and the chosen map (version 4), and from M6d the key bindings (version 5; older saves get the defaults). Best results come later.
+- Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
+  action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
 - Versioned format, so later changes can migrate old saves instead of wiping them.
 - A "Reset Progress" button with a confirm step. It clears level, XP and talents and keeps the difficulty settings.
@@ -377,6 +416,13 @@ How to get *good* assets (no quick fixes):
 - **Bosses** use three body templates (beast, caster, king) in each boss's colour.
 - **Each map scatters its own decorations** on the ground (not solid): bones, rocks and embers;
   reeds, puddles and mushrooms; crystals, skulls and lava cracks.
+- **Icons (2026-12-16, user's request):** every ability and every talent gets an icon, shown in
+  the HUD's cooldown boxes and on the talent cards. **16×16 art [P]**, shown at 2× or 3×, through
+  the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
+  one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
+  for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
+  icon**: the 4 abilities (Flame Dash, Great Fireball, Fireblast, Blast Wave) and the 14 talents.
+  Ability talents (Fireblast, Blast Wave) use the same icon as the ability.
 - **The hero** is decided later. Once the main pack sets the style, he's commissioned to match
   it, or a fitting character is found. Until then the interim mage stays.
 
@@ -402,6 +448,7 @@ Each one ends with something you can play.
 | M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
 | M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
+| M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, icons (prompts and interim art), Controls screen with key binds, font chosen |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
@@ -410,6 +457,11 @@ Each one ends with something you can play.
 1. **Runs may feel repetitive.** You chose no power-ups during a run, so every run plays much the same until your talents change. Chest and boss variety helps. If runs feel stale after M3 playtesting, should we revisit this?
 2. **XP on loss:** is 50% right?
 3. **Chest spawning:** a timed spawn plus a boss drop. Is that OK?
+4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
+   monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
+   the XP curve or boss XP after playtests?
+5. **Tree vs max level:** the tree holds 32 points, level 30 gives 29. Keep it as a choice
+   (leave 3 points out), or raise the max level?
 
 ## 15. Out of scope (for now)
 
