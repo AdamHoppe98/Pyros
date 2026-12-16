@@ -1,4 +1,5 @@
-import { circleGrid, mirror, outline, recolor, replaceRows, shade, shiftRight, swapChars, type PixelArt } from './pixel';
+import type { BossExtra, BossLook, BossModel } from '../config/maps';
+import { circleGrid, layer, mirror, outline, replaceRows, shade, shiftRight, swapChars, type PixelArt } from './pixel';
 
 // Interim pixel art (SPEC.md §11, M6a), drawn as text. Shown at 2× (bosses 2× or 3×).
 // Real art from packs replaces these through src/config/art.ts.
@@ -251,9 +252,7 @@ export const BLOATER: PixelArt = {
   frames: [BLOATER_A, swapChars(BLOATER_A, { v: 'P', P: 'v' })],
 };
 
-// ── Bosses: three body templates, recoloured per boss ──
-
-export type BossLook = 'beast' | 'caster' | 'king';
+// ── Bosses: shared models, recoloured per boss, with optional extras on top (SPEC.md §4.6) ──
 
 const BEAST = mirror([
   '................',
@@ -360,19 +359,59 @@ const KING = mirror([
   '....kkkkk...kkkk',
 ]);
 
-const BOSS_TEMPLATES: Record<BossLook, string[]> = { beast: BEAST, caster: CASTER, king: KING };
+const BOSS_MODEL_ART: Record<BossModel, string[]> = { beast: BEAST, caster: CASTER, king: KING };
 
-/** A boss sprite in the boss's colour. Frame 1 makes the eyes and orb pulse. */
-export function bossArt(look: BossLook, color: number): PixelArt {
-  const body = BOSS_TEMPLATES[look];
-  const base: PixelArt = {
+/**
+ * Extras, drawn over the model from its top-left corner (`.` is see-through). Each has two
+ * frames for the idle pulse. They use the boss palette plus fire (r, F, f) and egg (g, v, V) colours.
+ */
+const FLAME_CROWN = mirror([
+  '..........F..r.f',
+  '.........rFr.FrF',
+  '.........kfFkrFf',
+  '.........khhhhhh',
+]);
+
+const EGG_SACS = mirror([
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '................',
+  '.kkk............',
+  'kgggk.kk........',
+  'kgvgkkggk.......',
+  'kgggkgggk.......',
+  '.kkkkgvgk.......',
+  '....kkkk........',
+]);
+
+const BOSS_EXTRA_ART: Record<BossExtra, [string[], string[]]> = {
+  flameCrown: [FLAME_CROWN, swapChars(FLAME_CROWN, { F: 'f', f: 'F' })],
+  eggSacs: [EGG_SACS, swapChars(EGG_SACS, { v: 'V' })],
+};
+
+/** A boss sprite: its model in its colours, extras on top. Frame 1 makes the eyes and orb pulse. */
+export function bossArt(look: BossLook): PixelArt {
+  const body = BOSS_MODEL_ART[look.model];
+  let frames = [body, swapChars(body, { e: 'o', o: 'e' })];
+  for (const extra of look.extras ?? []) {
+    const [a, b] = BOSS_EXTRA_ART[extra];
+    frames = [layer(frames[0]!, a), layer(frames[1]!, b)];
+  }
+  const main = look.main;
+  return {
     palette: {
-      k: 0x0c0806, m: 0, M: 0, d: 0, o: 0,
-      e: 0xffe060, a: 0xd4a63a, h: 0xf0e6c8, x: 0x1a0a0a, w: 0xf0e6c8,
+      k: 0x0c0806, m: main, M: shade(main, 0.3), d: shade(main, -0.45), o: shade(main, 0.65),
+      e: look.glow ?? 0xffe060, a: look.accent ?? 0xd4a63a, h: 0xf0e6c8, x: 0x1a0a0a, w: 0xf0e6c8,
+      r: 0xd0381a, F: 0xff8a1a, f: 0xfff0a0,
+      g: 0xe8d8a0, v: 0xb07040, V: 0xff9a50,
     },
-    frames: [body, swapChars(body, { e: 'o', o: 'e' })],
+    frames,
   };
-  return recolor(base, { m: color, M: shade(color, 0.3), d: shade(color, -0.45), o: shade(color, 0.65) });
 }
 
 // ── Projectiles and effects ──

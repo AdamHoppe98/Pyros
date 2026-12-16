@@ -56,12 +56,6 @@ export const textureKeys = {
   ember: 'ember',
 };
 
-/** Which boss template each boss uses, by map then boss. */
-const BOSS_LOOKS: readonly (readonly S.BossLook[])[] = [
-  ['beast', 'caster', 'king'],
-  ['beast', 'beast', 'caster'],
-  ['beast', 'caster', 'king'],
-];
 
 /** One ground texture per map: 8×8 tiles of 16 art pixels, picked from seeded variants. */
 function groundArt(mapIndex: number): PixelArt {
@@ -106,7 +100,7 @@ export const ART: readonly ArtEntry[] = [
     map.bosses.map((boss, i) => ({
       key: textureKeys.boss(m, i),
       // Bigger bosses get bigger pixels so the art roughly fills their hitbox.
-      pixel: { art: S.bossArt(BOSS_LOOKS[m]![i]!, boss.color), pixelSize: boss.radius >= 40 ? 3 : 2 },
+      pixel: { art: S.bossArt(boss.look), pixelSize: boss.radius >= 40 ? 3 : 2 },
       anims: [loop('idle', [0, 1], 2)],
     })),
   ),

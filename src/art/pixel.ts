@@ -33,6 +33,15 @@ export function mirror(half: string[]): string[] {
   return half.map((row) => row + [...row].reverse().join(''));
 }
 
+/** Draw `top` over `base` from the top-left corner; `.` in `top` lets the base show through. */
+export function layer(base: string[], top: string[]): string[] {
+  return base.map((row, y) => {
+    const over = top[y];
+    if (!over) return row;
+    return [...row].map((ch, x) => (over[x] && over[x] !== TRANSPARENT ? over[x] : ch)).join('');
+  });
+}
+
 /** Swap characters, e.g. to flicker two flame colours. */
 export function swapChars(frame: string[], map: Record<string, string>): string[] {
   return frame.map((row) => [...row].map((ch) => map[ch] ?? ch).join(''));

@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { circleGrid, mirror, outline, recolor, replaceRows, shiftDown, shiftRight, swapChars, validateArt, type PixelArt } from './pixel';
+import { circleGrid, layer, mirror, outline, recolor, replaceRows, shiftDown, shiftRight, swapChars, validateArt, type PixelArt } from './pixel';
+
+describe('layer', () => {
+  it('draws the top frame over the base, keeping the base where the top is transparent', () => {
+    expect(layer(['aaa', 'aaa'], ['.b.', '...'])).toEqual(['aba', 'aaa']);
+  });
+
+  it('may only cover the top rows', () => {
+    expect(layer(['aa', 'aa', 'aa'], ['bb'])).toEqual(['bb', 'aa', 'aa']);
+  });
+});
 
 describe('validateArt', () => {
   it('accepts frames of equal size whose characters are all in the palette', () => {

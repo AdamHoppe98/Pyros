@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { validateArt, type PixelArt } from './pixel';
 import * as S from './sprites';
+import { BOSS_EXTRAS, BOSS_MODELS, MAPS } from '../config/maps';
 
 const named: Record<string, PixelArt> = {
   MAGE: S.MAGE, GHOUL: S.GHOUL, IMP: S.IMP, BRUTE: S.BRUTE, SPITTER: S.SPITTER, BLOATER: S.BLOATER,
   FIREBALL: S.FIREBALL, GREAT_FIREBALL: S.GREAT_FIREBALL, BOSS_SHOT: S.BOSS_SHOT, SPITTER_SHOT: S.SPITTER_SHOT,
   EXPLOSION: S.EXPLOSION, CHEST: S.CHEST, CAST_FLASH: S.CAST_FLASH, FIRE_RING: S.FIRE_RING, FIRE_IMPACT: S.FIRE_IMPACT, GREAT_EXPLOSION: S.GREAT_EXPLOSION, FIZZLE: S.FIZZLE, LOGO: S.LOGO, EMBER: S.EMBER,
-  ...Object.fromEntries((['beast', 'caster', 'king'] as const).map((l) => [`boss ${l}`, S.bossArt(l, 0x8a3b2e)])),
+  TIDE_ORB: S.TIDE_ORB,
+  // Every boss on every map: its model, palette and extras together.
+  ...Object.fromEntries(MAPS.flatMap((m) => m.bosses.map((b) => [`boss ${b.name}`, S.bossArt(b.look)]))),
+  // Every extra on every model, so a new combination can't break.
+  ...Object.fromEntries(
+    BOSS_MODELS.flatMap((model) => BOSS_EXTRAS.map((extra) => [`boss ${model} + ${extra}`, S.bossArt({ model, main: 0x8a3b2e, extras: [extra] })])),
+  ),
   ...Object.fromEntries(Object.entries(S.DECORATIONS).map(([k, v]) => [`decoration ${k}`, v])),
 };
 

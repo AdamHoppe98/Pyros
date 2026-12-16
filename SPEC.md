@@ -209,24 +209,28 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
   - If the boss dies during the warning, the tide still comes. The orbs are pooled like every projectile (a 2-row tide across
     the 4000 px map is about 100 orbs).
 
-**Bosses are built from parts (decided 2026-12-16, user's request).** Attacks are already a kit
+**Bosses are built from a kit (decided 2026-12-16, user's request).** Attacks are already a kit
 that each boss mixes and remixes. Boss **looks** work the same way, so a new boss, or a new map
-with its three bosses, is mostly a matter of picking parts in `src/config/maps.ts`:
+with its three bosses, is mostly a matter of picking from the kit in `src/config/maps.ts`:
 - **A boss is data:** name, stats (HP, size, speed, contact damage, XP), **look** (below) and
-  **attacks** (which ones, their overrides, what it summons and when). No boss-specific code.
-- **A look is a set of parts plus a palette**, drawn in layers on one canvas so they always line up:
-  - **Body** (the base shape): beast, caster, king, and later more, e.g. brute, crawler, serpent [P].
-  - **Head:** horns, hood, crown, helm, skull, bare [P].
-  - **Arms / hands:** claws, orbs, blades, staff, none [P].
-  - **Extras (any number):** cape, wings, spikes, egg sacs, flame aura, floating runes [P].
-  - **Palette:** main colour, accent colour and eye/glow colour. Parts are drawn with colour
-    slots (main, shade, accent, glow) that the palette fills, so one part works in any colour.
-- Today's nine bosses are rebuilt from parts so they look about the same as now (each keeps its
-  body template and colour; heads, arms and extras add what the art prompts describe, e.g. the
-  Brood Mother's egg sacs, the Pyre King's flame crown and cape).
-- **Real art:** each part can be replaced by a PNG like any sprite (`boss-part-<slot>-<name>.png`,
-  drawn in neutral colour-slot colours so the palette can recolour it). A finished full-boss PNG
-  (`boss-<map>-<index>.png`) still wins over the parts, for a boss that needs one-off art.
+  **attacks** (which ones, in what order, their overrides, what it summons and when). No
+  boss-specific code.
+- **A look is a model, a palette and optional extras.** The user's direction: "the same model with
+  different colours, or parts".
+  - **Model:** a shared body: `beast`, `caster` or `king` today. More models get added as needed.
+  - **Palette:** `main` (the body; lighter and darker shades are made from it), `accent` (trim,
+    claws, crown, orbs; default gold) and `glow` (eyes and magic; default yellow). An existing
+    model in new colours is the cheapest new boss.
+  - **Extras** (optional, any number): parts drawn over the model, using the same palette plus
+    fire and egg colours. Today: `flameCrown` (the Pyre King) and `eggSacs` (the Brood Mother).
+    Later ideas: wings, cape, spikes, flame aura, floating runes [P].
+- Today's nine bosses use 3 models; the Hunter, Storm Caller, Juggernaut and Pyre King got their
+  own accent and glow colours, and the Brood Mother and Pyre King their extras.
+- **Real art:** a full-boss PNG (`boss-<map>-<index>.png`) replaces that boss's interim art, as
+  before. Model PNGs that the palette recolours could come later if real art needs it.
+- **A project skill, `pyros-content`** (`.claude/skills/pyros-content/`), knows the kit, the design
+  rules and the flow (design with the user → spec → data → art prompt → tests → fight it in test
+  mode → commit), so new bosses and maps are fast to make.
 
 ## 5. The player
 
@@ -454,8 +458,8 @@ How to get *good* assets (no quick fixes):
   his 32 px hitbox, so the hero reads well (user, 2026-12-15).
 - **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters
   (added in M6a after screenshots showed him getting lost among imps).
-- **Bosses** are built from parts (body, head, arms, extras) and a palette (§4.6); until that's
-  built they use three body templates (beast, caster, king) in each boss's colour.
+- **Bosses** are a shared model (beast, caster, king) in the boss's palette, with optional extras
+  drawn on top (§4.6).
 - **Each map scatters its own decorations** on the ground (not solid): bones, rocks and embers;
   reeds, puddles and mushrooms; crystals, skulls and lava cracks.
 - **Icons (2026-12-16, user's request):** every ability and every talent gets an icon, shown in
@@ -490,7 +494,7 @@ Each one ends with something you can play.
 | M5d | Maps | 3 maps unlocked in order, map choice on the start screen, per-map scaling and XP, 6 new bosses, Spitter and Bloater |
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
 | M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
-| M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, font chosen, Next map after a win, the menu mage casting, Orb Tide, bosses built from parts, icons (prompts and interim art), Controls screen with key binds |
+| M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, font chosen, Next map after a win, the menu mage casting, Orb Tide, boss looks from a kit and the pyros-content skill, icons (prompts and interim art), Controls screen with key binds |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 

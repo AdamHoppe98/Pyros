@@ -312,6 +312,10 @@ outline, transparent background.
 
 ## Bosses
 
+In the game, bosses share three body models (beast, caster, king) recoloured per boss, with
+extras like a flame crown or egg sacs on top (SPEC.md §4.6). A real-art PNG is still made per boss,
+so each one can look as unique as you like.
+
 Each boss is **32 × 32 px, 2 frames** (idle: frame 2 makes the eyes or magic pulse brighter),
 front facing, and much more detailed than the monsters. The colour given is the boss's main
 colour.
