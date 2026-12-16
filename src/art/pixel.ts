@@ -33,12 +33,15 @@ export function mirror(half: string[]): string[] {
   return half.map((row) => row + [...row].reverse().join(''));
 }
 
-/** Draw `top` over `base` from the top-left corner; `.` in `top` lets the base show through. */
-export function layer(base: string[], top: string[]): string[] {
+/** Draw `top` over `base` with its top-left at (dx, dy); `.` in `top` lets the base show through. */
+export function layer(base: string[], top: string[], dx = 0, dy = 0): string[] {
   return base.map((row, y) => {
-    const over = top[y];
+    const over = top[y - dy];
     if (!over) return row;
-    return [...row].map((ch, x) => (over[x] && over[x] !== TRANSPARENT ? over[x] : ch)).join('');
+    return [...row].map((ch, x) => {
+      const c = over[x - dx];
+      return c && c !== TRANSPARENT ? c : ch;
+    }).join('');
   });
 }
 

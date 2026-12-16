@@ -812,3 +812,175 @@ export const EMBER: PixelArt = {
   palette: { f: 0xffd08a },
   frames: [['ff', 'ff']],
 };
+
+// ── Icons: abilities and talents (SPEC.md §11), 16×16 shown at 3× ──
+// A dark square with a 12×12 glyph in the middle. Talents that improve an ability show that
+// ability's glyph with a 7×7 badge in the bottom-right corner (clock = cooldown, plus = damage).
+
+export const ICON_NAMES = [
+  'flame-dash', 'great-fireball', 'fireblast', 'blast-wave',
+  'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
+  'concussive-blast', 'cauterize', 'chain-blast', 'burning-skin', 'overcharge', 'quick-wave',
+] as const;
+export type IconName = (typeof ICON_NAMES)[number];
+
+const ICON_PALETTE = {
+  k: 0x0c0806, b: 0x2a1a10, B: 0x3a2416,
+  r: 0xd0381a, F: 0xff8a1a, f: 0xfff0a0, w: 0xffffe0,
+  g: 0xffc23d, h: 0xd0304a, H: 0xff8090, c: 0x3a90c8, C: 0xa8e4ff, d: 0x5a4a40, e: 0xffc23d,
+};
+
+const ICON_FRAME = [
+  '.kkkkkkkkkkkkkk.',
+  ...Array.from({ length: 14 }, (_, i) => (i < 7 ? 'kBBBBBBBBBBBBBBk' : 'kbbbbbbbbbbbbbbk')),
+  '.kkkkkkkkkkkkkk.',
+];
+
+const GLYPH = {
+  greatFireball: [
+    '.......kkkk.',
+    '......kFFFFk',
+    '.....kFfffFk',
+    '....kFfwwfFk',
+    '...kFFfwwfFk',
+    '..kFrFFffFk.',
+    '.kFrFFFFFk..',
+    '.krFrFkkk...',
+    'krFrk.......',
+    'krrk........',
+    '.kk.........',
+    '............',
+  ],
+  fireblast: [
+    '.....k......',
+    '....kFk..k..',
+    '.k..kFk.kFk.',
+    '.kFkFfFkFk..',
+    '..kFfwfFk...',
+    'kFFfwwwfFFk.',
+    '.kkFfwwfFkk.',
+    '..kFfffFk...',
+    '.kFkFFFkFk..',
+    '.k..kFk..k..',
+    '....kFk.....',
+    '.....k......',
+  ],
+  blastWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.2, char: 'r' }, { radius: 4.5, char: 'F' }, { radius: 3.6, char: 'f' }, { radius: 2.8, char: '.' }]),
+  flameDash: [
+    '............',
+    '.......k....',
+    '.......kk...',
+    '.r.FF..kFk..',
+    '..FFFFFkfFk.',
+    'rFFffffffwFk',
+    'rFFffffffwFk',
+    '..FFFFFkfFk.',
+    '.r.FF..kFk..',
+    '.......kk...',
+    '.......k....',
+    '............',
+  ],
+  flame: [
+    '.....F......',
+    '....FF......',
+    '....FFF.F...',
+    '...FFfFFF...',
+    '..FFfffFF...',
+    '..FfffwfFF..',
+    '.FFfwwwfFF..',
+    '.FfwwwwwfF..',
+    '.FfwwwwwfF..',
+    '.FFfwwwfFF..',
+    '..FFfffFF...',
+    '...rrrrr....',
+  ],
+  twinFlame: [
+    '..F......F..',
+    '..FF.....FF.',
+    '.FFF....FFF.',
+    '.FfF....FfF.',
+    'FFfFF..FFfFF',
+    'FfwfF..FfwfF',
+    'FfwfF..FfwfF',
+    'FFfFF..FFfFF',
+    '.FFF....FFF.',
+    '.rrr....rrr.',
+    '............',
+    '............',
+  ],
+  heart: mirror([
+    '......',
+    '..kkk.',
+    '.kHHhk',
+    'kHHhhh',
+    'kHhhhh',
+    'khhhhh',
+    '.khhhh',
+    '..khhh',
+    '...khh',
+    '....kh',
+    '.....k',
+    '......',
+  ]),
+  shield: mirror([
+    '.kkkkk',
+    'kCCccc',
+    'kCcccc',
+    'kCcccc',
+    'kccccc',
+    'kccccc',
+    '.kcccc',
+    '.kcccc',
+    '..kccc',
+    '...kcc',
+    '....kc',
+    '.....k',
+  ]),
+  burningSkin: mirror([
+    '.F....',
+    'FF..kk',
+    'F..kdd',
+    '.Fkddd',
+    'FFkdde',
+    'F.kddd',
+    '.Fkddd',
+    'Fkdddd',
+    'Fkdddd',
+    'Fkdddd',
+    '.Fkddd',
+    'FFFFFF',
+  ]),
+};
+
+const BADGE = {
+  plus: ['..kkk..', '..kgk..', 'kkkgkkk', 'kgggggk', 'kkkgkkk', '..kgk..', '..kkk..'],
+  clock: ['.kkkkk.', 'kwwkwwk', 'kwwkwwk', 'kwwkkwk', 'kwwwwwk', 'kwwwwwk', '.kkkkk.'],
+  chain: ['.......', 'kkk.kkk', 'kgkkkgk', 'kgggggk', 'kgkkkgk', 'kkk.kkk', '.......'],
+  bolt: ['....kk.', '...kgk.', '..kgk..', '.kgggk.', '..kgk..', '.kgk...', '.kk....'],
+  flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
+};
+
+function icon(glyph: string[], badge?: string[]): PixelArt {
+  let frame = layer(ICON_FRAME, glyph, 2, 2);
+  if (badge) frame = layer(frame, badge, 9, 9);
+  return { palette: ICON_PALETTE, frames: [frame] };
+}
+
+export const ICONS: Record<IconName, PixelArt> = {
+  'flame-dash': icon(GLYPH.flameDash),
+  'great-fireball': icon(GLYPH.greatFireball),
+  fireblast: icon(GLYPH.fireblast),
+  'blast-wave': icon(GLYPH.blastWave),
+  'quick-fuse': icon(GLYPH.greatFireball, BADGE.clock),
+  toughened: icon(GLYPH.heart),
+  'flame-guard': icon(GLYPH.shield),
+  'bigger-bang': icon(GLYPH.greatFireball, BADGE.plus),
+  'hotter-flames': icon(GLYPH.flame, BADGE.plus),
+  'twin-flame': icon(GLYPH.twinFlame),
+  'concussive-blast': icon(GLYPH.fireblast, BADGE.plus),
+  cauterize: icon(GLYPH.heart, BADGE.flame),
+  'chain-blast': icon(GLYPH.fireblast, BADGE.chain),
+  'burning-skin': icon(GLYPH.burningSkin),
+  overcharge: icon(GLYPH.greatFireball, BADGE.bolt),
+  'quick-wave': icon(GLYPH.blastWave, BADGE.clock),
+};

@@ -9,11 +9,16 @@ const BOSS_BAR = { width: 520, height: 14, y: 106 };
 const ABILITY_BOX = { size: 58, gap: 14, bottom: 30 };
 const STATS = { x: 10, y: 10, w: 216, h: 144 };
 const LOW_CLOCK_SECONDS = 30;
-/** Grey box for an ability with no enemy in range. */
+/** Grey box and icon for an ability with no enemy in range. */
 const OUT_OF_RANGE_FILL = 0x3a3a40;
+const OUT_OF_RANGE_TINT = 0x6a6a6a;
+/** Icons are 16×16 art at 3×. */
+const ICON_SIZE = 48;
 
 export interface Ability {
   key: string;
+  /** Texture key of the ability's icon. */
+  icon: string;
   /** Goes from 0 (just used) to 1 (ready). */
   ready: number;
   /** False greys the box out: the ability needs a target and none is in range. */
@@ -28,6 +33,9 @@ export class Hud {
   private bars: Phaser.GameObjects.Graphics;
   private banner: Phaser.GameObjects.Text;
   private abilityLabels: Phaser.GameObjects.Text[] = [];
+  private abilityIcons: Phaser.GameObjects.Image[] = [];
+  /** Cooldown shades, drawn over the icons. */
+  private shades!: Phaser.GameObjects.Graphics;
   private arrows: Phaser.GameObjects.Image[] = [];
 
   constructor(private scene: Phaser.Scene) {
@@ -41,6 +49,7 @@ export class Hud {
     this.stats = fixed(scene.add.text(STATS.x + 16, STATS.y + 12, '', textStyle(17, COLOR.text, { lineSpacing: 3 })));
     this.bossName = fixed(scene.add.text(width / 2, BOSS_BAR.y - 6, '', textStyle(18, '#ff8a7a')).setOrigin(0.5, 1));
     this.bars = fixed(scene.add.graphics());
+    this.shades = scene.add.graphics().setScrollFactor(0).setDepth(101);
     this.banner = fixed(scene.add.text(width / 2, 210, '', textStyle(42, COLOR.accent, { align: 'center' })).setOrigin(0.5).setAlpha(0));
     if (TEST_MODE) {
       fixed(scene.add.text(width - 16, 12, 'TEST MODE', textStyle(18, COLOR.danger)).setOrigin(1, 0));
@@ -69,6 +78,7 @@ export class Hud {
     );
 
     this.bars.clear();
+    this.shades.clear();
     this.drawBossBar(state.boss);
     this.drawAbilities(state.abilities);
     this.drawChestArrows(state.chestArrows);
@@ -102,14 +112,29 @@ export class Hud {
       const ready = ability.ready >= 1 && !outOfRange;
       const fill = outOfRange ? OUT_OF_RANGE_FILL : ready ? 0xc0581a : 0x3a1e10;
       drawPanel(this.bars, x, y, size, size, { fill, edge: ready ? FILL.selectEdge : FILL.panelEdge });
-      // Cooldown: a dark shade that shrinks from the top as the ability recharges.
-      if (ability.ready < 1) this.bars.fillStyle(0x000000, 0.55).fillRect(x + 6, y + 6, size - 12, (size - 12) * (1 - ability.ready));
+      this.abilityIcon(i)
+        .setTexture(ability.icon)
+        .setPosition(x + size / 2, y + size / 2)
+        .setVisible(true)
+        .setTint(outOfRange ? OUT_OF_RANGE_TINT : 0xffffff);
+      // Cooldown: a dark shade over the icon that shrinks from the top as the ability recharges.
+      const inner = ICON_SIZE;
+      const ix = x + (size - inner) / 2;
+      const iy = y + (size - inner) / 2;
+      if (ability.ready < 1) this.shades.fillStyle(0x000000, 0.6).fillRect(ix, iy, inner, inner * (1 - ability.ready));
+      // The key sits in the bottom-right corner.
       this.abilityLabel(i)
         .setText(ability.key)
-        .setFontSize(fontPx(ability.key.length > 1 ? 13 : 22))
-        .setPosition(x + size / 2, y + size / 2)
+        .setFontSize(fontPx(ability.key.length > 1 ? 11 : 16))
+        .setPosition(x + size - 4, y + size - 2)
         .setColor(ready ? COLOR.text : COLOR.dim);
     });
+    for (let i = abilities.length; i < this.abilityIcons.length; i++) this.abilityIcons[i]!.setVisible(false);
+  }
+
+  private abilityIcon(i: number): Phaser.GameObjects.Image {
+    this.abilityIcons[i] ??= this.scene.add.image(0, 0, '__DEFAULT').setScrollFactor(0).setDepth(100);
+    return this.abilityIcons[i];
   }
 
   private drawChestArrows(arrows: { x: number; y: number; angle: number }[]): void {
@@ -124,9 +149,9 @@ export class Hud {
   private abilityLabel(i: number): Phaser.GameObjects.Text {
     this.abilityLabels[i] ??= this.scene.add
       .text(0, 0, '', textStyle(18, COLOR.text))
-      .setOrigin(0.5)
+      .setOrigin(1, 1)
       .setScrollFactor(0)
-      .setDepth(100);
+      .setDepth(102);
     return this.abilityLabels[i];
   }
 }

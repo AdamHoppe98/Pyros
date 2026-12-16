@@ -468,7 +468,12 @@ How to get *good* assets (no quick fixes):
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
   icon**: the 4 abilities (Flame Dash, Great Fireball, Fireblast, Blast Wave) and the 14 talents.
-  Ability talents (Fireblast, Blast Wave) use the same icon as the ability.
+  Ability talents (Fireblast, Blast Wave) use the same icon as the ability, so there are 16 icons.
+  Talents that upgrade an ability show that ability's symbol with a small badge in the corner
+  (clock = cooldown, plus = damage, chain = Chain Blast, bolt = Overcharge, flame = Cauterize).
+- **Where they show:** in the HUD each cooldown box shows its icon with the key in the bottom-right
+  corner; the cooldown shade covers the icon and an out-of-range ability greys it. On the talent
+  screen each card has its icon on the left, dimmed while its row is locked.
 - **The hero** is decided later. Once the main pack sets the style, he's commissioned to match
   it, or a fitting character is found. Until then the interim mage stays.
 

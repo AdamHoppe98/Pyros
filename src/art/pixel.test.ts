@@ -9,6 +9,10 @@ describe('layer', () => {
   it('may only cover the top rows', () => {
     expect(layer(['aa', 'aa', 'aa'], ['bb'])).toEqual(['bb', 'aa', 'aa']);
   });
+
+  it('can be placed at an offset, clipped to the base', () => {
+    expect(layer(['aaa', 'aaa', 'aaa'], ['bb', 'bb'], 2, 1)).toEqual(['aaa', 'aab', 'aab']);
+  });
 });
 
 describe('validateArt', () => {

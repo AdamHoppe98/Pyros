@@ -8,6 +8,7 @@ const named: Record<string, PixelArt> = {
   FIREBALL: S.FIREBALL, GREAT_FIREBALL: S.GREAT_FIREBALL, BOSS_SHOT: S.BOSS_SHOT, SPITTER_SHOT: S.SPITTER_SHOT,
   EXPLOSION: S.EXPLOSION, CHEST: S.CHEST, CAST_FLASH: S.CAST_FLASH, FIRE_RING: S.FIRE_RING, FIRE_IMPACT: S.FIRE_IMPACT, GREAT_EXPLOSION: S.GREAT_EXPLOSION, FIZZLE: S.FIZZLE, LOGO: S.LOGO, EMBER: S.EMBER,
   TIDE_ORB: S.TIDE_ORB,
+  ...Object.fromEntries(S.ICON_NAMES.map((n) => [`icon ${n}`, S.ICONS[n]])),
   // Every boss on every map: its model, palette and extras together.
   ...Object.fromEntries(MAPS.flatMap((m) => m.bosses.map((b) => [`boss ${b.name}`, S.bossArt(b.look)]))),
   // Every extra on every model, so a new combination can't break.
@@ -35,6 +36,7 @@ describe('interim pixel art', () => {
     expect(size(S.FIREBALL)).toEqual([12, 12]);
     expect(size(S.GREAT_FIREBALL)).toEqual([24, 24]);
     expect(size(S.CHEST)).toEqual([16, 16]);
+    for (const n of S.ICON_NAMES) expect(size(S.ICONS[n])).toEqual([16, 16]);
   });
 
   it('every decoration a map uses exists', () => {

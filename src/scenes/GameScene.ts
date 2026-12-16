@@ -1000,21 +1000,21 @@ export class GameScene extends Phaser.Scene {
       level: this.level,
       runXp: this.runXp,
       abilities: [
-        { key: 'SPACE', ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
+        { key: 'SPACE', icon: textureKeys.icon('flame-dash'), ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
         {
-          key: 'Q',
+          key: 'Q', icon: textureKeys.icon('great-fireball'),
           ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
           inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
         },
         ...(this.talents.fireblast
           ? [{
-              key: 'E',
+              key: 'E', icon: textureKeys.icon('fireblast'),
               ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds), gcd),
               inRange: this.hasTargetWithin(TUNING.fireblast.rangePx),
             }]
           : []),
         ...(this.talents.blastWave
-          ? [{ key: 'F', ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
+          ? [{ key: 'F', icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
           : []),
       ],
     });

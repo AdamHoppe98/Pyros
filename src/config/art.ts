@@ -54,6 +54,7 @@ export const textureKeys = {
   chest: 'chest',
   logo: 'logo',
   ember: 'ember',
+  icon: (name: S.IconName) => `icon-${name}`,
 };
 
 
@@ -122,6 +123,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 2 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },
   { key: textureKeys.logo, pixel: { art: S.LOGO, pixelSize: 8 } },
   { key: textureKeys.ember, pixel: { art: S.EMBER, pixelSize: 2 } },
+  // Ability and talent icons: 16×16 shown at 48 px in the HUD boxes and on the talent cards.
+  ...S.ICON_NAMES.map((name) => ({ key: textureKeys.icon(name), pixel: { art: S.ICONS[name], pixelSize: 3 } })),
 ];
 
 export const animKey = (textureKey: string, name: string) => `${textureKey}-${name}`;

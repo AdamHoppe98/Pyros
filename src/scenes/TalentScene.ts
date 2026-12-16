@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { textureKeys } from '../config/art';
 import { TALENTS, TALENT_ROWS, type TalentDef } from '../config/talentTree';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
@@ -17,6 +18,10 @@ const GRID_LEFT = (1280 - (LABEL_W + 3 * CARD.w + 2 * CARD.gapX)) / 2;
 const GRID_CENTER_X = GRID_LEFT + LABEL_W + (3 * CARD.w + 2 * CARD.gapX) / 2;
 const TIP = { w: 400, pad: 16, gap: 8, margin: 12 };
 
+/** The icon sits at the left of a card (48 px); name and pips are centred in the rest. */
+const ICON_PAD = 10;
+const textCenterX = (cardX: number) => cardX + ICON_PAD + 48 + (CARD.w - ICON_PAD - 48) / 2;
+
 /** Left edge of card `index` in a row of `count` cards, centred on the grid. */
 function cardX(index: number, count: number): number {
   const rowW = count * CARD.w + (count - 1) * CARD.gapX;
@@ -26,6 +31,7 @@ function cardX(index: number, count: number): number {
 interface Card {
   g: Phaser.GameObjects.Graphics;
   name: Phaser.GameObjects.Text;
+  icon: Phaser.GameObjects.Image;
   x: number;
   y: number;
 }
@@ -88,12 +94,13 @@ export class TalentScene extends Phaser.Scene {
       const x = cardX(row.indexOf(t), row.length);
       const y = CARD.top + t.row * (CARD.h + CARD.gapY);
       const g = this.add.graphics();
-      const name = this.add.text(x + CARD.w / 2, y + 24, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
+      const icon = this.add.image(x + ICON_PAD + 24, y + CARD.h / 2, textureKeys.icon(t.icon));
+      const name = this.add.text(textCenterX(x), y + 24, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
       const hit = this.add.zone(x, y, CARD.w, CARD.h).setOrigin(0).setInteractive({ useHandCursor: true });
       hit.on('pointerover', () => this.select(t));
       hit.on('pointerout', () => this.hideTip(t));
       hit.on('pointerdown', (p: Phaser.Input.Pointer) => (p.rightButtonDown() ? this.refundTalent(t) : this.spendTalent(t)));
-      this.cards.set(t.id, { g, name, x, y });
+      this.cards.set(t.id, { g, name, icon, x, y });
     }
 
     this.tipBg = this.add.graphics();
@@ -202,12 +209,14 @@ export class TalentScene extends Phaser.Scene {
     const pip = 12;
     const pipsW = t.maxPoints * pip + (t.maxPoints - 1) * 8;
     for (let i = 0; i < t.maxPoints; i++) {
-      const px = x + CARD.w / 2 - pipsW / 2 + i * (pip + 8);
+      const px = textCenterX(x) - pipsW / 2 + i * (pip + 8);
       const py = y + 44;
       g.fillStyle(FILL.outline).fillRect(px - 2, py - 2, pip + 4, pip + 4);
       g.fillStyle(i < pts ? (ability ? FILL.gold : 0xff8a1a) : 0x2a1e18).fillRect(px, py, pip, pip);
     }
 
+    // Locked talents show a dull grey icon.
+    card.icon.setAlpha(open ? 1 : 0.4).setTint(open ? 0xffffff : 0x808080);
     card.name.setColor(!open ? COLOR.dim : isSelected ? COLOR.text : ability ? COLOR.gold : COLOR.text).setAlpha(open ? 1 : 0.5);
   }
 
