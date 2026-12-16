@@ -30,8 +30,6 @@ const SHOWCASE = {
   /** The Blast Wave ring grows to this radius, then fades. */
   ringRadiusPx: 150,
   ringSeconds: 0.5,
-  /** The dash lean slides him forward this far and back. */
-  dashPx: 40,
 };
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
@@ -130,7 +128,7 @@ export class MenuScene extends Phaser.Scene {
   private scheduleShowcase(mage: Phaser.GameObjects.Sprite): void {
     const [min, max] = SHOWCASE.everySeconds;
     this.time.delayedCall(Phaser.Math.FloatBetween(min, max) * 1000, () => {
-      const show = Phaser.Utils.Array.GetRandom([this.showThrow, this.showBlastWave, this.showDash]);
+      const show = Phaser.Utils.Array.GetRandom([this.showThrow, this.showBlastWave]);
       show.call(this, mage);
       this.scheduleShowcase(mage);
     });
@@ -176,13 +174,6 @@ export class MenuScene extends Phaser.Scene {
         onComplete: () => this.tweens.add({ targets: ring, alpha: 0, duration: 200, onComplete: () => ring.destroy() }),
       });
     });
-  }
-
-  /** Dash: he leans and darts forward a little, then steps back. */
-  private showDash(mage: Phaser.GameObjects.Sprite): void {
-    this.act(mage, 'dash');
-    this.tweens.add({ targets: mage, x: MAGE.x + SHOWCASE.dashPx, duration: 120, ease: 'Quad.Out' });
-    this.tweens.add({ targets: mage, x: MAGE.x, delay: 450, duration: 350, ease: 'Sine.InOut' });
   }
 
   /** An effect that plays once and removes itself. */

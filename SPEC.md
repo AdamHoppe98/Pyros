@@ -380,8 +380,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
   and the mage stands on the left in his glow. "PYROS" is a pixel-art logo in fire colours.
   **Every 4–7 s [P] the mage uses one of his abilities** (added 2026-12-16): the Great Fireball
-  throw (an orb flies off and fizzles), Blast Wave (the ring of fire at his feet) or the dash lean,
-  picked at random, with the same animations and effects as in a run. Just for show: nothing to hit.
+  throw (an orb flies off and fizzles) or Blast Wave (the ring of fire at his feet), picked at
+  random (the dash lean was tried and removed by the user), with the same animations and effects as in a run. Just for show: nothing to hit.
 - Every menu sits in a **framed pixel panel**. The selected item is obvious: a filled bar behind
   it, a ▶ marker, and brighter text.
 - **Font: Nunito bold everywhere** (OFL licence, bundled so it works offline), the HUD too.
