@@ -11,7 +11,7 @@ import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type 
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
 import { handPoint } from '../logic/hand';
-import { unlockAfterWin } from '../logic/maps';
+import { nextMapAfter, unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
 import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
@@ -887,6 +887,7 @@ export class GameScene extends Phaser.Scene {
       xpMultiplier,
       mapName: this.map.name,
       newMapName: unlockedMap > save.unlockedMap ? MAPS[unlockedMap]!.name : null,
+      nextMapIndex: nextMapAfter(outcome, this.mapIndex, MAPS.length),
       xpEarned: earned,
       xpKept: kept,
       mapIndex: this.mapIndex,

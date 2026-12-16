@@ -391,7 +391,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
   large type (no breakdown of map or difficulty bonuses; only "50% kept on a loss" after a loss), then an **animated XP bar**: it starts where you were, fills with what you gained,
   and on each level-up the level number pops in and the bar starts over, until it stops at your
-  new progress. A newly unlocked map gets its own banner. **Next map** (after a win, §4.5) /
+  new progress. A newly unlocked map gets its own banner (in the XP panel). **Next map** (after a win, §4.5) /
   Play again / Menu as buttons; Next map comes first and is selected when it's there.
 
 ## 9. Difficulty settings (start screen)

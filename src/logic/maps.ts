@@ -8,3 +8,8 @@ export function isMapUnlocked(mapIndex: number, unlocked: number, testMode: bool
 export function unlockAfterWin(unlocked: number, wonMap: number, mapCount: number): number {
   return Math.max(unlocked, Math.min(mapCount - 1, wonMap + 1));
 }
+
+/** The map "Next map" leads to on the results screen: the following one, after a win only. */
+export function nextMapAfter(outcome: 'won' | 'lost', mapIndex: number, mapCount: number): number | null {
+  return outcome === 'won' && mapIndex < mapCount - 1 ? mapIndex + 1 : null;
+}

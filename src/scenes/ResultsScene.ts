@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
+import { MAPS } from '../config/maps';
+import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
+import { loadSave, writeSave, writeTestMap } from '../logic/save';
 import { levelInfo, levelSegments, type LevelSegment } from '../logic/progression';
 import { formatTime } from './format';
+import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
 import { MenuList } from './ui/MenuList';
 import { drawBar, drawPanel } from './ui/Panel';
@@ -22,6 +26,8 @@ export interface RunSummary {
   mapName: string;
   /** The map this win opened, if any. */
   newMapName: string | null;
+  /** Where "Next map" leads, or null when there's no such button (a loss, or the last map). */
+  nextMapIndex: number | null;
   /** After difficulty, before the loss penalty. */
   xpEarned: number;
   xpKept: number;
@@ -77,8 +83,9 @@ export class ResultsScene extends Phaser.Scene {
     this.progressText = this.add.text(BAR.x + BAR.w, BAR.y - 30, '', textStyle(18, COLOR.dim)).setOrigin(1, 0);
     this.bar = this.add.graphics();
 
+    // Only after a win, so it takes the panel line the loss note uses.
     if (summary.newMapName) {
-      const banner = this.add.text(cx, XP_PANEL.y + XP_PANEL.h + 36, `NEW MAP UNLOCKED: ${summary.newMapName.toUpperCase()}`, textStyle(26, COLOR.gold)).setOrigin(0.5);
+      const banner = this.add.text(cx, XP_PANEL.y + 90, `NEW MAP UNLOCKED: ${summary.newMapName.toUpperCase()}`, textStyle(26, COLOR.gold)).setOrigin(0.5);
       this.tweens.add({ targets: banner, scale: 1.06, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
 
@@ -92,16 +99,24 @@ export class ResultsScene extends Phaser.Scene {
 
     const again = () => this.scene.start('Game');
     const menu = () => this.scene.start('Menu');
-    new MenuList(
-      this,
-      [
-        { label: () => 'Play again', onSelect: again },
-        { label: () => 'Menu', onSelect: menu },
-      ],
-      { x: cx, y: 618, spacing: 52, fontSize: 26, width: 360 },
-    );
+    const next = summary.nextMapIndex;
+    const items = [
+      ...(next !== null ? [{ label: () => `Next map: ${MAPS[next]!.name}`, onSelect: () => this.startMap(next) }] : []),
+      { label: () => 'Play again', onSelect: again },
+      { label: () => 'Menu', onSelect: menu },
+    ];
+    // Three buttons start a little higher so they stay on screen.
+    new MenuList(this, items, { x: cx, y: items.length > 2 ? 588 : 618, spacing: 48, fontSize: 26, width: 420 });
     this.input.keyboard!.once('keydown-R', again);
     this.input.keyboard!.once('keydown-ESC', menu);
+  }
+
+  /** Next map: it becomes the chosen map on the start screen, and a run starts on it. */
+  private startMap(mapIndex: number): void {
+    const store = browserStore();
+    if (TEST_MODE) writeTestMap(store, mapIndex);
+    else writeSave(store, { ...loadSave(store), selectedMap: mapIndex });
+    this.scene.start('Game');
   }
 
   private statChips(cx: number, y: number, chips: [string, string][]): void {

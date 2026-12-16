@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isMapUnlocked, unlockAfterWin } from './maps';
+import { isMapUnlocked, nextMapAfter, unlockAfterWin } from './maps';
 
 describe('map unlocking', () => {
   it('map 1 is always open', () => {
@@ -22,5 +22,20 @@ describe('map unlocking', () => {
 
   it('test mode opens every map', () => {
     expect(isMapUnlocked(2, 0, true)).toBe(true);
+  });
+});
+
+describe('next map after a run (SPEC.md §4.5)', () => {
+  it('is the following map after a win', () => {
+    expect(nextMapAfter('won', 0, 3)).toBe(1);
+    expect(nextMapAfter('won', 1, 3)).toBe(2);
+  });
+
+  it("doesn't exist after the last map", () => {
+    expect(nextMapAfter('won', 2, 3)).toBeNull();
+  });
+
+  it("doesn't exist after a loss", () => {
+    expect(nextMapAfter('lost', 0, 3)).toBeNull();
   });
 });
