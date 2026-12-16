@@ -46,6 +46,8 @@ const HP_BAR = { width: 40, height: 5, offsetY: 27 };
 const DECORATION_COUNT = 260;
 /** How far inside the screen edge the chest arrows sit. */
 const CHEST_ARROW_MARGIN = 28;
+/** Chest arrows sit halfway between the mage and the screen edge, where they're easy to notice (user, 2026-12-16). */
+const CHEST_ARROW_REACH = 0.5;
 /** Monsters in one spawn appear this close together. */
 const PACK_SPREAD_PX = 40;
 /** Pause between the run ending and the results screen. */
@@ -998,7 +1000,7 @@ export class GameScene extends Phaser.Scene {
       boss: boss ? { name: boss.def.name, hp: boss.hp, maxHp: boss.maxHp } : null,
       chestArrows: (this.chests.getChildren() as Phaser.Physics.Arcade.Sprite[])
         .filter((c) => c.active)
-        .map((c) => edgeIndicator(this.cameras.main.worldView, c, CHEST_ARROW_MARGIN))
+        .map((c) => edgeIndicator(this.cameras.main.worldView, c, CHEST_ARROW_MARGIN, CHEST_ARROW_REACH))
         .filter((a) => a !== null),
       mapName: this.map.name,
       level: this.level,

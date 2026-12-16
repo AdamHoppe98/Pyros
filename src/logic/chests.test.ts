@@ -58,6 +58,13 @@ describe('edgeIndicator', () => {
     expect(ind.angle).toBeCloseTo(0);
   });
 
+  it('can sit part of the way out from the middle, e.g. halfway to the edge', () => {
+    const ind = edgeIndicator(view, { x: 3000, y: 360 }, 30, 0.5)!;
+    expect(ind.x).toBeCloseTo(640 + (1250 - 640) / 2);
+    expect(ind.y).toBeCloseTo(360);
+    expect(ind.angle).toBeCloseTo(0);
+  });
+
   it('stays inside the margin for a target far up and left', () => {
     const ind = edgeIndicator(view, { x: -5000, y: -5000 }, 30)!;
     expect(ind.x).toBeGreaterThanOrEqual(30);

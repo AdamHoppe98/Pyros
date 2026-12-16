@@ -38,10 +38,11 @@ export function pickChestPoint(
 }
 
 /**
- * Where to draw an arrow at the screen edge pointing to an off-screen target, in
- * screen coordinates, or null when the target is visible.
+ * Where to draw an arrow pointing to an off-screen target, in screen coordinates, or null
+ * when the target is visible. It sits on the line from the middle of the screen towards the
+ * target, `reach` of the way out to the screen edge (1 = at the edge, minus `margin`).
  */
-export function edgeIndicator(view: Rect, target: Point, margin: number): { x: number; y: number; angle: number } | null {
+export function edgeIndicator(view: Rect, target: Point, margin: number, reach = 1): { x: number; y: number; angle: number } | null {
   const onScreen =
     target.x >= view.x && target.x <= view.x + view.width && target.y >= view.y && target.y <= view.y + view.height;
   if (onScreen) return null;
@@ -52,6 +53,6 @@ export function edgeIndicator(view: Rect, target: Point, margin: number): { x: n
   const dy = target.y - cy;
   const tx = dx === 0 ? Infinity : (view.width / 2 - margin) / Math.abs(dx);
   const ty = dy === 0 ? Infinity : (view.height / 2 - margin) / Math.abs(dy);
-  const t = Math.min(tx, ty);
+  const t = Math.min(tx, ty) * reach;
   return { x: view.width / 2 + dx * t, y: view.height / 2 + dy * t, angle: Math.atan2(dy, dx) };
 }

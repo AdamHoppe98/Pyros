@@ -142,7 +142,7 @@ export class Hud {
   private drawChestArrows(arrows: { x: number; y: number; angle: number }[]): void {
     const pulse = 0.75 + 0.25 * Math.sin(this.scene.time.now / 200);
     arrows.forEach((a, i) => {
-      this.arrows[i] ??= this.scene.add.image(0, 0, ChestTex.Arrow).setScrollFactor(0).setDepth(100);
+      this.arrows[i] ??= this.scene.add.image(0, 0, ChestTex.Arrow).setScrollFactor(0).setDepth(100).setScale(1.5);
       this.arrows[i].setVisible(true).setPosition(a.x, a.y).setRotation(a.angle).setAlpha(pulse);
     });
     for (let i = arrows.length; i < this.arrows.length; i++) this.arrows[i]!.setVisible(false);
