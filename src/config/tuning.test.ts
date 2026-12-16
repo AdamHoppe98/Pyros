@@ -49,6 +49,15 @@ describe('tuning', () => {
     }
   });
 
+  it('Orb Tide gaps are about three player widths (user, 2026-12-16)', () => {
+    for (const map of MAPS) {
+      for (const boss of map.bosses) {
+        const t = boss.overrides?.tide ?? TUNING.bossAttacks.tide;
+        expect(t.spacingPx - 2 * t.orbRadius).toBeGreaterThanOrEqual(3 * 2 * TUNING.player.radius);
+      }
+    }
+  });
+
   it('every boss gives XP', () => {
     for (const map of MAPS) for (const boss of map.bosses) expect(boss.xp).toBeGreaterThan(0);
   });

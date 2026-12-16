@@ -200,8 +200,8 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
     arrows pointing the way the tide will move. The boss stands still for its windup as usual.
   - The orbs enter just off-screen on that side and travel straight across at **150 px/s** until
     they leave the map. They pass through monsters and the boss.
-  - **2 rows**, 140 px apart. In each row an orb every **80 px** (orb about 24 px across, so the gaps
-    are about 56 px: room for you, 32 px wide, but not much). The second row is shifted by half
+  - **2 rows**, 140 px apart. In each row an orb every **120 px** (orb about 24 px across, so the gaps
+    are about 96 px, three times your width; widened from 56 px by the user on 2026-12-16). The second row is shifted by half
     a step, so you can't just walk straight through both: you weave.
   - Each orb hits for **15** and then is gone (it doesn't hit twice).
   - **[P] Who uses it:** The Caster (map 1, 1 row), The Storm Caller (map 2, 2 rows), The Sorcerer
