@@ -6,6 +6,8 @@ import { isMapUnlocked } from '../logic/maps';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, resetProgress, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
 import { pointsAvailable } from '../logic/talents';
+import { TUNING } from '../config/tuning';
+import { handPoint } from '../logic/hand';
 import { playArt } from './body';
 import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
@@ -16,6 +18,21 @@ import { COLOR, FILL, textStyle } from './ui/theme';
 const PANEL = { x: 560, y: 190, w: 560, h: 430 };
 /** The mage on the title screen at 3× his game size (144 px tall, with or without room around him in the art). */
 const MAGE = { x: 300, y: 430, scale: 3 };
+/**
+ * Every few seconds he shows off an ability (SPEC.md §8), with the game's animations and
+ * effects, sized for the title screen. Just for show: nothing to hit.
+ */
+const SHOWCASE = {
+  everySeconds: [4, 7] as const,
+  /** The thrown Great Fireball flies this far to the right, then fizzles out before the menu. */
+  throwPx: 170,
+  throwSeconds: 0.55,
+  /** The Blast Wave ring grows to this radius, then fades. */
+  ringRadiusPx: 150,
+  ringSeconds: 0.5,
+  /** The dash lean slides him forward this far and back. */
+  dashPx: 40,
+};
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
 export class MenuScene extends Phaser.Scene {
@@ -105,8 +122,74 @@ export class MenuScene extends Phaser.Scene {
     ]);
     glow.setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: glow, scale: 1.08, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    const mage = this.add.sprite(MAGE.x, MAGE.y, textureKeys.player).setScale(MAGE.scale);
+    const mage = this.add.sprite(MAGE.x, MAGE.y, textureKeys.player).setScale(MAGE.scale).setDepth(2);
     playArt(mage, 'idle');
+    this.scheduleShowcase(mage);
+  }
+
+  private scheduleShowcase(mage: Phaser.GameObjects.Sprite): void {
+    const [min, max] = SHOWCASE.everySeconds;
+    this.time.delayedCall(Phaser.Math.FloatBetween(min, max) * 1000, () => {
+      const show = Phaser.Utils.Array.GetRandom([this.showThrow, this.showBlastWave, this.showDash]);
+      show.call(this, mage);
+      this.scheduleShowcase(mage);
+    });
+  }
+
+  /** Play an action animation, then go back to idle. */
+  private act(mage: Phaser.GameObjects.Sprite, name: string): void {
+    const ms = playArt(mage, name, true);
+    this.time.delayedCall(ms, () => playArt(mage, 'idle'));
+  }
+
+  /** Great Fireball: pull back, swell, throw; the orb flies off and puffs out in smoke. */
+  private showThrow(mage: Phaser.GameObjects.Sprite): void {
+    this.act(mage, 'cast');
+    this.time.delayedCall(TUNING.casting.greatFireballReleaseSeconds * 1000, () => {
+      const offset = { x: TUNING.player.handOffset.x * MAGE.scale, y: TUNING.player.handOffset.y * MAGE.scale };
+      const hand = handPoint(mage, mage.flipX, offset);
+      this.fx(textureKeys.castFlash, hand.x, hand.y, MAGE.scale);
+      const orb = this.add.sprite(hand.x, hand.y, textureKeys.greatFireball).setScale(2).setDepth(3);
+      playArt(orb, 'fx');
+      this.tweens.add({
+        targets: orb,
+        x: hand.x + SHOWCASE.throwPx,
+        duration: SHOWCASE.throwSeconds * 1000,
+        onComplete: () => {
+          this.fx(textureKeys.fizzle, orb.x, orb.y, 2.5);
+          orb.destroy();
+        },
+      });
+    });
+  }
+
+  /** Blast Wave: hands down, fire at his feet, then a ring of fire grows out and fades. */
+  private showBlastWave(mage: Phaser.GameObjects.Sprite): void {
+    this.act(mage, 'blast');
+    this.time.delayedCall(TUNING.casting.blastWaveReleaseSeconds * 1000, () => {
+      const ring = this.add.sprite(mage.x, mage.y, textureKeys.blastWave).setScale(0.02).setDepth(1);
+      playArt(ring, 'fx');
+      this.tweens.add({
+        targets: ring,
+        scale: SHOWCASE.ringRadiusPx / (ring.width / 2),
+        duration: SHOWCASE.ringSeconds * 1000,
+        onComplete: () => this.tweens.add({ targets: ring, alpha: 0, duration: 200, onComplete: () => ring.destroy() }),
+      });
+    });
+  }
+
+  /** Dash: he leans and darts forward a little, then steps back. */
+  private showDash(mage: Phaser.GameObjects.Sprite): void {
+    this.act(mage, 'dash');
+    this.tweens.add({ targets: mage, x: MAGE.x + SHOWCASE.dashPx, duration: 120, ease: 'Quad.Out' });
+    this.tweens.add({ targets: mage, x: MAGE.x, delay: 450, duration: 350, ease: 'Sine.InOut' });
+  }
+
+  /** An effect that plays once and removes itself. */
+  private fx(key: string, x: number, y: number, scale: number): void {
+    const fx = this.add.sprite(x, y, key).setScale(scale).setDepth(3);
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
+    if (playArt(fx, 'fx') === 0) fx.destroy();
   }
 
   private showResetConfirm(cx: number): void {
