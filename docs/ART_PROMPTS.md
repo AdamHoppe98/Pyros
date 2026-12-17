@@ -433,6 +433,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 |---|---|---|
 | `icon-flame-dash` | Flame Dash (Space) | A flaming arrow dashing to the right: bright white-yellow arrowhead, a streak of orange fire and speed lines trailing to the left. |
 | `icon-great-fireball` | Great Fireball (Q) | A big fireball flying to the upper right: round white-hot core, orange and red flames, a short fiery tail to the lower left. |
+| `icon-pyroblast` | Pyroblast (E), and the Pyroblast talent | A huge fireball filling the whole frame like a small sun: white-hot centre, yellow, then orange and a dark red rim, no tail. |
 | `icon-blast-wave` | Blast Wave (F), and the Blast Wave talent | A ring of fire seen from above: a thick orange-red ring with a bright yellow inner edge and an empty dark middle. |
 | `icon-quick-fuse` | Quick Fuse (Great Fireball cooldown) | The Great Fireball symbol with a white clock badge. |
 | `icon-bigger-bang` | Bigger Bang (Great Fireball damage) | The Great Fireball symbol with a gold plus badge. |

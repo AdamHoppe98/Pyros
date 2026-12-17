@@ -19,6 +19,7 @@ import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '.
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
+import { castProgress, startCast, stepCast, type Cast } from '../logic/cast';
 import { findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -104,6 +105,11 @@ export class GameScene extends Phaser.Scene {
   private lastGreatFireballAt = 0;
   /** When the last spell (Q, E, F) was cast: the global cooldown runs from here. */
   private lastCastAt = 0;
+  private lastPyroblastAt = 0;
+  /** A spell with a cast time being charged (Pyroblast); times in seconds. */
+  private cast: Cast | null = null;
+  /** Did the player press a move key this frame? Moving cancels a cast. */
+  private moving = false;
   /** A cast or dash animation owns the mage's sprite until this time (ms). */
   private actionUntil = 0;
   private facing = new Phaser.Math.Vector2(1, 0);
@@ -129,6 +135,9 @@ export class GameScene extends Phaser.Scene {
     this.dashUntil = 0;
     this.lastGreatFireballAt = -Infinity;
     this.lastCastAt = -Infinity;
+    this.lastPyroblastAt = -Infinity;
+    this.cast = null;
+    this.moving = false;
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
     this.lastCauterizeAt = -Infinity;
@@ -226,6 +235,7 @@ export class GameScene extends Phaser.Scene {
     this.keys.dash.on('down', () => this.tryDash(this.time.now));
     this.keys.greatFireball.on('down', () => this.tryGreatFireball(this.time.now));
     this.keys.blastWave.on('down', () => this.tryBlastWave(this.time.now));
+    this.keys.pyroblast.on('down', () => this.tryPyroblast(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -246,6 +256,7 @@ export class GameScene extends Phaser.Scene {
     if (ticked.spawnBoss) this.spawnBoss();
 
     this.movePlayer(time);
+    this.updateCast(time);
     this.chasePlayer();
     this.updateBoss(dt, time);
     this.spitterShots(time);
@@ -273,6 +284,7 @@ export class GameScene extends Phaser.Scene {
       Number(k.arrowDown.isDown || k.down.isDown) - Number(k.arrowUp.isDown || k.up.isDown),
     ).normalize();
     if (input.lengthSq() > 0) this.facing = input.clone();
+    this.moving = input.lengthSq() > 0;
 
     if (this.isDashing(now)) return; // dash velocity holds until it ends
 
@@ -287,6 +299,7 @@ export class GameScene extends Phaser.Scene {
   private tryDash(now: number): void {
     const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
     if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
+    this.cancelCast(); // the dash always works, so you can dodge out of a cast
     this.lastDashAt = now;
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
@@ -703,7 +716,7 @@ export class GameScene extends Phaser.Scene {
     const angle = target ? Math.atan2(target.y - hand.y, target.x - hand.x) : Math.atan2(this.facing.y, this.facing.x);
     this.playOnce(Tex.CastFlash, hand.x, hand.y, 1.8);
 
-    orb.setTexture(Tex.GreatFireball).setDepth(8);
+    orb.setTexture(Tex.GreatFireball).setDepth(8).setScale(1);
     orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
     if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
     this.events.emit(GameEvent.GreatFireballCast);
@@ -714,9 +727,9 @@ export class GameScene extends Phaser.Scene {
     return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx) !== null;
   }
 
-  /** Spells (Q, E, F) share a global cooldown so their animations never overlap. The dash doesn't. */
+  /** Spells (Q, E, F) share a global cooldown so their animations never overlap. The dash doesn't. No spell during a cast. */
   private canCast(now: number): boolean {
-    return !this.ended && isReady(now / 1000, this.lastCastAt / 1000, TUNING.casting.globalCooldownSeconds);
+    return !this.ended && !this.cast && isReady(now / 1000, this.lastCastAt / 1000, TUNING.casting.globalCooldownSeconds);
   }
 
   /** Play a cast or dash animation; walk and idle wait until it's done. */
@@ -731,6 +744,63 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ── Talent abilities and effects ──────────────────────────────────────
+
+  /**
+   * E: stand still and charge (SPEC.md §5, cast time), then throw a huge Great Fireball. Needs an
+   * enemy in range to start. Moving or dashing cancels it at no cost; see updateCast.
+   */
+  private tryPyroblast(now: number): void {
+    const { castSeconds, cooldownSeconds } = TUNING.pyroblast;
+    if (!this.talents.pyroblast || !this.canCast(now) || !isReady(now / 1000, this.lastPyroblastAt / 1000, cooldownSeconds)) return;
+    if (this.isDashing(now) || this.moving || !this.hasTargetWithin(TUNING.fireball.rangePx)) return;
+    this.cast = startCast(now / 1000, castSeconds);
+    this.playAction('castHold');
+    this.actionUntil = now + castSeconds * 1000; // hold the swell until the throw
+    this.events.emit(GameEvent.PyroblastCastStarted);
+  }
+
+  private updateCast(now: number): void {
+    if (!this.cast) return;
+    const step = stepCast(this.cast, now / 1000, this.moving);
+    if (step === 'cancelled') this.cancelCast();
+    if (step === 'done') {
+      this.cast = null;
+      this.releasePyroblast(now);
+    }
+  }
+
+  /** Drop a cast in progress: no cooldown, no global cooldown. */
+  private cancelCast(): void {
+    if (!this.cast) return;
+    this.cast = null;
+    this.actionUntil = 0;
+    this.events.emit(GameEvent.CastCancelled);
+  }
+
+  private releasePyroblast(now: number): void {
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
+    if (!target) {
+      // Nothing left in range: the flame fizzles and the cooldown is kept.
+      this.actionUntil = 0;
+      this.playOnce(Tex.Fizzle, this.handPoint().x, this.handPoint().y, 1.8);
+      return;
+    }
+    const orb = this.greatFireballs.get() as Projectile | null;
+    if (!orb) return;
+    this.lastPyroblastAt = now;
+    this.lastCastAt = now;
+    this.faceTowards(target.x - this.player.x);
+    this.playAction('castQuick');
+    const hand = this.handPoint();
+    const angle = Math.atan2(target.y - hand.y, target.x - hand.x);
+    this.playOnce(Tex.CastFlash, hand.x, hand.y, 4);
+
+    const { sizeMultiplier, damageMultiplier } = TUNING.pyroblast;
+    const stats = TUNING.greatFireball;
+    orb.setTexture(Tex.GreatFireball).setDepth(8).setScale(sizeMultiplier);
+    orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * damageMultiplier });
+    this.events.emit(GameEvent.PyroblastCast);
+  }
 
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
   private tryBlastWave(now: number): void {
@@ -896,9 +966,11 @@ export class GameScene extends Phaser.Scene {
       this.impactAt(x, y, 1.3);
       return;
     }
-    this.playOnce(Tex.GreatExplosion, x, y, 1);
-    this.sparks.explode(24, x, y);
-    this.cameras.main.shake(150, 0.006);
+    // A Pyroblast (a scaled-up orb) explodes bigger and shakes harder.
+    const size = Math.max(1, orb.scaleX * 0.6);
+    this.playOnce(Tex.GreatExplosion, x, y, size);
+    this.sparks.explode(Math.round(24 * size), x, y);
+    this.cameras.main.shake(150 * Math.sqrt(size), 0.006 * Math.sqrt(size));
   }
 
   /** A fireball hits: an animated burst and a spray of sparks. */
@@ -990,6 +1062,12 @@ export class GameScene extends Phaser.Scene {
       this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 6, width + 2, 5);
       this.hpBar.fillStyle(0x7fd8ff).fillRect(x, y - 5, width * shieldRatio, 3);
     }
+    // Cast bar: an orange bar under the HP bar while a cast charges.
+    if (this.cast) {
+      const progress = castProgress(this.cast, this.time.now / 1000);
+      this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y + height + 2, width + 2, 5);
+      this.hpBar.fillStyle(0xff8a1a).fillRect(x, y + height + 3, width * progress, 3);
+    }
   }
 
   private updateHud(now: number): void {
@@ -1017,6 +1095,13 @@ export class GameScene extends Phaser.Scene {
           ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
           inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
         },
+        ...(this.talents.pyroblast
+          ? [{
+              key: keyLabel(this.bindings.pyroblast), icon: textureKeys.icon('pyroblast'),
+              ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastPyroblastAt / 1000, TUNING.pyroblast.cooldownSeconds), gcd),
+              inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
+            }]
+          : []),
         ...(this.talents.blastWave
           ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds), gcd) }]
           : []),

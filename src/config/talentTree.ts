@@ -8,7 +8,8 @@ export type TalentId =
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'cauterize'
   | 'burningSkin'
-  | 'overcharge';
+  | 'overcharge'
+  | 'pyroblast';
 
 export interface TalentDef {
   id: TalentId;
@@ -52,6 +53,9 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
+
+  { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
+    description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

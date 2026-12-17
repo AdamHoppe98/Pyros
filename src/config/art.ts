@@ -88,6 +88,8 @@ export const ART: readonly ArtEntry[] = [
       loop('walk', [2, 3, 4, 5], 8),
       once('cast', [6, 7, 8], 14),
       once('castQuick', [7, 8], 20),
+      // Pyroblast's cast: pull back, swell, then hold the swell until the throw (castQuick).
+      once('castHold', [6, 7], 4),
       once('dash', [9, 10], 14),
       once('blast', [11, 12, 13], 12),
     ],

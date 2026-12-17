@@ -9,9 +9,9 @@ import {
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 25 points while the new talents of SPEC.md §6.2 are being added', () => {
-    expect(TREE_POINTS).toBe(25);
-    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(25);
+  it('holds 26 points while the new talents of SPEC.md §6.2 are being added', () => {
+    expect(TREE_POINTS).toBe(26);
+    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(26);
   });
 
   it('has no two talents in the same slot', () => {

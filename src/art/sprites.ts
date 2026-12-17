@@ -818,7 +818,7 @@ export const EMBER: PixelArt = {
 // ability's glyph with a 7×7 badge in the bottom-right corner (clock = cooldown, plus = damage).
 
 export const ICON_NAMES = [
-  'flame-dash', 'great-fireball', 'blast-wave',
+  'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
 ] as const;
@@ -851,6 +851,8 @@ const GLYPH = {
     '.kk.........',
     '............',
   ],
+  // A white-hot sun filling the frame: the Great Fireball grown huge.
+  pyroblast: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.3, char: 'r' }, { radius: 4.4, char: 'F' }, { radius: 3.2, char: 'f' }, { radius: 1.8, char: 'w' }]),
   blastWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.2, char: 'r' }, { radius: 4.5, char: 'F' }, { radius: 3.6, char: 'f' }, { radius: 2.8, char: '.' }]),
   flameDash: [
     '............',
@@ -954,6 +956,7 @@ function icon(glyph: string[], badge?: string[]): PixelArt {
 export const ICONS: Record<IconName, PixelArt> = {
   'flame-dash': icon(GLYPH.flameDash),
   'great-fireball': icon(GLYPH.greatFireball),
+  pyroblast: icon(GLYPH.pyroblast),
   'blast-wave': icon(GLYPH.blastWave),
   'quick-fuse': icon(GLYPH.greatFireball, BADGE.clock),
   toughened: icon(GLYPH.heart),

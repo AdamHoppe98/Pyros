@@ -97,6 +97,7 @@ export interface TalentEffects {
   twinFlame: boolean;
   blastWave: boolean;
   quickWave: boolean;
+  pyroblast: boolean;
   cauterizeHealPerKill: number;
   burningSkinDamage: number;
 }
@@ -115,6 +116,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     twinFlame: p('twinFlame') > 0,
     blastWave: p('blastWave') > 0,
     quickWave: p('quickWave') > 0,
+    pyroblast: p('pyroblast') > 0,
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };

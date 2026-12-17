@@ -139,6 +139,13 @@ export const TUNING = {
     /** The Blast Wave ring spawns once the fire is out at his feet. */
     blastWaveReleaseSeconds: 0.25,
   },
+  /** Talent ability on E (SPEC.md §6.2): a cast, then a Great Fireball this many times bigger and stronger. */
+  pyroblast: {
+    castSeconds: 1,
+    cooldownSeconds: 15,
+    sizeMultiplier: 5,
+    damageMultiplier: 5,
+  },
   blastWave: {
     radiusPx: 180,
     durationSeconds: 0.4,
