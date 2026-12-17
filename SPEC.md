@@ -173,6 +173,9 @@ Claude's proposal). A fire mage deep in the ice: after three ever darker and hot
 pale blue and white, and the fire stands out on it. It's harder through bigger multipliers, the
 Shardling, the **Shatter Lines** attack and a boss that **enrages** (all below). Winning map 3
 unlocks it.
+- **Probe (2026-12-17):** the same unkillable idle bot (auto-attack and Great Fireball, no
+  talents) for 60 s on map 3 and map 4: monsters alive 220 → 258, boss 1 at 30% → 51% HP left.
+  Map 4 is clearly harder, and its crowd gets close to the 300-monster cap.
 
 - The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
   before the loss penalty. **The player isn't told about the map bonus** (user's choice, 2026-12-15):
@@ -186,7 +189,7 @@ unlocks it.
 - **Bloater** (map 3+) [P]: slow, 80 HP. When it dies it **bursts** after a short red warning
   ring (0.5 s), dealing 20 damage within 90 px, to you only. Kill it from range, or step away.
 - **Shardling** (map 4+) [P]: a slow ice golem, 90 HP, hits for 15, comes in pairs. When it dies it
-  **shatters into 3 Shards**: small, quick ice splinters (10 HP, one fireball; speed 200, a bit
+  **shatters into 3 Shards**: small, quick ice splinters (10 HP, one fireball before map scaling; speed 200, a bit
   slower than you; hit for 4). Shards never spawn on their own. Killing a crowd of Shardlings
   slowly fills the screen with Shards, so area damage (Blast Wave, Ember Field, Meteor) pays off.
   Joins the mix at 0:30.
