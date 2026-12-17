@@ -1,5 +1,5 @@
 import type { BossExtra, BossLook, BossModel } from '../config/maps';
-import { circleGrid, layer, mirror, outline, replaceRows, shade, shiftRight, swapChars, type PixelArt } from './pixel';
+import { circleGrid, layer, mirror, outline, replaceRows, shade, shiftDown, shiftRight, swapChars, type PixelArt } from './pixel';
 
 // Interim pixel art (SPEC.md §11, M6a), drawn as text. Shown at 2× (bosses 2× or 3×).
 // Real art from packs replaces these through src/config/art.ts.
@@ -252,6 +252,51 @@ export const BLOATER: PixelArt = {
   frames: [BLOATER_A, swapChars(BLOATER_A, { v: 'P', P: 'v' })],
 };
 
+/** Map 4: a blocky ice golem with glowing blue eyes; it shatters when it dies. */
+const SHARDLING_A = mirror([
+  '..........',
+  '.......kkk',
+  '......kCCC',
+  '.....kCccc',
+  '.....kCcec',
+  '.....kcccc',
+  '...kkkkccc',
+  '..kCCckccc',
+  '.kCcccckcc',
+  '.kCccckccc',
+  '.kcccckccc',
+  '..kkkkcccc',
+  '.....kcccc',
+  '.....kcddd',
+  '....kcdkkk',
+  '....kcdk..',
+  '....kkkk..',
+]);
+
+const ICE_MONSTER = { k: 0x0e1a24, c: 0x8fc8e8, C: 0xd8f0ff, d: 0x4a7a9a, e: 0x3ad0ff, w: 0xffffff };
+
+export const SHARDLING: PixelArt = {
+  palette: ICE_MONSTER,
+  frames: [SHARDLING_A, shiftDown(SHARDLING_A)],
+};
+
+/** A splinter of a shattered Shardling: small, quick, glinting. */
+const SHARD_A = mirror([
+  '...k',
+  '..kC',
+  '.kCc',
+  'kCcw',
+  'kccw',
+  '.kcc',
+  '..kc',
+  '...k',
+]);
+
+export const SHARD: PixelArt = {
+  palette: ICE_MONSTER,
+  frames: [SHARD_A, swapChars(SHARD_A, { w: 'C', C: 'w' })],
+};
+
 // ── Bosses: shared models, recoloured per boss, with optional extras on top (SPEC.md §4.6) ──
 
 const BEAST = mirror([
@@ -389,9 +434,18 @@ const EGG_SACS = mirror([
   '....kkkk........',
 ]);
 
+/** Jagged ice spikes in the accent colour, a white glint on the tips (the Frozen King). */
+const ICE_CROWN = mirror([
+  '..........w...a.',
+  '.........kak.kak',
+  '.........kaakwak',
+  '.........kaaaaaa',
+]);
+
 const BOSS_EXTRA_ART: Record<BossExtra, [string[], string[]]> = {
   flameCrown: [FLAME_CROWN, swapChars(FLAME_CROWN, { F: 'f', f: 'F' })],
   eggSacs: [EGG_SACS, swapChars(EGG_SACS, { v: 'V' })],
+  iceCrown: [ICE_CROWN, swapChars(ICE_CROWN, { w: 'a', a: 'w' })],
 };
 
 /** A boss sprite: its model in its colours, extras on top. Frame 1 makes the eyes and orb pulse. */
@@ -759,6 +813,43 @@ export const DECORATIONS: Record<string, PixelArt> = {
       '...kkk....',
     ]],
   },
+  iceShard: {
+    palette: { k: 0x2a3e4e, a: 0x8fc8e8, A: 0xc8e8f8, w: 0xffffff },
+    frames: [[
+      '....k.....',
+      '...kwk....',
+      '...kak.k..',
+      '..kaAk.wk.',
+      '..kaAk.ak.',
+      '.kaAAakAk.',
+      '.kaAAAAkk.',
+      '.kkkkkkk..',
+    ]],
+  },
+  iceCrack: {
+    palette: { k: 0x5a7a8e, A: 0xd8f0ff, w: 0xffffff },
+    frames: [[
+      'k.........',
+      'kA........',
+      '.kAk......',
+      '..kwAk....',
+      '...kAwAk..',
+      '....kkAwk.',
+      '.......kAk',
+      '........kk',
+    ]],
+  },
+  snowDrift: {
+    palette: { k: 0x7a93a4, w: 0xd8e8f0, W: 0xf4fbff },
+    frames: [[
+      '..........',
+      '...kkkk...',
+      '..kwwwWk..',
+      '.kwwWWWWk.',
+      'kwwWWWWWWk',
+      'kkkkkkkkkk',
+    ]],
+  },
   lavaCrack: {
     palette: { k: 0x0c0606, d: 0x8a1a0a, F: 0xff6a1a },
     frames: [[
@@ -779,9 +870,10 @@ export const MAP_DECORATIONS: readonly (readonly string[])[] = [
   ['rock', 'bones', 'ember'],
   ['reeds', 'puddle', 'mushroom', 'rock'],
   ['crystal', 'skull', 'lavaCrack'],
+  ['iceShard', 'iceCrack', 'snowDrift', 'rock'],
 ];
 
-export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a];
+export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a, 0xc8e4f0];
 
 // ── The PYROS logo: pixel letters in a fire gradient, outlined ──
 

@@ -146,7 +146,7 @@ map is open, so it's there after any win but the last map's.
 Requested by the user on 2026-12-15. Values marked [P] are proposals.
 
 **Progression**
-- There are **3 maps**, played in order. **Winning a run on a map unlocks the next one**, at any
+- There are **4 maps** (map 4 added 2026-12-17), played in order. **Winning a run on a map unlocks the next one**, at any
   level. Map 1 is open from the start.
 - On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. **The row
   shows the map's number as "Map 1", "Map 2", "Map 3" to the right of its name**, so you can
@@ -158,15 +158,21 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 
 **What changes per map**
 
-| | Map 1: **Ashen Fields** [P] | Map 2: **Cinder Marsh** [P] | Map 3: **Obsidian Keep** [P] |
-|---|---|---|---|
-| Ground | brown (today's) | dark green-brown [P] | dark grey-purple [P] |
-| Monster HP | ×1 | ×1.3 [P] | ×1.7 [P] |
-| Spawn rate | ×1 | ×1.25 [P] | ×1.5 [P] |
-| Boss HP | ×1 | ×1.4 [P] | ×1.9 [P] |
-| XP | ×1 | ×1.5 | ×2 |
-| New monster | (none) | **Spitter** | **Bloater** |
-| Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] |
+| | Map 1: **Ashen Fields** [P] | Map 2: **Cinder Marsh** [P] | Map 3: **Obsidian Keep** [P] | Map 4: **Shattered Glacier** [P] |
+|---|---|---|---|---|
+| Ground | brown (today's) | dark green-brown [P] | dark grey-purple [P] | pale ice blue, cracked, with ice shards [P] |
+| Monster HP | ×1 | ×1.3 [P] | ×1.7 [P] | ×2.2 [P] |
+| Spawn rate | ×1 | ×1.25 [P] | ×1.5 [P] | ×1.75 [P] |
+| Boss HP | ×1 | ×1.4 [P] | ×1.9 [P] | ×2.5 [P] |
+| XP | ×1 | ×1.5 | ×2 | ×2.5 [P] |
+| New monster | (none) | **Spitter** | **Bloater** | **Shardling** |
+| Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] | about level 28 [P] |
+
+**Map 4, the Shattered Glacier** (user, 2026-12-17: "harder than map 3", ice theme chosen from
+Claude's proposal). A fire mage deep in the ice: after three ever darker and hotter maps it turns
+pale blue and white, and the fire stands out on it. It's harder through bigger multipliers, the
+Shardling, the **Shatter Lines** attack and a boss that **enrages** (all below). Winning map 3
+unlocks it.
 
 - The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
   before the loss penalty. **The player isn't told about the map bonus** (user's choice, 2026-12-15):
@@ -179,14 +185,37 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
   it punishes standing still.
 - **Bloater** (map 3+) [P]: slow, 80 HP. When it dies it **bursts** after a short red warning
   ring (0.5 s), dealing 20 damage within 90 px, to you only. Kill it from range, or step away.
+- **Shardling** (map 4+) [P]: a slow ice golem, 90 HP, hits for 15, comes in pairs. When it dies it
+  **shatters into 3 Shards**: small, quick ice splinters (10 HP, one fireball; speed 200, a bit
+  slower than you; hit for 4). Shards never spawn on their own. Killing a crowd of Shardlings
+  slowly fills the screen with Shards, so area damage (Blast Wave, Ember Field, Meteor) pays off.
+  Joins the mix at 0:30.
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
 
-| | Map 1 (today) | Map 2 [P] | Map 3 [P] |
-|---|---|---|---|
-| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% |
-| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 25 damage) |
-| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% |
+| | Map 1 (today) | Map 2 [P] | Map 3 [P] | Map 4 [P] |
+|---|---|---|---|---|
+| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row (40 damage, not lethal), then **Shatter Lines** |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 25 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% |
+
+Map 4's bosses [P]: the Rime Hound is the `beast` in ice blue with white claws and pale blue
+eyes; the Frost Witch the `caster` in white with a pale blue glow; the Frozen King the `king` in
+blue-black with pale blue trim and a new **`iceCrown`** extra (jagged ice spikes). Base HP 1500 /
+2400 / 3200 and XP 160 / 320 / 640, a step above the same slot on map 3.
+
+- **Shatter Lines** (new attack, map 4, 2026-12-17) [P]: after the boss's windup, **4 long
+  parallel lines** cross the ground around you at a random angle, one of them right through you.
+  Each is 44 px wide and 1800 px long, **150 px apart** centre to centre, so the safe gaps
+  between them are about 106 px (more than three times your width, like the Orb Tide's gaps).
+  They're drawn like Eruption circles: a faint red band with a red edge, and an orange core that
+  widens from the middle line to the edges over **1.2 s**. Then they burst into ice spikes and hit
+  you for **25** if any part of you is on a line. Step into a gap, or dash. Bosses can change the
+  count, gap, width, length, timing and damage.
+- **Enrage** (new kit piece, 2026-12-17) [P]: a boss can have `enrage: { belowHpFraction,
+  attackEverySeconds }`. Once its HP drops below that share it attacks more often for the rest of
+  the fight. A banner says "<NAME> is enraged!" and the boss gets a pale glow. The Frozen King
+  enrages below 50%, attacking every 1.1 s instead of 1.8 s.
 
 - **Eruption** (new attack, requested 2026-12-15): after the boss's windup (no visible charge-up),
   red circles appear around you: one right on top of you, **one about 220 px ahead**
@@ -232,7 +261,8 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     claws, crown, orbs; default gold) and `glow` (eyes and magic; default yellow). An existing
     model in new colours is the cheapest new boss.
   - **Extras** (optional, any number): parts drawn over the model, using the same palette plus
-    fire and egg colours. Today: `flameCrown` (the Pyre King) and `eggSacs` (the Brood Mother).
+    fire and egg colours. Today: `flameCrown` (the Pyre King), `eggSacs` (the Brood Mother) and
+    `iceCrown` (the Frozen King).
     Later ideas: wings, cape, spikes, flame aura, floating runes [P].
 - Today's nine bosses use 3 models; the Hunter, Storm Caller, Juggernaut and Pyre King got their
   own accent and glow colours, and the Brood Mother and Pyre King their extras.
@@ -611,7 +641,7 @@ Each one ends with something you can play.
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
 | M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
 | M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, font chosen, Next map after a win, the menu mage casting, Orb Tide, boss looks from a kit and the pyros-content skill, icons (prompts and interim art), Controls screen with key binds |
-| M6e | Playtest round 2 (2026-12-17) | Map numbers on the start screen, difficulty rebased (old Very high = Normal, player damage ×2), 10 starting talent points, talent rework (Fireblast out, Quick Wave reworked, 8 rows, new talents), Pyroblast and the cast-time mechanic, second talent batch (Ember Field, Ricochet, Living Bomb, Twin Orbs, Meteor on R; Fleet Foot and Phoenix out) |
+| M6e | Playtest round 2 (2026-12-17) | Map numbers on the start screen, difficulty rebased (old Very high = Normal, player damage ×2), 10 starting talent points, talent rework (Fireblast out, Quick Wave reworked, 8 rows, new talents), Pyroblast and the cast-time mechanic, second talent batch (Ember Field, Ricochet, Living Bomb, Twin Orbs, Meteor on R; Fleet Foot and Phoenix out), map 4 the Shattered Glacier (Shardling, Shatter Lines, enrage) |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 

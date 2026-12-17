@@ -23,6 +23,20 @@ describe('tuning', () => {
     expect([monsterAmount[normal], spawnFrequency[normal], monsterHp[normal]]).toEqual([1, 1, 1]);
   });
 
+  it('Shatter Lines leave gaps of at least three player widths (like the Orb Tide)', () => {
+    const { gapPx, widthPx } = TUNING.bossAttacks.lines;
+    expect(gapPx - widthPx).toBeGreaterThanOrEqual(3 * 2 * TUNING.player.radius);
+    for (const map of MAPS) for (const boss of map.bosses) {
+      const l = boss.overrides?.lines;
+      if (l) expect(l.gapPx - l.widthPx).toBeGreaterThanOrEqual(3 * 2 * TUNING.player.radius);
+    }
+  });
+
+  it('a Shard dies to one fireball and you can outrun it', () => {
+    expect(TUNING.fireball.damage).toBeGreaterThanOrEqual(TUNING.monsters.shard.hp);
+    expect(TUNING.player.speed).toBeGreaterThan(TUNING.monsters.shard.speed);
+  });
+
   it('the player outruns ghouls and brutes, so kiting the big crowd works', () => {
     for (const m of [TUNING.monsters.ghoul, TUNING.monsters.brute]) {
       expect(TUNING.player.speed).toBeGreaterThan(m.speed);

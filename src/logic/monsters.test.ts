@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hpScaleAt, mixAt, pickMonsterType, spitterVelocity, type MixSchedule } from './monsters';
+import { hpScaleAt, mixAt, pickMonsterType, shatterPoints, spitterVelocity, type MixSchedule } from './monsters';
 
 const schedule: MixSchedule = [
   { fromSeconds: 0, weights: { ghoul: 1, imp: 0, brute: 0 } },
@@ -50,5 +50,17 @@ describe('spitterVelocity', () => {
 
   it('holds still near its distance', () => {
     expect(spitterVelocity({ x: 310, y: 0 }, player, 300, 80)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('shatterPoints (Shardling, SPEC.md §4.6)', () => {
+  it('spreads the shards evenly around where it died', () => {
+    const pts = shatterPoints({ x: 100, y: 100 }, 3, 20, () => 0);
+    expect(pts).toHaveLength(3);
+    for (const p of pts) expect(Math.hypot(p.x - 100, p.y - 100)).toBeCloseTo(20);
+    expect(pts[0]!.x).toBeCloseTo(120);
+    // 120° apart: the three points form an even triangle.
+    const d = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+    expect(d(pts[0]!, pts[1]!)).toBeCloseTo(d(pts[1]!, pts[2]!));
   });
 });

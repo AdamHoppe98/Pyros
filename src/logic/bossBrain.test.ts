@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createBrain, stepBrain, type BossBehaviour, type AttackRules } from './bossBrain';
+import { behaviourAt, createBrain, isEnraged, stepBrain, type BossBehaviour, type AttackRules } from './bossBrain';
 
 const attacks: AttackRules = {
   windupSeconds: 0.8,
@@ -106,5 +106,23 @@ describe('orb tide attack', () => {
     const shot = run(tider, 2 + 0.8 + 0.05).outputs.find((o) => o.fire)!;
     expect(shot.fire!.attack).toBe('tide');
     expect(shot.fire!.angles).toEqual([]);
+  });
+});
+
+describe('enrage (SPEC.md §4.6)', () => {
+  const calm: BossBehaviour & { enrage?: { belowHpFraction: number; attackEverySeconds: number } } = {
+    speed: 90, preferredRange: 180, attackEverySeconds: 1.8, attacks: ['nova'], enrage: { belowHpFraction: 0.5, attackEverySeconds: 1.1 },
+  };
+
+  it('attacks more often below the HP share, and only then', () => {
+    expect(behaviourAt(calm, 0.6).attackEverySeconds).toBe(1.8);
+    expect(behaviourAt(calm, 0.5).attackEverySeconds).toBe(1.8);
+    expect(behaviourAt(calm, 0.49).attackEverySeconds).toBe(1.1);
+  });
+
+  it('never enrages a boss without it', () => {
+    const { enrage: _, ...plain } = calm;
+    expect(isEnraged(0.01, undefined)).toBe(false);
+    expect(behaviourAt(plain, 0.01).attackEverySeconds).toBe(1.8);
   });
 });

@@ -53,6 +53,10 @@ export const TUNING = {
     spitter: { hp: 50, speed: 80, contactDamage: 8, radius: 13, xp: 3, color: 0x3aa58a, packSize: 2 },
     /** Map 3+: slow; bursts when it dies (after a warning ring), hurting only you. */
     bloater: { hp: 80, speed: 50, contactDamage: 10, radius: 20, xp: 4, color: 0x9a6ab0, packSize: 2 },
+    /** Map 4+: a slow ice golem that shatters into shards when it dies. */
+    shardling: { hp: 90, speed: 70, contactDamage: 15, radius: 16, xp: 4, color: 0x8fc8e8, packSize: 2 },
+    /** Only from a dying Shardling, never spawned: quick, fragile (one fireball), a bit slower than you. */
+    shard: { hp: 10, speed: 200, contactDamage: 4, radius: 8, xp: 1, color: 0xd8f0ff, packSize: 1 },
     /** Monster HP grows this much per minute of the run (bosses excluded). */
     hpGrowthPerMinute: 0.06,
   },
@@ -60,6 +64,11 @@ export const TUNING = {
     keepDistancePx: 300,
     shotEverySeconds: 2.5,
     shot: { speed: 180, damage: 8, radius: 6, lifetimeSeconds: 4 },
+  },
+  shardling: {
+    shardCount: 3,
+    /** How far from where it died the shards appear. */
+    shardSpreadPx: 18,
   },
   bloater: {
     burstDelaySeconds: 0.5,
@@ -88,6 +97,8 @@ export const TUNING = {
     projectile: { speed: 260, damage: 15, radius: 7, lifetimeSeconds: 4 },
     /** Eruption: circles around the player that detonate when their middle has grown to the edge. */
     zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 20, spreadPx: 260, aheadPx: 220, behindPx: 150 },
+    /** Shatter Lines: parallel lines through the player; safe gaps of gapPx − widthPx (106 px). */
+    lines: { count: 4, gapPx: 150, widthPx: 44, lengthPx: 1800, growSeconds: 1.2, damage: 25 },
     /** Orb Tide: rows of orbs across the whole map from one side; gaps of spacing − 2 × radius (96 px). */
     tide: { rows: 2, rowGapPx: 140, spacingPx: 120, speed: 150, damage: 15, warningSeconds: 1.2, orbRadius: 12 },
   },

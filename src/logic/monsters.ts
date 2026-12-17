@@ -1,6 +1,7 @@
 // Which monster spawns when, and how monsters toughen over a run (SPEC.md §4.2).
 
-export type MonsterType = 'ghoul' | 'imp' | 'brute' | 'spitter' | 'bloater';
+/** `shard` never spawns on its own: Shardlings shatter into them (SPEC.md §4.6). */
+export type MonsterType = 'ghoul' | 'imp' | 'brute' | 'spitter' | 'bloater' | 'shardling' | 'shard';
 
 /** Types left out never spawn. */
 export type MixWeights = Partial<Record<MonsterType, number>>;
@@ -8,7 +9,7 @@ export type MixWeights = Partial<Record<MonsterType, number>>;
 /** Sorted by `fromSeconds`. Each entry holds from its start until the next one. */
 export type MixSchedule = readonly { fromSeconds: number; weights: MixWeights }[];
 
-const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute', 'spitter', 'bloater'];
+const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute', 'spitter', 'bloater', 'shardling', 'shard'];
 
 export function mixAt(elapsedSeconds: number, schedule: MixSchedule): MixWeights {
   let current = schedule[0]!.weights;
@@ -28,6 +29,15 @@ export function pickMonsterType(elapsedSeconds: number, schedule: MixSchedule, r
   }
   // Float rounding left a sliver: use the last type that can spawn.
   return [...TYPES].reverse().find((t) => (weights[t] ?? 0) > 0) ?? 'ghoul';
+}
+
+/** Where a dying Shardling's shards appear: evenly around it at `spreadPx`, the first at a random angle. */
+export function shatterPoints(at: { x: number; y: number }, count: number, spreadPx: number, rng: () => number): { x: number; y: number }[] {
+  const start = rng() * Math.PI * 2;
+  return Array.from({ length: count }, (_, i) => {
+    const a = start + (Math.PI * 2 * i) / count;
+    return { x: at.x + Math.cos(a) * spreadPx, y: at.y + Math.sin(a) * spreadPx };
+  });
 }
 
 /** Monster HP multiplier: 1 at the start, growing by `growthPerMinute` each minute. */

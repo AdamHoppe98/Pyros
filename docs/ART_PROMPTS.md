@@ -308,6 +308,22 @@ is about to pop. Frame 2: veins pulse brighter and the body swells 1 pixel. 1px 
 outline, transparent background.
 ```
 
+**Shardling (20 × 20, 2 frames, map 4):** a slow ice golem that shatters into Shards.
+```
+Pixel art sprite sheet, 2 frames of 20x20 in one row: a small blocky golem made of
+cracked ice, top-down 3/4 view, front facing. Pale blue ice (#d8f0ff / #8fc8e8 / #4a7a9a)
+with darker cracks, two glowing bright blue eyes (#3ad0ff), heavy square arms and stubby
+legs. Frame 2: it bobs one pixel down as it steps. 1px dark blue-black outline
+(#0e1a24), transparent background.
+```
+
+**Shard (8 × 8, 2 frames, map 4):** a quick splinter left by a broken Shardling.
+```
+Pixel art sprite sheet, 2 frames of 8x8 in one row: a small jagged splinter of ice,
+diamond shaped, pale blue (#d8f0ff / #8fc8e8) with a white glint. Frame 2: the glint moves
+to the other side. 1px dark blue-black outline (#0e1a24), transparent background.
+```
+
 ---
 
 ## Bosses
@@ -340,6 +356,9 @@ Fill in `[NAME]`, `[DESCRIPTION]` and `[COLOUR]` from this list:
 | `boss-2-0` | Obsidian Keep | The Juggernaut | an enormous armoured battering-ram demon with obsidian plates and a lowered horned helm | dark blood #4a2e2e |
 | `boss-2-1` | Obsidian Keep | The Sorcerer | an elegant robed archmage with a high collar, a staff of purple crystal and runes floating around him | royal purple #6a2e8a |
 | `boss-2-2` | Obsidian Keep | The Pyre King | the final boss: a burning king of obsidian and fire with a crown of flames, molten cracks across his armour and a burning cape | fire red #8a1a1a, molten orange |
+| `boss-3-0` | Shattered Glacier | The Rime Hound | a lean, fast ice hound with frost on its back, white claws and pale blue glowing eyes, built to charge | ice blue #5a8ab0, white |
+| `boss-3-1` | Shattered Glacier | The Frost Witch | a tall witch in a white hooded robe with a staff of pale blue ice, frost swirling around her hands | white #e8f0f8, pale blue #9fe0ff |
+| `boss-3-2` | Shattered Glacier | The Frozen King | the final boss: a king in blue-black armour with a crown of jagged ice spikes, frost on his cape and pale blue glowing eyes | blue-black #1e2a44, pale blue #9fe0ff |
 
 ---
 
@@ -358,6 +377,7 @@ on top of it. No large features, no objects, no lighting gradient. Hard pixels.
 | `ground-0` | Ashen Fields | Scorched ash and dirt, dark brown (#2a201a / #33271f), with faint cracks and a few tiny dull ember specks |
 | `ground-1` | Cinder Marsh | Dark swamp mud and moss, murky green-brown (#1e2418 / #252c1d), small wet patches |
 | `ground-2` | Obsidian Keep | Dark obsidian stone floor, purple-grey (#1f1a24 / #27202e), faint purple veins and fine cracks |
+| `ground-3` | Shattered Glacier | Pale cracked ice, light blue-grey (#8fa9ba / #9ab4c4), fine white cracks and a few frosty specks; muted so fire and monsters stand out |
 
 **Decorations** (single images, small, about 10 × 8 px; they're scattered on the ground and are
 not solid):
@@ -368,7 +388,7 @@ ground: [OBJECT]. Muted colours, 1px dark outline, transparent background.
 
 | File | Map | `[OBJECT]` |
 |---|---|---|
-| `deco-rock` | 1 and 2 | a small grey-brown rock |
+| `deco-rock` | 1, 2 and 4 | a small grey-brown rock |
 | `deco-bones` | 1 | a pair of crossed old bones |
 | `deco-ember` | 1 | a crack in the ground with a dim glowing ember inside |
 | `deco-reeds` | 2 | a tuft of swamp reeds with brown tips |
@@ -377,6 +397,9 @@ ground: [OBJECT]. Muted colours, 1px dark outline, transparent background.
 | `deco-crystal` | 3 | a small cluster of purple obsidian crystals |
 | `deco-skull` | 3 | an old yellowed skull |
 | `deco-lavaCrack` | 3 | a thin crack in black stone glowing with lava |
+| `deco-iceShard` | 4 | a small cluster of pale blue ice shards pointing up |
+| `deco-iceCrack` | 4 | a thin bright crack in pale ice |
+| `deco-snowDrift` | 4 | a small low drift of white snow |
 
 ---
 
@@ -505,9 +528,11 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |
 | `monster-spitter` | 2 | 14 × 14 | 28 × 28 |
 | `monster-bloater` | 2 | 20 × 20 | 40 × 40 |
+| `monster-shardling` | 2 | 20 × 20 | 40 × 40 |
+| `monster-shard` | 2 | 8 × 8 | 16 × 16 |
 | `boss-0-1`, `boss-1-1`, `boss-2-1` | 2 | 32 × 32 | 64 × 64 |
 | other `boss-…` | 2 | 32 × 32 | 96 × 96 |
-| `ground-0/1/2` | 1 | any (tiling) | 2× |
+| `ground-0/1/2/3` | 1 | any (tiling) | 2× |
 | `deco-…` | 1 | any (about 10 × 8) | 2× |
 | `fireball` | 4 (flies right) | 12 × 12 | 24 × 24 |
 | `great-fireball` | 4 (flies right) | 24 × 24 | 48 × 48 |

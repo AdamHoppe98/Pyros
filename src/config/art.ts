@@ -99,6 +99,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.monster('brute'), pixel: { art: S.BRUTE, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
   { key: textureKeys.monster('spitter'), pixel: { art: S.SPITTER, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
   { key: textureKeys.monster('bloater'), pixel: { art: S.BLOATER, pixelSize: 2 }, anims: [loop('walk', [0, 1], 2)] },
+  { key: textureKeys.monster('shardling'), pixel: { art: S.SHARDLING, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
+  { key: textureKeys.monster('shard'), pixel: { art: S.SHARD, pixelSize: 2 }, anims: [loop('walk', [0, 1], 8)] },
   ...MAPS.flatMap((map, m) =>
     map.bosses.map((boss, i) => ({
       key: textureKeys.boss(m, i),

@@ -6,8 +6,26 @@ import type { Point } from './geometry';
 /**
  * `zones` (Eruption) fires no projectiles: the scene places danger circles around the player.
  * `tide` (Orb Tide) neither: the scene warns at a screen edge, then sends a wall of orbs.
+ * `lines` (Shatter Lines) neither: the scene places parallel danger lines through the player.
  */
-export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones' | 'tide';
+export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones' | 'tide' | 'lines';
+
+/** Enrage (SPEC.md §4.6): below this share of its HP, a boss attacks this often instead. */
+export interface Enrage {
+  belowHpFraction: number;
+  attackEverySeconds: number;
+}
+
+export function isEnraged(hpFraction: number, enrage: Enrage | undefined): boolean {
+  return enrage !== undefined && hpFraction < enrage.belowHpFraction;
+}
+
+/** The behaviour the brain runs on: enraged bosses attack more often. */
+export function behaviourAt<B extends BossBehaviour>(behaviour: B & { enrage?: Enrage }, hpFraction: number): BossBehaviour {
+  return isEnraged(hpFraction, behaviour.enrage)
+    ? { ...behaviour, attackEverySeconds: behaviour.enrage!.attackEverySeconds }
+    : behaviour;
+}
 
 export interface BossBehaviour {
   speed: number;

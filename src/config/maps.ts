@@ -1,4 +1,4 @@
-import type { AttackKind } from '../logic/bossBrain';
+import type { AttackKind, Enrage } from '../logic/bossBrain';
 import type { MixSchedule, MonsterType } from '../logic/monsters';
 import type { TideRules } from '../logic/tide';
 import { TUNING } from './tuning';
@@ -10,7 +10,7 @@ export const BOSS_MODELS = ['beast', 'caster', 'king'] as const;
 export type BossModel = (typeof BOSS_MODELS)[number];
 
 /** Optional parts drawn over a model. */
-export const BOSS_EXTRAS = ['flameCrown', 'eggSacs'] as const;
+export const BOSS_EXTRAS = ['flameCrown', 'eggSacs', 'iceCrown'] as const;
 export type BossExtra = (typeof BOSS_EXTRAS)[number];
 
 /** How a boss looks: a model, its colours, and any extras on top. */
@@ -52,7 +52,10 @@ export interface BossDef {
     projectileSpeed?: number;
     zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number; aheadPx: number; behindPx: number };
     tide?: TideRules;
+    lines?: { count: number; gapPx: number; widthPx: number; lengthPx: number; growSeconds: number; damage: number };
   };
+  /** Attacks more often below a share of its HP (SPEC.md §4.6). */
+  enrage?: Enrage;
 }
 
 export interface MapDef {
@@ -70,6 +73,7 @@ export interface MapDef {
 
 const LETHAL = 9999;
 const TIDE = TUNING.bossAttacks.tide;
+const LINES = TUNING.bossAttacks.lines;
 
 export const MAPS: readonly MapDef[] = [
   {
@@ -182,6 +186,47 @@ export const MAPS: readonly MapDef[] = [
           windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300, tide: { ...TIDE, rows: 3 },
           zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300, aheadPx: 230, behindPx: 160 },
         },
+      },
+    ],
+  },
+  {
+    name: 'Shattered Glacier',
+    ground: { base: 0x8fa9ba, alt: 0x9ab4c4, speck: 0x7a93a4 },
+    monsterHp: 2.2,
+    spawnRate: 1.75,
+    bossHp: 2.5,
+    xp: 2.5,
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 3, imp: 2, spitter: 1 } },
+      { fromSeconds: 30, weights: { ghoul: 5, imp: 4, shardling: 2, spitter: 2, bloater: 1 } },
+      { fromSeconds: 90, weights: { ghoul: 6, imp: 5, brute: 3, shardling: 3, spitter: 3, bloater: 3 } },
+      { fromSeconds: 240, weights: { ghoul: 6, imp: 6, brute: 4, shardling: 4, spitter: 4, bloater: 4 } },
+    ],
+    bosses: [
+      {
+        name: 'The Rime Hound', look: { model: 'beast', main: 0x5a8ab0, accent: 0xf0f8ff, glow: 0xa8e4ff }, xp: 160, hp: 1500, radius: 40, speed: 100, contactDamage: 25,
+        preferredRange: 0, attackEverySeconds: 1.6, attacks: ['charge', 'charge', 'lines'],
+        charge: { speed: 950, durationSeconds: 0.4, damage: 40 },
+        summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { windupSeconds: 0.7, lines: LINES },
+      },
+      {
+        name: 'The Frost Witch', look: { model: 'caster', main: 0xe8f0f8, accent: 0x9fe0ff, glow: 0x9fe0ff }, xp: 320, hp: 2400, radius: 36, speed: 85, contactDamage: 25,
+        preferredRange: 380, attackEverySeconds: 1.9, attacks: ['volley', 'lines', 'tide', 'volley', 'nova'],
+        charge: null, summonAtHpFractions: [0.5], summonType: 'shardling', summonCount: 4,
+        overrides: { volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 18 }, projectileSpeed: 320, tide: { ...TIDE, rows: 3 } },
+      },
+      {
+        name: 'The Frozen King', look: { model: 'king', main: 0x1e2a44, accent: 0x9fe0ff, glow: 0xa8e4ff, extras: ['iceCrown'] }, xp: 640, hp: 3200, radius: 52, speed: 95, contactDamage: 35,
+        preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'lines', 'zones', 'volley', 'nova'],
+        charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
+        summonAtHpFractions: [0.66, 0.33], summonType: 'shardling', summonCount: 4,
+        overrides: {
+          windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 18 }, projectileSpeed: 320,
+          lines: { ...LINES, count: 5 },
+          zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 30, spreadPx: 300, aheadPx: 230, behindPx: 160 },
+        },
+        enrage: { belowHpFraction: 0.5, attackEverySeconds: 1.1 },
       },
     ],
   },

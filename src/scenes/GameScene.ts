@@ -15,8 +15,9 @@ import { handPoint } from '../logic/hand';
 import { DEFAULT_BINDINGS, keyLabel, type Action, type KeyBindings } from '../logic/keybinds';
 import { nextMapAfter, unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
+import { isOnLine, lineProgress, placeLines, type IceLine } from '../logic/lines';
 import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
-import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
+import { hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
@@ -87,6 +88,9 @@ export class GameScene extends Phaser.Scene {
   private zones: Zone[] = [];
   /** Orb Tides whose screen-edge warning is showing; the orbs come at `fireAt` (scene ms). */
   private tides: { side: Side; fireAt: number; rules: TideRules }[] = [];
+  /** Shatter Lines waiting to burst. */
+  private lines: IceLine[] = [];
+  private iceSparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
   private lastBlastWaveAt = 0;
@@ -164,6 +168,7 @@ export class GameScene extends Phaser.Scene {
     this.map = MAPS[this.mapIndex] ?? MAPS[0]!;
     this.zones = [];
     this.tides = [];
+    this.lines = [];
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
@@ -272,6 +277,7 @@ export class GameScene extends Phaser.Scene {
     this.updateBoss(dt, time);
     this.spitterShots(time);
     this.updateZones(time);
+    this.updateLines(time);
     this.updateTides(time);
     this.spawnMonsters(dt);
     this.spawnTimedChest();
@@ -452,6 +458,39 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Shatter Lines (SPEC.md §4.6): drawn like Eruption circles, a faint red band with a red edge
+   * and an orange core widening from the middle line; then they burst into ice and hit you if
+   * you're on one (dashing still dodges).
+   */
+  private updateLines(now: number): void {
+    const V = Phaser.Math.Vector2;
+    const band = (l: IceLine, half: number) => {
+      const dx = l.x2 - l.x1;
+      const dy = l.y2 - l.y1;
+      const len = Math.hypot(dx, dy);
+      const nx = (-dy / len) * half;
+      const ny = (dx / len) * half;
+      return [new V(l.x1 + nx, l.y1 + ny), new V(l.x2 + nx, l.y2 + ny), new V(l.x2 - nx, l.y2 - ny), new V(l.x1 - nx, l.y1 - ny)];
+    };
+    for (const l of this.lines) {
+      const corners = band(l, l.halfWidth);
+      this.telegraphs.fillStyle(0xff2a2a, 0.12).fillPoints(corners, true);
+      this.telegraphs.lineStyle(2, 0xff2a2a, 0.9).strokePoints(corners, true);
+      this.telegraphs.fillStyle(0xff5a00, 0.45).fillPoints(band(l, l.halfWidth * lineProgress(l, now)), true);
+      if (now < l.detonateAt) continue;
+      // Burst: ice splinters along the line.
+      const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+      for (let d = 0; d <= len; d += 40) {
+        const t = d / len;
+        this.iceSparks.explode(3, l.x1 + (l.x2 - l.x1) * t, l.y1 + (l.y2 - l.y1) * t);
+      }
+      if (isOnLine(l, this.player, TUNING.player.radius)) this.damagePlayer(l.damage);
+    }
+    if (this.lines.some((l) => now >= l.detonateAt)) this.cameras.main.shake(120, 0.005);
+    this.lines = this.lines.filter((l) => now < l.detonateAt);
+  }
+
   private addZone(x: number, y: number, radius: number, delaySeconds: number, damage: number): void {
     const now = this.time.now;
     this.zones.push({ x, y, radius, startAt: now, detonateAt: now + delaySeconds * 1000, damage });
@@ -485,6 +524,15 @@ export class GameScene extends Phaser.Scene {
       if (ahead) return ahead;
     }
     return pickSpawnPoint(view, world, marginPx, Math.random);
+  }
+
+  /** A dying Shardling breaks into Shards around where it stood. */
+  private shatter(monster: Monster): void {
+    const { shardCount, shardSpreadPx } = TUNING.shardling;
+    this.iceSparks.explode(14, monster.x, monster.y);
+    for (const p of shatterPoints(monster, shardCount, shardSpreadPx, Math.random)) {
+      if (!this.spawnMonster('shard', p.x, p.y)) return; // pool is full
+    }
   }
 
   private spawnMonster(type: MonsterType, x: number, y: number): boolean {
@@ -521,6 +569,7 @@ export class GameScene extends Phaser.Scene {
     monster.hp -= amount;
     if (monster.hp <= 0) {
       monster.kill();
+      if (monster.type === 'shardling') this.shatter(monster);
       if (monster.type === 'bloater') {
         const { burstRadiusPx, burstDelaySeconds, burstDamage } = TUNING.bloater;
         this.addZone(monster.x, monster.y, burstRadiusPx, burstDelaySeconds, burstDamage);
@@ -559,6 +608,11 @@ export class GameScene extends Phaser.Scene {
     if (!boss) return;
     const fire = boss.think(dt, this.player);
     boss.drawTelegraph(this.telegraphs);
+    // Enraged: a pulsing pale ring around the boss.
+    if (boss.isEnraged()) {
+      const pulse = 0.5 + 0.5 * Math.abs(Math.sin(now / 160));
+      this.telegraphs.lineStyle(4, 0xd8f0ff, 0.5 + 0.4 * pulse).strokeCircle(boss.x, boss.y, boss.def.radius + 10 + 4 * pulse);
+    }
     if (!fire) return;
     if (fire.attack === 'zones') {
       const z = boss.zoneStats();
@@ -567,6 +621,12 @@ export class GameScene extends Phaser.Scene {
       const heading = v.lengthSq() > 0 ? v.clone().normalize() : this.facing;
       for (const p of placeZones(this.player, heading, z, this.physics.world.bounds, Math.random)) {
         this.addZone(p.x, p.y, z.radiusPx, z.growSeconds, z.damage);
+      }
+    }
+    if (fire.attack === 'lines') {
+      const l = boss.lineStats();
+      for (const seg of placeLines(this.player, Math.random() * Math.PI, l, Math.random)) {
+        this.lines.push({ ...seg, halfWidth: l.widthPx / 2, startAt: now, detonateAt: now + l.growSeconds * 1000, damage: l.damage });
       }
     }
     if (fire.attack === 'tide') {
@@ -596,6 +656,13 @@ export class GameScene extends Phaser.Scene {
     const after = boss.hp / boss.maxHp;
 
     for (const _ of crossedThresholds(before, after, boss.def.summonAtHpFractions)) this.summonAround(boss);
+    const enrage = boss.def.enrage;
+    if (enrage && after > 0) {
+      for (const _ of crossedThresholds(before, after, [enrage.belowHpFraction])) {
+        this.hud.showBanner(`${boss.def.name.toUpperCase()}\nis enraged!`, COLOR.shield);
+        this.events.emit(GameEvent.BossEnraged);
+      }
+    }
 
     if (boss.hp <= 0) {
       boss.kill();
@@ -1077,6 +1144,16 @@ export class GameScene extends Phaser.Scene {
         scale: { start: 1.2, end: 0 },
         tint: fire,
         blendMode: Phaser.BlendModes.ADD,
+      })
+      .setDepth(16);
+    // Ice splinters: Shatter Lines bursting and Shardlings breaking.
+    this.iceSparks = this.add
+      .particles(0, 0, textureKeys.ember, {
+        emitting: false,
+        lifespan: { min: 200, max: 450 },
+        speed: { min: 60, max: 200 },
+        scale: { start: 1.4, end: 0 },
+        tint: [0xffffff, 0xd8f0ff, 0x8fc8e8],
       })
       .setDepth(16);
   }

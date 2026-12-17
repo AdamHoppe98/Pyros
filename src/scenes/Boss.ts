@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
-import { createBrain, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
+import { behaviourAt, createBrain, isEnraged, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 import { centerCircle, playArt } from './body';
 
@@ -36,7 +36,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
 
   /** Runs the brain for one frame and applies its velocity. Returns what the boss wants to fire. */
   think(dt: number, player: Point): BrainOutput['fire'] {
-    const out = stepBrain(this.brain, dt, this, player, this.def, this.attackRules());
+    const out = stepBrain(this.brain, dt, this, player, behaviourAt(this.def, this.hp / this.maxHp), this.attackRules());
     this.brain = out.brain;
     this.setVelocity(out.velocity.x, out.velocity.y);
     return out.fire;
@@ -84,6 +84,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       case 'volley':
       case 'nova':
       case 'zones':
+      case 'lines': // the lines carry their own warning, like Eruption's circles
       case 'tide': // its warning is at the screen edge, drawn by the scene
         break;
     }
@@ -115,6 +116,16 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   /** Settings for this boss's Eruption circles. */
   zoneStats() {
     return this.def.overrides?.zones ?? TUNING.bossAttacks.zones;
+  }
+
+  /** Settings for this boss's Shatter Lines. */
+  lineStats() {
+    return this.def.overrides?.lines ?? TUNING.bossAttacks.lines;
+  }
+
+  /** Below its enrage HP share (SPEC.md §4.6), it attacks more often. */
+  isEnraged(): boolean {
+    return isEnraged(this.hp / this.maxHp, this.def.enrage);
   }
 
   /** Settings for this boss's Orb Tide. */

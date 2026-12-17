@@ -19,6 +19,7 @@ export const GameEvent = {
   BossAttack: 'boss_attack',
   BossHit: 'boss_hit',
   BossKilled: 'boss_killed',
+  BossEnraged: 'boss_enraged',
   RunWon: 'run_won',
   RunLost: 'run_lost',
 } as const;

@@ -3,8 +3,8 @@ import { MAPS } from './maps';
 
 // Rules from SPEC.md §4.6 that the map data must keep.
 describe('maps', () => {
-  it('has 3 maps with 3 bosses each', () => {
-    expect(MAPS).toHaveLength(3);
+  it('has 4 maps with 3 bosses each', () => {
+    expect(MAPS).toHaveLength(4);
     for (const map of MAPS) expect(map.bosses).toHaveLength(3);
   });
 
@@ -24,6 +24,16 @@ describe('maps', () => {
     expect(has(1, 'spitter')).toBe(true);
     expect(has(1, 'bloater')).toBe(false);
     expect(has(2, 'spitter') && has(2, 'bloater')).toBe(true);
+    expect(has(2, 'shardling')).toBe(false);
+    expect(has(3, 'spitter') && has(3, 'bloater') && has(3, 'shardling')).toBe(true);
+  });
+
+  it('never spawns Shards on their own: only a dying Shardling makes them', () => {
+    for (const map of MAPS) for (const entry of map.mix) expect((entry.weights as Record<string, number>).shard ?? 0).toBe(0);
+  });
+
+  it('gives Shatter Lines to every map 4 boss and to no earlier boss', () => {
+    MAPS.forEach((map, m) => map.bosses.forEach((b) => expect(b.attacks.includes('lines')).toBe(m === 3)));
   });
 
   it('gives every boss of a map a different name, and no name twice across maps', () => {
