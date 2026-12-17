@@ -24,7 +24,8 @@ export const TUNING = {
   fireball: {
     intervalSeconds: 0.6,
     speed: 520,
-    damage: 10,
+    /** Player damage doubled with the difficulty rebase (SPEC.md §9, 2026-12-17). */
+    damage: 20,
     rangePx: 550,
     lifetimeSeconds: 1.4,
     radius: 6,
@@ -32,26 +33,26 @@ export const TUNING = {
   /** Starting ability on Q: big, piercing, one-shots a ghoul. Auto-aimed like the fireball. */
   greatFireball: {
     cooldownSeconds: 10,
-    damage: 40,
+    damage: 80,
     speed: 420,
     radius: 16,
     lifetimeSeconds: 1.8,
   },
   /**
-   * Balance target (SPEC.md §6, "barely winnable at level 1 on Normal"): monster HP
-   * arriving per second starts near 14 and reaches ~50 by boss 3, against ~35–45
-   * HP/s of killing power at level 1 (fireball + Great Fireball).
+   * Balance target (SPEC.md §6, "barely winnable at level 1 on Normal"). Rebased on 2026-12-17
+   * (SPEC.md §9): the old "all Very high" is Normal, so HP and packs are ×2 and spawns ×1.6 as
+   * often as before, against ×2 player damage and 10 starting talent points.
    */
   monsters: {
-    ghoul: { hp: 20, speed: 90, contactDamage: 10, radius: 14, xp: 2, color: 0x5f7a4a, packSize: 1 },
+    ghoul: { hp: 40, speed: 90, contactDamage: 10, radius: 14, xp: 2, color: 0x5f7a4a, packSize: 2 },
     /** Faster than you and fragile (one fireball): you can't just outrun them. Comes in packs. */
-    imp: { hp: 10, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 3 },
+    imp: { hp: 20, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 6 },
     /** Slow, tanky, hits hard. */
-    brute: { hp: 100, speed: 60, contactDamage: 25, radius: 22, xp: 8, color: 0x6b5a4a, packSize: 1 },
+    brute: { hp: 200, speed: 60, contactDamage: 25, radius: 22, xp: 8, color: 0x6b5a4a, packSize: 2 },
     /** Map 2+: keeps its distance and spits slow, dodgeable shots. */
-    spitter: { hp: 25, speed: 80, contactDamage: 8, radius: 13, xp: 3, color: 0x3aa58a, packSize: 1 },
+    spitter: { hp: 50, speed: 80, contactDamage: 8, radius: 13, xp: 3, color: 0x3aa58a, packSize: 2 },
     /** Map 3+: slow; bursts when it dies (after a warning ring), hurting only you. */
-    bloater: { hp: 40, speed: 50, contactDamage: 10, radius: 20, xp: 4, color: 0x9a6ab0, packSize: 1 },
+    bloater: { hp: 80, speed: 50, contactDamage: 10, radius: 20, xp: 4, color: 0x9a6ab0, packSize: 2 },
     /** Monster HP grows this much per minute of the run (bosses excluded). */
     hpGrowthPerMinute: 0.06,
   },
@@ -91,8 +92,9 @@ export const TUNING = {
     tide: { rows: 2, rowGapPx: 140, spacingPx: 120, speed: 150, damage: 15, warningSeconds: 1.2, orbRadius: 12 },
   },
   spawning: {
-    startIntervalSeconds: 1.4,
-    minIntervalSeconds: 1.1,
+    /** Old Very high spawn frequency (×1.6) folded in: was 1.4 → 1.1 s. */
+    startIntervalSeconds: 0.875,
+    minIntervalSeconds: 0.6875,
     rampSeconds: 480,
     /** How far outside the camera view monsters appear. */
     marginPx: 64,
@@ -127,7 +129,7 @@ export const TUNING = {
     cauterizeHealPerPoint: 1,
     /** Cauterize heals at most this often, so one Blast Wave into a crowd isn't a full heal. */
     cauterizeCooldownSeconds: 1,
-    burningSkinDamagePerPoint: 10,
+    burningSkinDamagePerPoint: 20,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,
   },
@@ -149,7 +151,7 @@ export const TUNING = {
   blastWave: {
     radiusPx: 180,
     durationSeconds: 0.4,
-    damage: 40,
+    damage: 80,
     cooldownSeconds: 15,
   },
   /**
@@ -158,9 +160,10 @@ export const TUNING = {
    */
   difficulty: {
     steps: ['Very low', 'Low', 'Normal', 'High', 'Very high'],
-    monsterAmount: [0.5, 0.75, 1, 1.5, 2],
-    spawnFrequency: [0.6, 0.8, 1, 1.25, 1.6],
-    monsterHp: [0.5, 0.75, 1, 1.5, 2],
+    /** Around the rebased Normal (SPEC.md §9, 2026-12-17; Normal was the old Very high). */
+    monsterAmount: [0.5, 0.75, 1, 1.25, 1.5],
+    spawnFrequency: [0.5, 0.75, 1, 1.25, 1.5],
+    monsterHp: [0.5, 0.75, 1, 1.25, 1.5],
     /** XP multiplier = (amount × frequency × HP) ^ exponent, clamped. */
     xpExponent: 0.5,
     xpMultiplierMin: 0.25,

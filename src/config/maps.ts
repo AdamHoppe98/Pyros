@@ -88,20 +88,20 @@ export const MAPS: readonly MapDef[] = [
     // HP is set so boss 1 is beatable at level 1.
     bosses: [
       {
-        name: 'The Charger', look: { model: 'beast', main: 0x8a3b2e }, xp: 50, hp: 500, radius: 40, speed: 70, contactDamage: 25,
+        name: 'The Charger', look: { model: 'beast', main: 0x8a3b2e }, xp: 50, hp: 1000, radius: 40, speed: 70, contactDamage: 25,
         preferredRange: 0, attackEverySeconds: 3, attacks: ['charge'],
         charge: { speed: 1000, durationSeconds: 0.45, damage: LETHAL },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
       },
       {
-        name: 'The Caster', look: { model: 'caster', main: 0x5b3a8a, glow: 0xe0a0ff }, xp: 100, hp: 900, radius: 36, speed: 80, contactDamage: 20,
+        name: 'The Caster', look: { model: 'caster', main: 0x5b3a8a, glow: 0xe0a0ff }, xp: 100, hp: 1800, radius: 36, speed: 80, contactDamage: 20,
         preferredRange: 350, attackEverySeconds: 2.2, attacks: ['volley', 'tide', 'volley', 'nova'],
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { tide: { ...TIDE, rows: 1 } },
       },
       {
         // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
-        name: 'The Warlord', look: { model: 'king', main: 0x2e2e2e }, xp: 200, hp: 1300, radius: 48, speed: 85, contactDamage: 30,
+        name: 'The Warlord', look: { model: 'king', main: 0x2e2e2e }, xp: 200, hp: 2600, radius: 48, speed: 85, contactDamage: 30,
         preferredRange: 150, attackEverySeconds: 2.2, attacks: ['charge', 'volley', 'nova'],
         charge: { speed: 650, durationSeconds: 0.55, damage: 30 },
         summonAtHpFractions: [0.5, 0.25], summonType: 'ghoul', summonCount: 8,
@@ -123,20 +123,20 @@ export const MAPS: readonly MapDef[] = [
     ],
     bosses: [
       {
-        name: 'The Brood Mother', look: { model: 'beast', main: 0x8a5a2e, extras: ['eggSacs'] }, xp: 80, hp: 600, radius: 44, speed: 55, contactDamage: 25,
+        name: 'The Brood Mother', look: { model: 'beast', main: 0x8a5a2e, extras: ['eggSacs'] }, xp: 80, hp: 1200, radius: 44, speed: 55, contactDamage: 25,
         preferredRange: 250, attackEverySeconds: 2.6, attacks: ['nova'],
         charge: null, summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
         overrides: { nova: { count: 12 } },
       },
       {
-        name: 'The Hunter', look: { model: 'beast', main: 0x3a6b3a, accent: 0xc8d890, glow: 0xd8ff60 }, xp: 160, hp: 1000, radius: 34, speed: 95, contactDamage: 25,
+        name: 'The Hunter', look: { model: 'beast', main: 0x3a6b3a, accent: 0xc8d890, glow: 0xd8ff60 }, xp: 160, hp: 2000, radius: 34, speed: 95, contactDamage: 25,
         preferredRange: 0, attackEverySeconds: 1.4, attacks: ['charge', 'charge', 'zones'],
         charge: { speed: 900, durationSeconds: 0.4, damage: 40 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { windupSeconds: 0.55, recoverSeconds: 0.35 },
       },
       {
-        name: 'The Storm Caller', look: { model: 'caster', main: 0x2e4a8a, accent: 0x9fe0ff, glow: 0x9fe0ff }, xp: 320, hp: 1400, radius: 46, speed: 75, contactDamage: 25,
+        name: 'The Storm Caller', look: { model: 'caster', main: 0x2e4a8a, accent: 0x9fe0ff, glow: 0x9fe0ff }, xp: 320, hp: 2800, radius: 46, speed: 75, contactDamage: 25,
         preferredRange: 380, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'tide', 'nova', 'volley'],
         charge: null, summonAtHpFractions: [0.5], summonType: 'spitter', summonCount: 4,
         overrides: { volley: { count: 7, spreadRadians: 1.2 }, nova: { count: 18 } },
@@ -158,14 +158,14 @@ export const MAPS: readonly MapDef[] = [
     ],
     bosses: [
       {
-        name: 'The Juggernaut', look: { model: 'beast', main: 0x4a2e2e, accent: 0x6a6070 }, xp: 120, hp: 700, radius: 50, speed: 80, contactDamage: 30,
+        name: 'The Juggernaut', look: { model: 'beast', main: 0x4a2e2e, accent: 0x6a6070 }, xp: 120, hp: 1400, radius: 50, speed: 80, contactDamage: 30,
         preferredRange: 0, attackEverySeconds: 2.4, attacks: ['charge'],
         charge: { speed: 1100, durationSeconds: 0.45, damage: LETHAL },
         summonAtHpFractions: [0.5], summonType: 'brute', summonCount: 3,
         overrides: { windupSeconds: 0.6 },
       },
       {
-        name: 'The Sorcerer', look: { model: 'caster', main: 0x6a2e8a, glow: 0xe0a0ff }, xp: 240, hp: 1100, radius: 36, speed: 85, contactDamage: 25,
+        name: 'The Sorcerer', look: { model: 'caster', main: 0x6a2e8a, glow: 0xe0a0ff }, xp: 240, hp: 2200, radius: 36, speed: 85, contactDamage: 25,
         preferredRange: 360, attackEverySeconds: 2.0, attacks: ['volley', 'zones', 'volley', 'tide', 'nova'],
         charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: {
@@ -174,7 +174,7 @@ export const MAPS: readonly MapDef[] = [
         },
       },
       {
-        name: 'The Pyre King', look: { model: 'king', main: 0x8a1a1a, accent: 0xff8a1a, glow: 0xffb040, extras: ['flameCrown'] }, xp: 480, hp: 1500, radius: 52, speed: 95, contactDamage: 35,
+        name: 'The Pyre King', look: { model: 'king', main: 0x8a1a1a, accent: 0xff8a1a, glow: 0xffb040, extras: ['flameCrown'] }, xp: 480, hp: 3000, radius: 52, speed: 95, contactDamage: 35,
         preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'zones', 'volley', 'tide', 'nova'],
         charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,

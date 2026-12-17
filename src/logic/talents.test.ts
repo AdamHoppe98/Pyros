@@ -164,7 +164,7 @@ describe('talentEffects', () => {
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
     expect(e.cauterizeHealPerKill).toBe(2);
-    expect(e.burningSkinDamage).toBe(30);
+    expect(e.burningSkinDamage).toBe(60);
   });
 
   it('turns on 1-point talents', () => {

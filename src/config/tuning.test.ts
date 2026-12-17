@@ -12,6 +12,17 @@ describe('tuning', () => {
     expect(TUNING.greatFireball.damage).toBeGreaterThanOrEqual(TUNING.monsters.imp.hp);
   });
 
+  it('Blast Wave kills imps and ghouls at the start of a run (SPEC.md §6.2)', () => {
+    expect(TUNING.blastWave.damage).toBeGreaterThanOrEqual(TUNING.monsters.ghoul.hp);
+    expect(TUNING.blastWave.damage).toBeGreaterThanOrEqual(TUNING.monsters.imp.hp);
+  });
+
+  it('Normal is ×1 on every difficulty setting (the rebase moved the old Very high into the base numbers)', () => {
+    const { steps, monsterAmount, spawnFrequency, monsterHp } = TUNING.difficulty;
+    const normal = steps.indexOf('Normal');
+    expect([monsterAmount[normal], spawnFrequency[normal], monsterHp[normal]]).toEqual([1, 1, 1]);
+  });
+
   it('the player outruns ghouls and brutes, so kiting the big crowd works', () => {
     for (const m of [TUNING.monsters.ghoul, TUNING.monsters.brute]) {
       expect(TUNING.player.speed).toBeGreaterThan(m.speed);

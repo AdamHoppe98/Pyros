@@ -74,9 +74,9 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
   tougher types, and monster HP grows 6% per minute (bosses excluded).
 - The difficulty settings scale the rate, the amount and the HP (section 9).
 - **3 monster types** (stats in `TUNING.monsters`):
-  - **Ghoul:** basic chaser. 20 HP, average speed. From the start.
-  - **Imp:** **slightly faster than you** (230 vs 220), 10 HP (one fireball), hits for 3, comes in packs of 3. From 0:45. You can't outrun imps forever; kill them or dash away (the dash is faster).
-  - **Brute:** slow, 100 HP, hits for 25. From 1:30.
+  - **Ghoul:** basic chaser. 40 HP, average speed. From the start.
+  - **Imp:** **slightly faster than you** (230 vs 220), 20 HP (one fireball), hits for 3, comes in packs of 6. From 0:45. You can't outrun imps forever; kill them or dash away (the dash is faster).
+  - **Brute:** slow, 200 HP, hits for 25. From 1:30.
   - Later: a ranged type that shoots projectiles.
 - Monsters damage the player on contact. You outrun ghouls and brutes, but not imps.
 - While you move, 30% of spawns land just off-screen **ahead of you** (within ±40° of your
@@ -93,9 +93,14 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
     imps do most of the damage.
   - A human who dashes out of swarms should get further. Next step: tune from the
     user's own playtests.
-- **Balance target: a level-1 player can barely win on Normal.** Monster HP arriving
-  per second starts near 14 and reaches about 50 by boss 3. A level-1 player can kill
-  about 35–45 per second, so early fights are comfortable and the end gets tight.
+- **Balance target: a level-1 player can barely win on Normal.** (Tuned before the rebase of
+  2026-12-17, §9: HP and packs are now ×2 and spawns come ×1.6 as often, against ×2 player
+  damage and 10 starting talent points. Monster HP and pack sizes in this section are the
+  rebased ones. Retune from playtests.)
+- **Rebase probe (2026-12-17):** a level-1 bot with no talents that stands still and casts the
+  Great Fireball on cooldown (unkillable, to measure). Before → after the rebase: monsters alive
+  at 0:30 / 1:00 / 1:30: 13 / 23 / 23 → 54 / 99 / 132; kills by 1:30: 49 → 132; boss 1 died at
+  about the same time (~1:10) in both. So the boss pace holds and the crowd is ~5× bigger.
 
 ### 4.3 Bosses
 
@@ -172,7 +177,7 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 - **Spitter** (map 2+) [P]: keeps about 300 px away and spits a slow, dodgeable projectile
   (8 damage) every 2.5 s. 25 HP, normal speed. It's the ranged monster the spec planned "for later":
   it punishes standing still.
-- **Bloater** (map 3+) [P]: slow, 40 HP. When it dies it **bursts** after a short red warning
+- **Bloater** (map 3+) [P]: slow, 80 HP. When it dies it **bursts** after a short red warning
   ring (0.5 s), dealing 20 damage within 90 px, to you only. Kill it from range, or step away.
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
@@ -349,7 +354,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
-| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 10 damage per point |
+| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 20 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Fleet Foot** *new* (3): +5% move speed per point | |
 | 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | | |
@@ -364,14 +369,14 @@ and Chain Blast. Their E key goes to Pyroblast.
 **Abilities and effects in detail**
 - **Blast Wave (F):** a ring of fire spreads from you out to **180 px** over **0.4 s [P]**
   (shrunk from 300 by the user on 2026-12-15).
-  It deals **40 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
+  It deals **80 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
   brutes and bosses. **15 s cooldown.**
 - **Quick Wave** (reworked by the user, 2026-12-17; was −2 s cooldown per point over 3 points):
   every monster or boss the ring hits takes **1 s off Blast Wave's cooldown**, at most **10 s**
   per wave. So a wave into a crowd is back in 5 s, a wave that hits one enemy in 14 s. The time
   comes off the cooldown that wave started, as each enemy is hit.
 - **Pyroblast (E)** (user, 2026-12-17): a **1 s cast** (stand still, §5 Cast time), then a fireball
-  **5× the size and 5× the damage of the Great Fireball** (radius 80, 200 damage, before talents).
+  **5× the size and 5× the damage of the Great Fireball** (radius 80, 400 damage, before talents).
   **15 s cooldown.** It flies like the Great Fireball [P]: aimed the same way (boss first,
   550 px), through everything, hitting each enemy once, exploding big on its first hit.
   Bigger Bang and Overcharge don't apply to it [P].
@@ -386,12 +391,12 @@ and Chain Blast. Their E key goes to Pyroblast.
   and Phoenix are the only healing.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
 - **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
-  **10 damage [P]** every 0.5 s to monsters standing in it (bosses too).
+  **20 damage [P]** every 0.5 s to monsters standing in it (bosses too).
 - **Fleet Foot:** +5% move speed per point [P]. The dash isn't changed.
 - **Steady Hands:** Pyroblast's cast time −0.2 s per point [P].
 - **Phoenix:** once per run, a hit that would kill you leaves you at **30% max HP [P]**, with a
   burst of fire and **2 s [P]** of being unhittable. The clock still ends the run as usual.
-- **Burning Skin:** a monster touching you takes 10 damage per point, at most once every
+- **Burning Skin:** a monster touching you takes 20 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
@@ -452,13 +457,14 @@ abilities hit harder and feel stronger.
   move into the base numbers in `TUNING`, so Normal is ×1 again.
 - **All player damage ×2 [P]** (auto-attack, Great Fireball, Blast Wave, Pyroblast, Burning
   Skin, Fire Trail), so the one-shot rules still hold (Great Fireball kills a ghoul, Blast Wave
-  kills imps and ghouls). Damage numbers in §5 and §6.2 are the values before this ×2; they get
-  updated when the rebase is built. The user asked for the abilities to hit harder; whether the
-  auto-attack doubles too is to be checked in play [P].
+  kills imps and ghouls). The auto-attack doubles too (user, 2026-12-17). Built 2026-12-17:
+  fireball 20, Great Fireball 80, Blast Wave 80, Burning Skin 20 per point; ghoul 40 HP,
+  imp 20, brute 200, spitter 50, bloater 80; packs ×2 (imps 6); spawn interval 0.875 → 0.69 s;
+  every boss's base HP ×2 (in `src/config/maps.ts`).
 - Map scaling (§4.6) multiplies on top, as before.
 
 Five steps each (Very low, Low, Normal, High, Very high), Normal by default, now around the new
-Normal **[P]**: ×0.5, ×0.75, ×1, ×1.25, ×1.5 for each setting:
+Normal: ×0.5, ×0.75, ×1, ×1.25, ×1.5 for each setting [P]:
 - Monster **amount**: monsters per spawn (above 1 they come in packs)
 - **Spawn frequency**: how often spawns happen
 - Monster **HP**: this also scales the **bosses**.
