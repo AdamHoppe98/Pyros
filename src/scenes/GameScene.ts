@@ -1206,12 +1206,6 @@ export class GameScene extends Phaser.Scene {
       this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 6, width + 2, 5);
       this.hpBar.fillStyle(0x7fd8ff).fillRect(x, y - 5, width * shieldRatio, 3);
     }
-    // Cast bar: an orange bar under the HP bar while a cast charges.
-    if (this.cast) {
-      const progress = castProgress(this.cast, this.time.now / 1000);
-      this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y + height + 2, width + 2, 5);
-      this.hpBar.fillStyle(0xff8a1a).fillRect(x, y + height + 3, width * progress, 3);
-    }
   }
 
   private updateHud(now: number): void {
@@ -1232,6 +1226,7 @@ export class GameScene extends Phaser.Scene {
       mapName: this.map.name,
       level: this.level,
       runXp: this.runXp,
+      cast: this.cast ? castProgress(this.cast, now / 1000) : null,
       abilities: [
         { key: keyLabel(this.bindings.dash), icon: textureKeys.icon('flame-dash'), ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
         {

@@ -7,6 +7,8 @@ import { COLOR, FILL, fontPx, textStyle } from './ui/theme';
 
 const BOSS_BAR = { width: 520, height: 14, y: 106 };
 const ABILITY_BOX = { size: 58, gap: 14, bottom: 30 };
+/** The cast bar sits just above the ability boxes, as wide as their row. */
+const CAST_BAR = { height: 10, gap: 12 };
 const STATS = { x: 10, y: 10, w: 216, h: 144 };
 const LOW_CLOCK_SECONDS = 30;
 /** Grey box and icon for an ability with no enemy in range. */
@@ -71,6 +73,8 @@ export class Hud {
     level: number;
     runXp: number;
     abilities: Ability[];
+    /** Progress (0–1) of a spell being cast (Pyroblast), or null when not casting. */
+    cast: number | null;
   }): void {
     const low = state.clock < LOW_CLOCK_SECONDS;
     this.clock.setText(formatTime(state.clock)).setColor(low ? COLOR.danger : COLOR.text);
@@ -82,7 +86,7 @@ export class Hud {
     this.bars.clear();
     this.shades.clear();
     this.drawBossBar(state.boss);
-    this.drawAbilities(state.abilities);
+    this.drawAbilities(state.abilities, state.cast);
     this.drawChestArrows(state.chestArrows);
   }
 
@@ -100,12 +104,15 @@ export class Hud {
     drawBar(this.bars, x, BOSS_BAR.y, BOSS_BAR.width, BOSS_BAR.height, boss.hp / boss.maxHp, 0xc0261c);
   }
 
-  /** A row of cooldown boxes, centred at the bottom. */
-  private drawAbilities(abilities: Ability[]): void {
+  /** A row of cooldown boxes, centred at the bottom, with the cast bar above it while casting. */
+  private drawAbilities(abilities: Ability[], cast: number | null): void {
     const { size, gap, bottom } = ABILITY_BOX;
     const { width, height } = this.scene.scale;
     const rowWidth = abilities.length * size + (abilities.length - 1) * gap;
     const y = height - bottom - size;
+    if (cast !== null) {
+      drawBar(this.bars, (width - rowWidth) / 2, y - CAST_BAR.gap - CAST_BAR.height, rowWidth, CAST_BAR.height, cast, 0xff8a1a);
+    }
 
     abilities.forEach((ability, i) => {
       const x = (width - rowWidth) / 2 + i * (size + gap);

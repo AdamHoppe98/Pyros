@@ -276,7 +276,8 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     animation takes over from walk and idle while it plays.
 - **Cast time (new mechanic, user, 2026-12-17):** some spells need you to **stand still** while
   they charge. Pyroblast is the first (1 s).
-  - A **cast bar** fills under the mage's HP bar while casting [P].
+  - A **cast bar** fills while casting: in the HUD, just above the ability boxes and as wide as
+    their row (moved there from under the mage's HP bar by the user, 2026-12-17).
   - **Moving cancels the cast.** So does dashing (the dash always works, so you can still dodge).
     A cancelled cast costs **no cooldown** and doesn't start the global cooldown [P].
   - Getting hit doesn't cancel it [P]. Other spells can't be cast during a cast [P].
