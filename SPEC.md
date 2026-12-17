@@ -75,7 +75,7 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 - The difficulty settings scale the rate, the amount and the HP (section 9).
 - **3 monster types** (stats in `TUNING.monsters`):
   - **Ghoul:** basic chaser. 40 HP, average speed. From the start.
-  - **Imp:** **slightly faster than you** (230 vs 220), 20 HP (one fireball), hits for 3, comes in packs of 6. From 0:45. You can't outrun imps forever; kill them or dash away (the dash is faster).
+  - **Imp:** **slightly faster than you** (230 vs 220), 16 HP (one fireball), hits for 3, comes in packs of 6. From 0:45. You can't outrun imps forever; kill them or dash away (the dash is faster).
   - **Brute:** slow, 200 HP, hits for 25. From 1:30.
   - Later: a ranged type that shoots projectiles.
 - Monsters damage the player on contact. You outrun ghouls and brutes, but not imps.
@@ -354,7 +354,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
-| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 20 damage per point |
+| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Fleet Foot** *new* (3): +5% move speed per point | |
 | 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | | |
@@ -369,14 +369,14 @@ and Chain Blast. Their E key goes to Pyroblast.
 **Abilities and effects in detail**
 - **Blast Wave (F):** a ring of fire spreads from you out to **180 px** over **0.4 s [P]**
   (shrunk from 300 by the user on 2026-12-15).
-  It deals **80 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
+  It deals **64 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
   brutes and bosses. **15 s cooldown.**
 - **Quick Wave** (reworked by the user, 2026-12-17; was −2 s cooldown per point over 3 points):
   every monster or boss the ring hits takes **1 s off Blast Wave's cooldown**, at most **10 s**
   per wave. So a wave into a crowd is back in 5 s, a wave that hits one enemy in 14 s. The time
   comes off the cooldown that wave started, as each enemy is hit.
 - **Pyroblast (E)** (user, 2026-12-17): a **1 s cast** (stand still, §5 Cast time), then a fireball
-  **5× the size and 5× the damage of the Great Fireball** (radius 80, 400 damage, before talents).
+  **5× the size and 5× the damage of the Great Fireball** (radius 80, 320 damage, before talents).
   **15 s cooldown.** It flies like the Great Fireball [P]: aimed the same way (boss first,
   550 px), through everything, hitting each enemy once, exploding big on its first hit.
   Bigger Bang and Overcharge don't apply to it [P].
@@ -391,12 +391,12 @@ and Chain Blast. Their E key goes to Pyroblast.
   and Phoenix are the only healing.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
 - **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
-  **20 damage [P]** every 0.5 s to monsters standing in it (bosses too).
+  **16 damage [P]** every 0.5 s to monsters standing in it (bosses too).
 - **Fleet Foot:** +5% move speed per point [P]. The dash isn't changed.
 - **Steady Hands:** Pyroblast's cast time −0.2 s per point [P].
 - **Phoenix:** once per run, a hit that would kill you leaves you at **30% max HP [P]**, with a
   burst of fire and **2 s [P]** of being unhittable. The clock still ends the run as usual.
-- **Burning Skin:** a monster touching you takes 20 damage per point, at most once every
+- **Burning Skin:** a monster touching you takes 16 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
@@ -461,6 +461,11 @@ abilities hit harder and feel stronger.
   fireball 20, Great Fireball 80, Blast Wave 80, Burning Skin 20 per point; ghoul 40 HP,
   imp 20, brute 200, spitter 50, bloater 80; packs ×2 (imps 6); spawn interval 0.875 → 0.69 s;
   every boss's base HP ×2 (in `src/config/maps.ts`).
+- **Player damage −20% (user, 2026-12-17)**, right after the rebase: "a bit too much damage".
+  Every player damage source drops by 20%: fireball 16, Great Fireball 64 (Pyroblast 320),
+  Blast Wave 64, Burning Skin 16 per point, Fire Trail 16. **Imp HP goes 20 → 16** so one
+  fireball still kills an imp (a decided rule, §4.2); a ghoul (40) still dies to one Great
+  Fireball or Blast Wave.
 - Map scaling (§4.6) multiplies on top, as before.
 
 Five steps each (Very low, Low, Normal, High, Very high), Normal by default, now around the new

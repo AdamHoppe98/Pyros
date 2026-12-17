@@ -24,8 +24,8 @@ export const TUNING = {
   fireball: {
     intervalSeconds: 0.6,
     speed: 520,
-    /** Player damage doubled with the difficulty rebase (SPEC.md §9, 2026-12-17). */
-    damage: 20,
+    /** Player damage: ×2 with the difficulty rebase, then −20% (SPEC.md §9, 2026-12-17). */
+    damage: 16,
     rangePx: 550,
     lifetimeSeconds: 1.4,
     radius: 6,
@@ -33,7 +33,7 @@ export const TUNING = {
   /** Starting ability on Q: big, piercing, one-shots a ghoul. Auto-aimed like the fireball. */
   greatFireball: {
     cooldownSeconds: 10,
-    damage: 80,
+    damage: 64,
     speed: 420,
     radius: 16,
     lifetimeSeconds: 1.8,
@@ -46,7 +46,7 @@ export const TUNING = {
   monsters: {
     ghoul: { hp: 40, speed: 90, contactDamage: 10, radius: 14, xp: 2, color: 0x5f7a4a, packSize: 2 },
     /** Faster than you and fragile (one fireball): you can't just outrun them. Comes in packs. */
-    imp: { hp: 20, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 6 },
+    imp: { hp: 16, speed: 230, contactDamage: 3, radius: 10, xp: 1, color: 0xc0442a, packSize: 6 },
     /** Slow, tanky, hits hard. */
     brute: { hp: 200, speed: 60, contactDamage: 25, radius: 22, xp: 8, color: 0x6b5a4a, packSize: 2 },
     /** Map 2+: keeps its distance and spits slow, dodgeable shots. */
@@ -129,7 +129,7 @@ export const TUNING = {
     cauterizeHealPerPoint: 1,
     /** Cauterize heals at most this often, so one Blast Wave into a crowd isn't a full heal. */
     cauterizeCooldownSeconds: 1,
-    burningSkinDamagePerPoint: 20,
+    burningSkinDamagePerPoint: 16,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,
   },
@@ -151,7 +151,7 @@ export const TUNING = {
   blastWave: {
     radiusPx: 180,
     durationSeconds: 0.4,
-    damage: 80,
+    damage: 64,
     cooldownSeconds: 15,
   },
   /**
