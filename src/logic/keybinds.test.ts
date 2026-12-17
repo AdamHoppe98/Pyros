@@ -4,14 +4,14 @@ import { ACTIONS, DEFAULT_BINDINGS, isBindableKey, keyLabel, rebind, sanitizeBin
 describe('key bindings (SPEC.md §8, Controls)', () => {
   it('default to WASD, Space, Q, E, F', () => {
     expect(DEFAULT_BINDINGS).toEqual({
-      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', fireblast: 'E', blastWave: 'F',
+      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F',
     });
   });
 
   it('bind a free key to an action', () => {
     const next = rebind(DEFAULT_BINDINGS, 'greatFireball', 'R');
     expect(next.greatFireball).toBe('R');
-    expect(next.fireblast).toBe('E');
+    expect(next.pyroblast).toBe('E');
   });
 
   it('swap when the key is already used, so no key does two things and nothing is unbound', () => {

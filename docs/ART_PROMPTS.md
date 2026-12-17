@@ -424,7 +424,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 - Fire symbols use the fire palette (core #fff0a0, orange #ff8a1a, red #d0381a).
 - Talents that upgrade an ability show THAT ability's symbol plus a small 7x7 badge in the
   bottom-right corner, overlapping the frame: a white clock = shorter cooldown, a gold plus =
-  more damage, a gold chain = hits one more enemy, a gold lightning bolt = double damage on the
+  more damage, a gold lightning bolt = double damage on the
   first hit, a small flame = heals.
 - Same frame, background and lighting (top-left) on every icon, so they look like one set.
 ```
@@ -433,14 +433,11 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 |---|---|---|
 | `icon-flame-dash` | Flame Dash (Space) | A flaming arrow dashing to the right: bright white-yellow arrowhead, a streak of orange fire and speed lines trailing to the left. |
 | `icon-great-fireball` | Great Fireball (Q) | A big fireball flying to the upper right: round white-hot core, orange and red flames, a short fiery tail to the lower left. |
-| `icon-fireblast` | Fireblast (E), and the Fireblast talent | A starburst explosion: white-yellow centre with eight sharp orange spikes, like an instant blast. |
 | `icon-blast-wave` | Blast Wave (F), and the Blast Wave talent | A ring of fire seen from above: a thick orange-red ring with a bright yellow inner edge and an empty dark middle. |
 | `icon-quick-fuse` | Quick Fuse (Great Fireball cooldown) | The Great Fireball symbol with a white clock badge. |
 | `icon-bigger-bang` | Bigger Bang (Great Fireball damage) | The Great Fireball symbol with a gold plus badge. |
 | `icon-overcharge` | Overcharge (Great Fireball first hit ×2) | The Great Fireball symbol with a gold lightning-bolt badge. |
-| `icon-concussive-blast` | Concussive Blast (Fireblast damage) | The Fireblast starburst with a gold plus badge. |
-| `icon-chain-blast` | Chain Blast (Fireblast hits a second enemy) | The Fireblast starburst with a gold chain badge (two linked rings). |
-| `icon-quick-wave` | Quick Wave (Blast Wave cooldown) | The Blast Wave ring with a white clock badge. |
+| `icon-quick-wave` | Quick Wave (Blast Wave cooldown per enemy hit) | The Blast Wave ring with a white clock badge. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |
 | `icon-twin-flame` | Twin Flame (a second auto-attack shot) | Two identical small flames side by side. |
 | `icon-toughened` | Toughened (max HP) | A big red heart with a pink highlight at the top left. |

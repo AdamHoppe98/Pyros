@@ -18,7 +18,7 @@ import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
 import { hpScaleAt, pickMonsterType, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
-import { talentEffects, type TalentEffects } from '../logic/talents';
+import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -87,11 +87,10 @@ export class GameScene extends Phaser.Scene {
   private tides: { side: Side; fireAt: number; rules: TideRules }[] = [];
   private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
-  private lastFireblastAt = 0;
   private lastBlastWaveAt = 0;
   private lastCauterizeAt = 0;
   /** The Blast Wave ring while it's spreading: where it started, who it has hit, and its sprite. */
-  private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite } | null = null;
+  private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
   private spawnTimer = 0;
@@ -131,7 +130,6 @@ export class GameScene extends Phaser.Scene {
     this.lastGreatFireballAt = -Infinity;
     this.lastCastAt = -Infinity;
     this.actionUntil = 0;
-    this.lastFireblastAt = -Infinity;
     this.lastBlastWaveAt = -Infinity;
     this.lastCauterizeAt = -Infinity;
     this.wave = null;
@@ -227,7 +225,6 @@ export class GameScene extends Phaser.Scene {
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.dash.on('down', () => this.tryDash(this.time.now));
     this.keys.greatFireball.on('down', () => this.tryGreatFireball(this.time.now));
-    this.keys.fireblast.on('down', () => this.tryFireblast(this.time.now));
     this.keys.blastWave.on('down', () => this.tryBlastWave(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
@@ -735,30 +732,9 @@ export class GameScene extends Phaser.Scene {
 
   // ── Talent abilities and effects ──────────────────────────────────────
 
-  /** E: instant blast on one enemy in short range (boss first); Chain Blast adds a second target. */
-  private tryFireblast(now: number): void {
-    const { rangePx, damage, cooldownSeconds } = TUNING.fireblast;
-    if (!this.talents.fireblast || !this.canCast(now) || !isReady(now / 1000, this.lastFireblastAt / 1000, cooldownSeconds)) return;
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
-    if (!target) return; // nothing in range: keep the cooldown
-    const second = this.talents.chainBlast
-      ? findNearest(this.player, this.enemiesInRange(rangePx).filter((e) => e !== target), rangePx)
-      : null;
-
-    this.lastFireblastAt = now;
-    this.lastCastAt = now;
-    this.faceTowards(target.x - this.player.x);
-    this.playAction('castQuick');
-    for (const t of second ? [target, second] : [target]) {
-      this.explosion(t.x, t.y);
-      this.damageEnemy(t, damage * this.talents.fireblastDamageMult);
-    }
-    this.events.emit(GameEvent.FireblastCast);
-  }
-
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
   private tryBlastWave(now: number): void {
-    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds)) return;
+    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
     this.lastBlastWaveAt = now;
     this.lastCastAt = now;
     this.playAction('blast');
@@ -767,7 +743,7 @@ export class GameScene extends Phaser.Scene {
       const { x, y } = this.player;
       const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
       playArt(ring, 'fx');
-      this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring };
+      this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring, cutSeconds: 0 };
       this.events.emit(GameEvent.BlastWaveCast);
     });
   }
@@ -784,6 +760,12 @@ export class GameScene extends Phaser.Scene {
       if (Phaser.Math.Distance.Between(this.wave.x, this.wave.y, enemy.x, enemy.y) <= reach) {
         this.wave.hit.add(enemy);
         this.damageEnemy(enemy, damage);
+        if (this.talents.quickWave) {
+          // Quick Wave: every hit takes time off the cooldown this wave started.
+          const cut = quickWaveCutSeconds(this.wave.hit.size);
+          this.lastBlastWaveAt -= (cut - this.wave.cutSeconds) * 1000;
+          this.wave.cutSeconds = cut;
+        }
       }
     }
 
@@ -1035,15 +1017,8 @@ export class GameScene extends Phaser.Scene {
           ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
           inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
         },
-        ...(this.talents.fireblast
-          ? [{
-              key: keyLabel(this.bindings.fireblast), icon: textureKeys.icon('fireblast'),
-              ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastFireblastAt / 1000, TUNING.fireblast.cooldownSeconds), gcd),
-              inRange: this.hasTargetWithin(TUNING.fireblast.rangePx),
-            }]
-          : []),
         ...(this.talents.blastWave
-          ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, this.talents.blastWaveCooldownSeconds), gcd) }]
+          ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds), gcd) }]
           : []),
       ],
     });

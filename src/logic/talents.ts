@@ -1,7 +1,7 @@
 import { TALENTS, type TalentDef, type TalentId } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 
-// Talent tree rules (SPEC.md §6.2): one point per level after 1. A row opens when the rows
+// Talent tree rules (SPEC.md §6.2): a few points to start with, then one per level after 1. A row opens when the rows
 // above it hold 3 points per row in total (3 for row 2, 6 for row 3, …), split any way.
 // Refunds may never leave points in a locked row.
 
@@ -17,7 +17,7 @@ export function pointsSpent(points: TalentPoints): number {
 }
 
 export function pointsAvailable(level: number, points: TalentPoints): number {
-  return Math.max(0, level - 1) - pointsSpent(points);
+  return TUNING.talents.startingPoints + Math.max(0, level - 1) - pointsSpent(points);
 }
 
 /** Points spent in all rows above `row`. */
@@ -81,6 +81,12 @@ export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
   return points;
 }
 
+/** Quick Wave: seconds off Blast Wave's cooldown once its ring has hit `hits` enemies. */
+export function quickWaveCutSeconds(hits: number): number {
+  const { quickWaveSecondsPerHit, quickWaveMaxSeconds } = TUNING.talents;
+  return Math.min(quickWaveMaxSeconds, quickWaveSecondsPerHit * hits);
+}
+
 export interface TalentEffects {
   maxHp: number;
   greatFireballCooldownSeconds: number;
@@ -89,11 +95,8 @@ export interface TalentEffects {
   dashShield: number;
   autoAttackDamageMult: number;
   twinFlame: boolean;
-  fireblast: boolean;
-  fireblastDamageMult: number;
-  chainBlast: boolean;
   blastWave: boolean;
-  blastWaveCooldownSeconds: number;
+  quickWave: boolean;
   cauterizeHealPerKill: number;
   burningSkinDamage: number;
 }
@@ -110,11 +113,8 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     dashShield: t.flameGuardShieldPerPoint * p('flameGuard'),
     autoAttackDamageMult: 1 + t.hotterFlamesDamagePerPoint * p('hotterFlames'),
     twinFlame: p('twinFlame') > 0,
-    fireblast: p('fireblast') > 0,
-    fireblastDamageMult: 1 + t.concussiveBlastDamagePerPoint * p('concussiveBlast'),
-    chainBlast: p('chainBlast') > 0,
     blastWave: p('blastWave') > 0,
-    blastWaveCooldownSeconds: TUNING.blastWave.cooldownSeconds - t.quickWaveSecondsPerPoint * p('quickWave'),
+    quickWave: p('quickWave') > 0,
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };

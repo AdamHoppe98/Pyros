@@ -37,7 +37,7 @@ const SHOWCASE = {
 function controlsHint(k: KeyBindings): string {
   const move = [k.up, k.left, k.down, k.right].map(keyLabel);
   const moveText = move.every((m) => m.length === 1) ? move.join('') : move.join('/');
-  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.fireblast)} Fireblast · ${keyLabel(k.blastWave)} Blast Wave · ESC pause`;
+  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ESC pause`;
 }
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
@@ -96,7 +96,7 @@ export class MenuScene extends Phaser.Scene {
       this,
       [
         { label: () => 'Start Run', onSelect: () => this.scene.start('Game') },
-        { label: mapName, onAdjust: open.length > 1 ? pickMap : undefined },
+        { label: mapName, tag: () => `Map ${mapIndex + 1}`, onAdjust: open.length > 1 ? pickMap : undefined },
         { label: () => (freePoints > 0 ? `Talents  (${freePoints} to spend)` : 'Talents'), onSelect: () => this.scene.start('Talents') },
         { label: () => 'Difficulty', onSelect: () => this.scene.start('Difficulty') },
         { label: () => 'Controls', onSelect: () => this.scene.start('Controls') },

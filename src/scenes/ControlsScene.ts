@@ -9,7 +9,7 @@ import { COLOR, FILL, textStyle } from './ui/theme';
 
 const NAMES: Record<Action, string> = {
   up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right',
-  dash: 'Flame Dash', greatFireball: 'Great Fireball', fireblast: 'Fireblast', blastWave: 'Blast Wave',
+  dash: 'Flame Dash', greatFireball: 'Great Fireball', pyroblast: 'Pyroblast', blastWave: 'Blast Wave',
 };
 const PANEL = { x: 340, y: 120, w: 600, h: 520 };
 const ROW = { top: PANEL.y + 34, h: 42, keyW: 150 };

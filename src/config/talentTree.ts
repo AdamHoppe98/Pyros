@@ -5,10 +5,10 @@ import { TUNING } from './tuning';
 
 export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
-  | 'biggerBang' | 'fireblast' | 'hotterFlames'
-  | 'twinFlame' | 'concussiveBlast' | 'cauterize'
-  | 'blastWave' | 'chainBlast' | 'burningSkin'
-  | 'overcharge' | 'quickWave';
+  | 'biggerBang' | 'blastWave' | 'hotterFlames'
+  | 'twinFlame' | 'quickWave' | 'cauterize'
+  | 'burningSkin'
+  | 'overcharge';
 
 export interface TalentDef {
   id: TalentId;
@@ -35,29 +35,23 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'biggerBang', icon: 'bigger-bang', name: 'Bigger Bang', row: 1, col: 0, maxPoints: 3,
     description: `Great Fireball +${pct(T.biggerBangDamagePerPoint)} damage per point.` },
-  { id: 'fireblast', icon: 'fireblast', name: 'Fireblast', row: 1, col: 1, maxPoints: 1,
-    description: `New ability: instant blast on one enemy within ${TUNING.fireblast.rangePx} px for ${TUNING.fireblast.damage} damage. Boss first. ${TUNING.fireblast.cooldownSeconds} s cooldown.` },
+  { id: 'blastWave', icon: 'blast-wave', name: 'Blast Wave', row: 1, col: 1, maxPoints: 1,
+    description: `New ability: a ring of fire out to ${TUNING.blastWave.radiusPx} px, ${TUNING.blastWave.damage} damage to everything it passes. ${TUNING.blastWave.cooldownSeconds} s cooldown.` },
   { id: 'hotterFlames', icon: 'hotter-flames', name: 'Hotter Flames', row: 1, col: 2, maxPoints: 3,
     description: `Auto-attack +${pct(T.hotterFlamesDamagePerPoint)} damage per point.` },
 
   { id: 'twinFlame', icon: 'twin-flame', name: 'Twin Flame', row: 2, col: 0, maxPoints: 1,
     description: 'Auto-attack fires a second shot at a different enemy.' },
-  { id: 'concussiveBlast', icon: 'concussive-blast', name: 'Concussive Blast', row: 2, col: 1, maxPoints: 3,
-    description: `Fireblast +${pct(T.concussiveBlastDamagePerPoint)} damage per point.` },
+  { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
+    description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
   { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 3,
     description: `A kill heals ${T.cauterizeHealPerPoint} HP per point, at most once every ${T.cauterizeCooldownSeconds} s.` },
 
-  { id: 'blastWave', icon: 'blast-wave', name: 'Blast Wave', row: 3, col: 0, maxPoints: 1,
-    description: `New ability: a ring of fire out to ${TUNING.blastWave.radiusPx} px, ${TUNING.blastWave.damage} damage to everything it passes. ${TUNING.blastWave.cooldownSeconds} s cooldown.` },
-  { id: 'chainBlast', icon: 'chain-blast', name: 'Chain Blast', row: 3, col: 1, maxPoints: 1,
-    description: 'Fireblast also hits the nearest other enemy.' },
   { id: 'burningSkin', icon: 'burning-skin', name: 'Burning Skin', row: 3, col: 2, maxPoints: 3,
     description: `Monsters touching you take ${T.burningSkinDamagePerPoint} damage per point, every ${T.burningSkinIntervalSeconds} s.` },
 
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
-  { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 4, col: 1, maxPoints: 3,
-    description: `Blast Wave cooldown −${T.quickWaveSecondsPerPoint} s per point.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

@@ -114,13 +114,16 @@ export const TUNING = {
   talents: {
     /** Points per row above: row 2 opens at 3 points spent above it, row 3 at 6, and so on. */
     rowUnlockPoints: 3,
+    /** Points a level-1 player starts with; each level after that adds one. */
+    startingPoints: 10,
     quickFuseSecondsPerPoint: 1,
-    quickWaveSecondsPerPoint: 2,
+    /** Quick Wave: each enemy a Blast Wave hits takes this off its cooldown, up to the max. */
+    quickWaveSecondsPerHit: 1,
+    quickWaveMaxSeconds: 10,
     toughenedHpPerPoint: 10,
     flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
-    concussiveBlastDamagePerPoint: 0.1,
     cauterizeHealPerPoint: 1,
     /** Cauterize heals at most this often, so one Blast Wave into a crowd isn't a full heal. */
     cauterizeCooldownSeconds: 1,
@@ -135,11 +138,6 @@ export const TUNING = {
     greatFireballReleaseSeconds: 0.15,
     /** The Blast Wave ring spawns once the fire is out at his feet. */
     blastWaveReleaseSeconds: 0.25,
-  },
-  fireblast: {
-    rangePx: 300,
-    damage: 30,
-    cooldownSeconds: 5,
   },
   blastWave: {
     radiusPx: 180,

@@ -7,6 +7,8 @@ export interface MenuItem {
   onSelect?: () => void;
   /** Makes the row adjustable with ←/→ (and clickable ◀ ▶ arrows). */
   onAdjust?: (delta: -1 | 1) => void;
+  /** A small tag at the right end of the row (e.g. "Map 1"). */
+  tag?: () => string;
 }
 
 /**
@@ -14,7 +16,7 @@ export interface MenuItem {
  * to adjust, hover and click with the mouse. The selected row gets a filled bar and a ▶.
  */
 export class MenuList {
-  private rows: { text: Phaser.GameObjects.Text; left?: Phaser.GameObjects.Text; right?: Phaser.GameObjects.Text }[] = [];
+  private rows: { text: Phaser.GameObjects.Text; left?: Phaser.GameObjects.Text; right?: Phaser.GameObjects.Text; tag?: Phaser.GameObjects.Text }[] = [];
   private selected = 0;
   private bar: Phaser.GameObjects.Graphics;
   private marker: Phaser.GameObjects.Text;
@@ -58,6 +60,9 @@ export class MenuList {
         row.left = arrow('◀', -1);
         row.right = arrow('▶', 1);
       }
+      if (item.tag) {
+        row.tag = scene.add.text(opts.x + this.width / 2 - 16, y, '', textStyle(fontSize - 8, COLOR.gold)).setOrigin(1, 0.5).setDepth(depth + 1);
+      }
       this.rows.push(row);
     });
 
@@ -86,6 +91,7 @@ export class MenuList {
         row.left.setX(row.text.x - half - 26).setAlpha(active ? 1 : 0.35);
         row.right.setX(row.text.x + half + 26).setAlpha(active ? 1 : 0.35);
       }
+      row.tag?.setText(this.items[i]!.tag!()).setAlpha(active ? 1 : 0.6);
     });
 
     // The highlight bar behind the selected row.

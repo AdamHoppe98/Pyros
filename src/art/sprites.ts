@@ -28,7 +28,7 @@ const MAGE_STEP_A = replaceRows(MAGE_BASE, { 14: '..kbk...kbk.....', 15: '..kk..
 const MAGE_STEP_B = replaceRows(MAGE_BASE, { 14: '....kbkbk.......', 15: '....kkkkk.......' });
 const FLICKER = { f: 'F', F: 'f' };
 
-// Cast: pull the flame back, it swells, throw it (also Fireblast, quicker).
+// Cast: pull the flame back, it swells, throw it.
 const MAGE_CAST_PULL = replaceRows(MAGE_BASE, {
   7: '...kRRRRrkkkk...',
   8: '..kRRrRRRRRkFd..',
@@ -818,9 +818,9 @@ export const EMBER: PixelArt = {
 // ability's glyph with a 7×7 badge in the bottom-right corner (clock = cooldown, plus = damage).
 
 export const ICON_NAMES = [
-  'flame-dash', 'great-fireball', 'fireblast', 'blast-wave',
+  'flame-dash', 'great-fireball', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
-  'concussive-blast', 'cauterize', 'chain-blast', 'burning-skin', 'overcharge', 'quick-wave',
+  'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -850,20 +850,6 @@ const GLYPH = {
     'krrk........',
     '.kk.........',
     '............',
-  ],
-  fireblast: [
-    '.....k......',
-    '....kFk..k..',
-    '.k..kFk.kFk.',
-    '.kFkFfFkFk..',
-    '..kFfwfFk...',
-    'kFFfwwwfFFk.',
-    '.kkFfwwfFkk.',
-    '..kFfffFk...',
-    '.kFkFFFkFk..',
-    '.k..kFk..k..',
-    '....kFk.....',
-    '.....k......',
   ],
   blastWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.2, char: 'r' }, { radius: 4.5, char: 'F' }, { radius: 3.6, char: 'f' }, { radius: 2.8, char: '.' }]),
   flameDash: [
@@ -955,7 +941,6 @@ const GLYPH = {
 const BADGE = {
   plus: ['..kkk..', '..kgk..', 'kkkgkkk', 'kgggggk', 'kkkgkkk', '..kgk..', '..kkk..'],
   clock: ['.kkkkk.', 'kwwkwwk', 'kwwkwwk', 'kwwkkwk', 'kwwwwwk', 'kwwwwwk', '.kkkkk.'],
-  chain: ['.......', 'kkk.kkk', 'kgkkkgk', 'kgggggk', 'kgkkkgk', 'kkk.kkk', '.......'],
   bolt: ['....kk.', '...kgk.', '..kgk..', '.kgggk.', '..kgk..', '.kgk...', '.kk....'],
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
 };
@@ -969,7 +954,6 @@ function icon(glyph: string[], badge?: string[]): PixelArt {
 export const ICONS: Record<IconName, PixelArt> = {
   'flame-dash': icon(GLYPH.flameDash),
   'great-fireball': icon(GLYPH.greatFireball),
-  fireblast: icon(GLYPH.fireblast),
   'blast-wave': icon(GLYPH.blastWave),
   'quick-fuse': icon(GLYPH.greatFireball, BADGE.clock),
   toughened: icon(GLYPH.heart),
@@ -977,9 +961,7 @@ export const ICONS: Record<IconName, PixelArt> = {
   'bigger-bang': icon(GLYPH.greatFireball, BADGE.plus),
   'hotter-flames': icon(GLYPH.flame, BADGE.plus),
   'twin-flame': icon(GLYPH.twinFlame),
-  'concussive-blast': icon(GLYPH.fireblast, BADGE.plus),
   cauterize: icon(GLYPH.heart, BADGE.flame),
-  'chain-blast': icon(GLYPH.fireblast, BADGE.chain),
   'burning-skin': icon(GLYPH.burningSkin),
   overcharge: icon(GLYPH.greatFireball, BADGE.bolt),
   'quick-wave': icon(GLYPH.blastWave, BADGE.clock),

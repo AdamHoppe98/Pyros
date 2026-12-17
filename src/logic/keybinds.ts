@@ -2,12 +2,12 @@
 // kept as plain strings so these rules stay free of Phaser. Every action has exactly one key and
 // no key does two things. Esc (pause, back) and the arrow keys (always move) can't be bound.
 
-export const ACTIONS = ['up', 'down', 'left', 'right', 'dash', 'greatFireball', 'fireblast', 'blastWave'] as const;
+export const ACTIONS = ['up', 'down', 'left', 'right', 'dash', 'greatFireball', 'pyroblast', 'blastWave'] as const;
 export type Action = (typeof ACTIONS)[number];
 export type KeyBindings = Record<Action, string>;
 
 export const DEFAULT_BINDINGS: KeyBindings = {
-  up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', fireblast: 'E', blastWave: 'F',
+  up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F',
 };
 
 const DIGITS = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];

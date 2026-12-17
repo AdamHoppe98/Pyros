@@ -14,12 +14,12 @@ function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { da
   };
 }
 
-// 1234 XP is level 6, so 5 talent points.
+// 1234 XP is level 6, so 15 talent points (10 to start with + 5).
 const sample: SaveData = {
   version: SAVE_VERSION,
   totalXp: 1234,
   difficulty: { monsterAmount: 3, spawnFrequency: 1, monsterHp: 4 },
-  talents: { toughened: 3, fireblast: 1 },
+  talents: { quickFuse: 3, toughened: 3, flameGuard: 3, blastWave: 1, hotterFlames: 2 }, // 12 points
   unlockedMap: 1,
   selectedMap: 1,
   keys: rebind(DEFAULT_BINDINGS, 'dash', 'SHIFT'),
@@ -56,14 +56,20 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v2) }))).toEqual({ ...defaultSave(), totalXp: 381, difficulty: sample.difficulty });
   });
 
-  it('upgrades a version 3 save, keeping talents, on map 1', () => {
-    const v3 = { version: 3, totalXp: 1234, difficulty: sample.difficulty, talents: sample.talents };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v3) }))).toEqual({ ...v3, version: SAVE_VERSION, unlockedMap: 0, selectedMap: 0, keys: DEFAULT_BINDINGS });
+  it('upgrades a version 3 save on map 1, refunding its talents (v6 tree rework)', () => {
+    const v3 = { version: 3, totalXp: 1234, difficulty: sample.difficulty, talents: { toughened: 3 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v3) }))).toEqual({ ...v3, version: SAVE_VERSION, talents: {}, unlockedMap: 0, selectedMap: 0, keys: DEFAULT_BINDINGS });
   });
 
   it('upgrades a version 4 save, keeping its maps, with the default keys', () => {
     const { keys: _, ...v4 } = { ...sample, version: 4 };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v4) }))).toEqual({ ...v4, version: SAVE_VERSION, keys: DEFAULT_BINDINGS });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v4) }))).toEqual({ ...v4, version: SAVE_VERSION, talents: {}, keys: DEFAULT_BINDINGS });
+  });
+
+  it('upgrades a version 5 save: talents refunded, Fireblast\'s key goes to Pyroblast', () => {
+    const { pyroblast, ...rest } = rebind(sample.keys, 'pyroblast', 'R');
+    const v5 = { ...sample, version: 5, talents: { toughened: 3, fireblast: 1 }, keys: { ...rest, fireblast: pyroblast } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v5) }))).toEqual({ ...sample, talents: {}, keys: { ...rest, pyroblast: 'R' } });
   });
 
   it('resets only the keys when they are broken', () => {

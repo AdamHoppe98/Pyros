@@ -31,11 +31,6 @@ describe('tuning', () => {
     expect(TUNING.chests.shield).toBeLessThanOrEqual(TUNING.player.maxHp * TUNING.player.shieldCapFraction);
   });
 
-  it('Fireblast kills ghouls and imps in one hit all run long (ghouls at ~8 min)', () => {
-    const ghoulAt8Min = TUNING.monsters.ghoul.hp * (1 + TUNING.monsters.hpGrowthPerMinute * 8);
-    expect(TUNING.fireblast.damage).toBeGreaterThanOrEqual(Math.round(ghoulAt8Min));
-  });
-
   it('a cast finishes (releases) within the global cooldown, so casts never overlap', () => {
     const { globalCooldownSeconds, greatFireballReleaseSeconds, blastWaveReleaseSeconds } = TUNING.casting;
     expect(greatFireballReleaseSeconds).toBeLessThan(globalCooldownSeconds);
@@ -44,7 +39,7 @@ describe('tuning', () => {
 
   it('the global cooldown is shorter than every spell cooldown', () => {
     const { globalCooldownSeconds } = TUNING.casting;
-    for (const cd of [TUNING.greatFireball.cooldownSeconds - 3 * TUNING.talents.quickFuseSecondsPerPoint, TUNING.fireblast.cooldownSeconds, TUNING.blastWave.cooldownSeconds - 3 * TUNING.talents.quickWaveSecondsPerPoint]) {
+    for (const cd of [TUNING.greatFireball.cooldownSeconds - 3 * TUNING.talents.quickFuseSecondsPerPoint, TUNING.blastWave.cooldownSeconds - TUNING.talents.quickWaveMaxSeconds]) {
       expect(globalCooldownSeconds).toBeLessThan(cd);
     }
   });

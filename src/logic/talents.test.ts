@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { TALENTS } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 import {
-  canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsSpent, refund, sanitizeTalents, spend, talentEffects, TREE_POINTS,
+  canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsSpent, quickWaveCutSeconds, refund, sanitizeTalents, spend, talentEffects, TREE_POINTS,
   type TalentPoints,
 } from './talents';
 
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 32 points, as SPEC.md §6.2 says (3 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(32);
-    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(32);
+  it('holds 25 points while the new talents of SPEC.md §6.2 are being added', () => {
+    expect(TREE_POINTS).toBe(25);
+    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(25);
   });
 
   it('has no two talents in the same slot', () => {
@@ -21,14 +21,14 @@ describe('tree data', () => {
 });
 
 describe('points', () => {
-  it('gives one point per level after level 1', () => {
-    expect(pointsAvailable(1, {})).toBe(0);
-    expect(pointsAvailable(5, {})).toBe(4);
-    expect(pointsAvailable(5, { toughened: 3 })).toBe(1);
+  it('gives 10 points at level 1, then one per level (user, 2026-12-17)', () => {
+    expect(pointsAvailable(1, {})).toBe(10);
+    expect(pointsAvailable(5, {})).toBe(14);
+    expect(pointsAvailable(5, { toughened: 3 })).toBe(11);
   });
 
   it('counts spent points', () => {
-    expect(pointsSpent({ toughened: 2, fireblast: 1 })).toBe(3);
+    expect(pointsSpent({ toughened: 2, blastWave: 1 })).toBe(3);
   });
 });
 
@@ -44,8 +44,8 @@ describe('row locks', () => {
   });
 
   it('opens row 3 with 6 points in the rows above, in total (user, 2026-12-16)', () => {
-    expect(isRowUnlocked({ ...fullRow1, fireblast: 1, biggerBang: 1 }, 2)).toBe(false); // 5
-    expect(isRowUnlocked({ ...fullRow1, fireblast: 1, biggerBang: 2 }, 2)).toBe(true); // 3 + 3
+    expect(isRowUnlocked({ ...fullRow1, blastWave: 1, biggerBang: 1 }, 2)).toBe(false); // 5
+    expect(isRowUnlocked({ ...fullRow1, blastWave: 1, biggerBang: 2 }, 2)).toBe(true); // 3 + 3
     expect(isRowUnlocked({ quickFuse: 3, toughened: 3 }, 2)).toBe(true); // all 6 in row 1
   });
 
@@ -64,18 +64,19 @@ describe('row locks', () => {
 
 describe('spend', () => {
   it('needs a free point', () => {
-    expect(canSpend(1, {}, 'toughened')).toBe(false);
-    expect(canSpend(2, {}, 'toughened')).toBe(true);
+    const ten = { quickFuse: 3, toughened: 2, flameGuard: 3, biggerBang: 2 };
+    expect(canSpend(1, ten, 'toughened')).toBe(false);
+    expect(canSpend(2, ten, 'toughened')).toBe(true);
   });
 
   it('needs the row to be open', () => {
-    expect(canSpend(10, {}, 'fireblast')).toBe(false);
-    expect(canSpend(10, fullRow1, 'fireblast')).toBe(true);
+    expect(canSpend(10, {}, 'blastWave')).toBe(false);
+    expect(canSpend(10, fullRow1, 'blastWave')).toBe(true);
   });
 
   it('stops at the talent max', () => {
     expect(canSpend(10, { toughened: 3 }, 'toughened')).toBe(false);
-    expect(canSpend(10, { ...fullRow1, fireblast: 1 }, 'fireblast')).toBe(false);
+    expect(canSpend(10, { ...fullRow1, blastWave: 1 }, 'blastWave')).toBe(false);
   });
 
   it('adds a point', () => {
@@ -98,13 +99,13 @@ describe('refund', () => {
   });
 
   it('can not refund if it would lock a row that has points', () => {
-    const points = { ...fullRow1, fireblast: 1 };
+    const points = { ...fullRow1, blastWave: 1 };
     expect(canRefund(points, 'toughened')).toBe(false);
-    expect(canRefund(points, 'fireblast')).toBe(true);
+    expect(canRefund(points, 'blastWave')).toBe(true);
   });
 
   it('can refund in a row above when the rows above keep enough points', () => {
-    const points = { quickFuse: 2, toughened: 2, fireblast: 1 };
+    const points = { quickFuse: 2, toughened: 2, blastWave: 1 };
     expect(canRefund(points, 'quickFuse')).toBe(true);
   });
 
@@ -117,7 +118,7 @@ describe('refund', () => {
 
 describe('sanitizeTalents', () => {
   it('keeps a valid allocation', () => {
-    const points = { ...fullRow1, fireblast: 1 };
+    const points = { ...fullRow1, blastWave: 1 };
     expect(sanitizeTalents(points, 10)).toEqual(points);
   });
 
@@ -126,11 +127,13 @@ describe('sanitizeTalents', () => {
   });
 
   it('starts over if more points are spent than the level allows', () => {
-    expect(sanitizeTalents({ toughened: 3 }, 2)).toEqual({});
+    const eleven = { quickFuse: 3, toughened: 3, flameGuard: 3, biggerBang: 2 };
+    expect(sanitizeTalents(eleven, 1)).toEqual({});
+    expect(sanitizeTalents(eleven, 2)).toEqual(eleven);
   });
 
   it('starts over if a row with points is locked', () => {
-    expect(sanitizeTalents({ fireblast: 1 }, 10)).toEqual({});
+    expect(sanitizeTalents({ blastWave: 1 }, 10)).toEqual({});
   });
 
   it('caps a talent at its max', () => {
@@ -143,11 +146,10 @@ describe('talentEffects', () => {
     const e = talentEffects({});
     expect(e.maxHp).toBe(TUNING.player.maxHp);
     expect(e.greatFireballCooldownSeconds).toBe(TUNING.greatFireball.cooldownSeconds);
-    expect(e.blastWaveCooldownSeconds).toBe(TUNING.blastWave.cooldownSeconds);
     expect(e.greatFireballDamageMult).toBe(1);
     expect(e.autoAttackDamageMult).toBe(1);
-    expect(e.fireblast).toBe(false);
     expect(e.blastWave).toBe(false);
+    expect(e.quickWave).toBe(false);
     expect(e.twinFlame).toBe(false);
     expect(e.cauterizeHealPerKill).toBe(0);
     expect(e.burningSkinDamage).toBe(0);
@@ -155,26 +157,33 @@ describe('talentEffects', () => {
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, concussiveBlast: 1, cauterize: 2, burningSkin: 3, quickWave: 3 });
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, cauterize: 2, burningSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
-    expect(e.blastWaveCooldownSeconds).toBe(9);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
-    expect(e.fireblastDamageMult).toBeCloseTo(1.1);
     expect(e.cauterizeHealPerKill).toBe(2);
     expect(e.burningSkinDamage).toBe(30);
   });
 
   it('turns on 1-point talents', () => {
-    const e = talentEffects({ fireblast: 1, twinFlame: 1, blastWave: 1, chainBlast: 1, overcharge: 1 });
-    expect([e.fireblast, e.twinFlame, e.blastWave, e.chainBlast, e.overcharge]).toEqual([true, true, true, true, true]);
+    const e = talentEffects({ twinFlame: 1, blastWave: 1, quickWave: 1, overcharge: 1 });
+    expect([e.twinFlame, e.blastWave, e.quickWave, e.overcharge]).toEqual([true, true, true, true]);
   });
 
   it('abilities need their talent', () => {
     const e = talentEffects({ ...fullRow1 });
-    expect(e.fireblast).toBe(false);
     expect(e.blastWave).toBe(false);
+  });
+});
+
+describe('Quick Wave (user, 2026-12-17)', () => {
+  it('takes 1 s off the cooldown per enemy hit, at most 10 s', () => {
+    expect(quickWaveCutSeconds(0)).toBe(0);
+    expect(quickWaveCutSeconds(1)).toBe(1);
+    expect(quickWaveCutSeconds(7)).toBe(7);
+    expect(quickWaveCutSeconds(10)).toBe(10);
+    expect(quickWaveCutSeconds(40)).toBe(10);
   });
 });

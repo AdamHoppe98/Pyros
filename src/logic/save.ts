@@ -3,6 +3,7 @@ import { MAPS } from '../config/maps';
 import { TALENTS } from '../config/talentTree';
 import { DEFAULT_BINDINGS, sanitizeBindings, type KeyBindings } from './keybinds';
 import { levelInfo } from './progression';
+import { TUNING } from '../config/tuning';
 import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 
 // Persistent progress (SPEC.md §10). Stored as versioned JSON; bump SAVE_VERSION
@@ -13,9 +14,10 @@ import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 // v3: + talents
 // v4: + unlockedMap, selectedMap
 // v5: + keys (key bindings)
+// v6: talent rework: talents refunded, the `fireblast` key becomes `pyroblast`
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveData {
   version: number;
@@ -56,10 +58,11 @@ export function loadSave(store: KeyValueStore): SaveData {
     if (!isValidXp(d.totalXp)) return defaultSave();
     // Older versions lack later fields; a broken field isn't worth losing XP over.
     const difficulty = version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
-    const talents = version >= 3 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
+    // v6 reshaped the tree, so older builds are refunded.
+    const talents = version >= 6 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
     const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
     const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
-    const keys = version >= 5 ? sanitizeBindings(d.keys) : { ...DEFAULT_BINDINGS };
+    const keys = version >= 6 ? sanitizeBindings(d.keys) : version === 5 ? sanitizeBindings(renameFireblastKey(d.keys)) : { ...DEFAULT_BINDINGS };
     return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap, keys };
   } catch {
     return defaultSave();
@@ -78,6 +81,13 @@ export function writeSave(store: KeyValueStore, data: SaveData): void {
 /** "Reset Progress": level, XP, talents and maps go back to the start; settings (difficulty, keys) stay. */
 export function resetProgress(save: SaveData): SaveData {
   return { ...defaultSave(), difficulty: save.difficulty, keys: save.keys };
+}
+
+/** v5 → v6: Fireblast's key goes to Pyroblast, which took its place on E. */
+function renameFireblastKey(keys: unknown): unknown {
+  if (typeof keys !== 'object' || keys === null) return keys;
+  const { fireblast, ...rest } = keys as Record<string, unknown>;
+  return fireblast === undefined ? keys : { ...rest, pyroblast: fireblast };
 }
 
 function validMap(value: unknown): number {
@@ -112,7 +122,7 @@ export function writeTestTalents(store: KeyValueStore, points: TalentPoints): vo
 }
 
 /** Test mode's level: enough points for the whole tree, which holds more than level 30 gives. */
-export const TEST_BUILD_LEVEL = TREE_POINTS + 1;
+export const TEST_BUILD_LEVEL = TREE_POINTS - TUNING.talents.startingPoints + 1;
 
 /** Every talent at its max. Fits exactly in the test build's points. */
 export function maxAllTalents(): TalentPoints {

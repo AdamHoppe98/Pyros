@@ -7,7 +7,6 @@ export const GameEvent = {
   PlayerDied: 'player_died',
   DashUsed: 'dash_used',
   GreatFireballCast: 'great_fireball_cast',
-  FireblastCast: 'fireblast_cast',
   BlastWaveCast: 'blast_wave_cast',
   ChestSpawned: 'chest_spawned',
   ChestOpened: 'chest_opened',
