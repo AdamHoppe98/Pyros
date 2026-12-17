@@ -37,7 +37,7 @@ const SHOWCASE = {
 function controlsHint(k: KeyBindings): string {
   const move = [k.up, k.left, k.down, k.right].map(keyLabel);
   const moveText = move.every((m) => m.length === 1) ? move.join('') : move.join('/');
-  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ESC pause`;
+  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ${keyLabel(k.meteor)} Meteor · ESC pause`;
 }
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */

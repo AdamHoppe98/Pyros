@@ -424,7 +424,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 - Fire symbols use the fire palette (core #fff0a0, orange #ff8a1a, red #d0381a).
 - Talents that upgrade an ability show THAT ability's symbol plus a small 7x7 badge in the
   bottom-right corner, overlapping the frame: a white clock = shorter cooldown, a gold plus =
-  more damage, a gold lightning bolt = double damage on the
+  more damage, a gold bent arrow = bounces on, a gold lightning bolt = double damage on the
   first hit, a small flame = heals (on the dash: leaves fire).
 - Same frame, background and lighting (top-left) on every icon, so they look like one set.
 ```
@@ -434,6 +434,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-flame-dash` | Flame Dash (Space) | A flaming arrow dashing to the right: bright white-yellow arrowhead, a streak of orange fire and speed lines trailing to the left. |
 | `icon-great-fireball` | Great Fireball (Q) | A big fireball flying to the upper right: round white-hot core, orange and red flames, a short fiery tail to the lower left. |
 | `icon-pyroblast` | Pyroblast (E), and the Pyroblast talent | A huge fireball filling the whole frame like a small sun: white-hot centre, yellow, then orange and a dark red rim, no tail. |
+| `icon-meteor` | Meteor (R), and the Meteor talent | A burning grey rock falling from the upper left to the lower right, with a long trail of orange fire behind it. |
 | `icon-blast-wave` | Blast Wave (F), and the Blast Wave talent | A ring of fire seen from above: a thick orange-red ring with a bright yellow inner edge and an empty dark middle. |
 | `icon-quick-fuse` | Quick Fuse (Great Fireball cooldown) | The Great Fireball symbol with a white clock badge. |
 | `icon-bigger-bang` | Bigger Bang (Great Fireball damage) | The Great Fireball symbol with a gold plus badge. |
@@ -442,9 +443,11 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-rapid-fire` | Rapid Fire (auto-attack fires faster) | The tall single flame with a white clock badge. |
 | `icon-wide-wave` | Wide Wave (Blast Wave reaches further) | A thin ring of fire seen from above that reaches the very edge of the frame, with a dark middle. |
 | `icon-fire-trail` | Fire Trail (the dash leaves burning ground) | The Flame Dash arrow with a small flame badge. |
-| `icon-fleet-foot` | Fleet Foot (move speed) | A brown leather boot seen from the side with a small light-blue wing at the ankle. |
 | `icon-steady-hands` | Steady Hands (Pyroblast casts faster) | The Pyroblast sun with a white clock badge. |
-| `icon-phoenix` | Phoenix (once per run, survive a killing blow) | A bird made of fire with wings spread wide, facing the viewer: yellow head, orange wings, deep red body. |
+| `icon-ember-field` | Ember Field (Blast Wave leaves burning ground) | The Blast Wave ring with a small flame badge. |
+| `icon-ricochet` | Ricochet (a killing fireball bounces on) | The tall single flame with a gold bent-arrow badge. |
+| `icon-living-bomb` | Living Bomb (Pyroblast leaves lava) | The Pyroblast sun with a small flame badge. |
+| `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |
 | `icon-twin-flame` | Twin Flame (a second auto-attack shot) | Two identical small flames side by side. |
 | `icon-toughened` | Toughened (max HP) | A big red heart with a pink highlight at the top left. |

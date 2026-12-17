@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findNearest, pickTarget } from './targeting';
+import { densestSpot, findNearest, pickTarget } from './targeting';
 
 describe('findNearest', () => {
   const origin = { x: 0, y: 0 };
@@ -40,5 +40,30 @@ describe('pickTarget', () => {
 
   it('targets the nearest monster when there is no boss', () => {
     expect(pickTarget(origin, [ghoul], null, 500)).toBe(ghoul);
+  });
+});
+
+describe('densestSpot (Meteor, SPEC.md §6.2)', () => {
+  const origin = { x: 0, y: 0 };
+
+  it('picks the enemy with the most others around it, not the nearest', () => {
+    const lone = { x: 50, y: 0 };
+    const pack = [{ x: 400, y: 0 }, { x: 420, y: 10 }, { x: 410, y: -20 }];
+    expect(densestSpot(origin, [lone, ...pack], 550, 120)).toEqual({ x: 400, y: 0 });
+  });
+
+  it('counts enemies just outside the range around a spot inside it', () => {
+    const edge = { x: 540, y: 0 };
+    const beyond = [{ x: 600, y: 0 }, { x: 620, y: 0 }];
+    const pair = [{ x: 100, y: 0 }, { x: 120, y: 0 }];
+    expect(densestSpot(origin, [edge, ...beyond, ...pair], 550, 120)).toEqual({ x: 540, y: 0 });
+  });
+
+  it('breaks a tie by the spot nearest to you', () => {
+    expect(densestSpot(origin, [{ x: 300, y: 0 }, { x: -100, y: 0 }], 550, 120)).toEqual({ x: -100, y: 0 });
+  });
+
+  it('is null with nothing in range', () => {
+    expect(densestSpot(origin, [{ x: 600, y: 0 }], 550, 120)).toBeNull();
   });
 });

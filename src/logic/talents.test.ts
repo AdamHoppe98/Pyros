@@ -9,8 +9,8 @@ import {
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 40 points in 8 rows, as SPEC.md §6.2 says (1 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(40);
+  it('holds 43 points in 8 rows, as SPEC.md §6.2 says (4 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(43);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -171,16 +171,16 @@ describe('talentEffects', () => {
     const none = talentEffects({});
     expect(none.autoAttackIntervalSeconds).toBe(TUNING.fireball.intervalSeconds);
     expect(none.blastWaveRadiusPx).toBe(TUNING.blastWave.radiusPx);
-    expect(none.moveSpeed).toBe(TUNING.player.speed);
     expect(none.pyroblastCastSeconds).toBe(TUNING.pyroblast.castSeconds);
-    expect([none.fireTrail, none.phoenix]).toEqual([false, false]);
+    expect(none.ricochetBounces).toBe(0);
+    expect([none.fireTrail, none.emberField, none.livingBomb, none.twinOrbs, none.meteor]).toEqual([false, false, false, false, false]);
 
-    const e = talentEffects({ rapidFire: 3, wideWave: 3, fleetFoot: 3, steadyHands: 3, fireTrail: 1, phoenix: 1 });
+    const e = talentEffects({ rapidFire: 3, wideWave: 3, steadyHands: 3, ricochet: 2, fireTrail: 1, emberField: 1, livingBomb: 1, twinOrbs: 1, meteor: 1 });
     expect(e.autoAttackIntervalSeconds).toBeCloseTo(0.456); // 0.6 × 0.76
     expect(e.blastWaveRadiusPx).toBe(240);
-    expect(e.moveSpeed).toBeCloseTo(253);
     expect(e.pyroblastCastSeconds).toBeCloseTo(0.4);
-    expect([e.fireTrail, e.phoenix]).toEqual([true, true]);
+    expect(e.ricochetBounces).toBe(2);
+    expect([e.fireTrail, e.emberField, e.livingBomb, e.twinOrbs, e.meteor]).toEqual([true, true, true, true, true]);
   });
 
   it('turns on 1-point talents', () => {

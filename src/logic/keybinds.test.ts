@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, DEFAULT_BINDINGS, isBindableKey, keyLabel, rebind, sanitizeBindings } from './keybinds';
+import { ACTIONS, addAction, DEFAULT_BINDINGS, isBindableKey, keyLabel, rebind, sanitizeBindings } from './keybinds';
 
 describe('key bindings (SPEC.md §8, Controls)', () => {
-  it('default to WASD, Space, Q, E, F', () => {
+  it('default to WASD, Space, Q, E, F, R', () => {
     expect(DEFAULT_BINDINGS).toEqual({
-      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F',
+      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F', meteor: 'R',
     });
   });
 
@@ -48,5 +48,17 @@ describe('key bindings (SPEC.md §8, Controls)', () => {
     expect(keyLabel('SPACE')).toBe('SPACE');
     expect(keyLabel('ONE')).toBe('1');
     expect(keyLabel('Q')).toBe('Q');
+  });
+});
+
+describe('addAction (a new action in an old save)', () => {
+  const { meteor: _, ...old } = DEFAULT_BINDINGS;
+
+  it('takes its preferred key when free', () => {
+    expect(addAction(old, 'meteor', 'R')).toEqual(DEFAULT_BINDINGS);
+  });
+
+  it('takes the first free letter when the preferred key is bound', () => {
+    expect(addAction({ ...old, dash: 'R' }, 'meteor', 'R')).toEqual({ ...old, dash: 'R', meteor: 'B' });
   });
 });

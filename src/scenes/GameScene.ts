@@ -6,8 +6,8 @@ import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
-import { addShield, applyDamage, healBy, isDead, phoenixRevive, type Vitals } from '../logic/health';
-import { addPatch, expirePatches, inTrail, type TrailPatch } from '../logic/fireTrail';
+import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/health';
+import { addPatch, expirePatches, groundDamageAt, type GroundPatch } from '../logic/burningGround';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
@@ -21,7 +21,7 @@ import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, startCast, stepCast, type Cast } from '../logic/cast';
-import { findNearest, pickTarget } from '../logic/targeting';
+import { densestSpot, findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
 import { formatTime } from './format';
@@ -95,13 +95,11 @@ export class GameScene extends Phaser.Scene {
   private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
-  /** Fire Trail: burning patches the dash left behind, and when each enemy last burned in them. */
-  private trail: TrailPatch[] = [];
-  private trailBurnedAt = new WeakMap<object, number>();
-  private trailGfx!: Phaser.GameObjects.Graphics;
-  /** Phoenix: used once per run; unhittable until this time after rising. */
-  private phoenixUsed = false;
-  private invulnerableUntil = 0;
+  /** Burning ground (Fire Trail, Ember Field, Living Bomb, Meteor), and when each enemy last burned. */
+  private ground: GroundPatch[] = [];
+  private groundBurnedAt = new WeakMap<object, number>();
+  private groundGfx!: Phaser.GameObjects.Graphics;
+  private lastMeteorAt = 0;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
@@ -151,10 +149,9 @@ export class GameScene extends Phaser.Scene {
     this.lastCauterizeAt = -Infinity;
     this.wave = null;
     this.burnedAt = new WeakMap();
-    this.trail = [];
-    this.trailBurnedAt = new WeakMap();
-    this.phoenixUsed = false;
-    this.invulnerableUntil = 0;
+    this.ground = [];
+    this.groundBurnedAt = new WeakMap();
+    this.lastMeteorAt = -Infinity;
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
     this.runXp = 0;
@@ -248,6 +245,7 @@ export class GameScene extends Phaser.Scene {
     this.keys.greatFireball.on('down', () => this.tryGreatFireball(this.time.now));
     this.keys.blastWave.on('down', () => this.tryBlastWave(this.time.now));
     this.keys.pyroblast.on('down', () => this.tryPyroblast(this.time.now));
+    this.keys.meteor.on('down', () => this.tryMeteor(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -255,7 +253,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
-    this.trailGfx = this.add.graphics().setDepth(1);
+    this.groundGfx = this.add.graphics().setDepth(1);
     this.createFireEffects();
     this.hud = new Hud(this);
   }
@@ -281,7 +279,7 @@ export class GameScene extends Phaser.Scene {
     this.expireProjectiles(time);
     this.emitTrails();
     this.updateBlastWave(time);
-    this.updateFireTrail(time);
+    this.updateBurningGround(time);
 
     this.drawHpBar();
     this.updateHud(time);
@@ -302,9 +300,8 @@ export class GameScene extends Phaser.Scene {
 
     if (this.isDashing(now)) return; // dash velocity holds until it ends
 
-    // Flicker while Phoenix keeps him unhittable.
-    this.player.setAlpha(now < this.invulnerableUntil ? 0.55 + 0.45 * Math.sin(now / 40) : 1);
-    this.player.setVelocity(input.x * this.talents.moveSpeed, input.y * this.talents.moveSpeed);
+    this.player.setAlpha(1);
+    this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
     // Walk or idle, facing the way he moves (the art faces right), unless a cast or dash is playing.
     if (now < this.actionUntil) return;
     playArt(this.player, input.lengthSq() > 0 ? 'walk' : 'idle');
@@ -338,32 +335,17 @@ export class GameScene extends Phaser.Scene {
   /** Contact and projectile damage. Dashing makes you untouchable, and a hit gives a short invulnerability window. */
   private damagePlayer(amount: number, opts: { ignoreHitCooldown?: boolean } = {}): void {
     const now = this.time.now;
-    if (this.ended || this.isDashing(now) || now < this.invulnerableUntil) return;
+    if (this.ended || this.isDashing(now)) return;
     if (!opts.ignoreHitCooldown && now - this.lastHitAt < TUNING.player.hitCooldownSeconds * 1000) return;
     this.lastHitAt = now;
     this.vitals = applyDamage(this.vitals, amount);
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);
     this.flash(this.player, 0xff4040, 100);
-    if (isDead(this.vitals) && this.talents.phoenix && !this.phoenixUsed) {
-      this.phoenixRise(now);
-    } else if (isDead(this.vitals)) {
+    if (isDead(this.vitals)) {
       this.run = playerDied(this.run);
       this.events.emit(GameEvent.PlayerDied);
     }
-  }
-
-  /** Phoenix: once per run a killing blow leaves him at some HP, in a burst of fire, briefly unhittable. */
-  private phoenixRise(now: number): void {
-    const { hpFraction, invulnerableSeconds } = TUNING.phoenix;
-    this.phoenixUsed = true;
-    this.vitals = phoenixRevive(this.vitals, hpFraction);
-    this.invulnerableUntil = now + invulnerableSeconds * 1000;
-    this.cancelCast();
-    this.playOnce(Tex.GreatExplosion, this.player.x, this.player.y, 2);
-    this.sparks.explode(48, this.player.x, this.player.y);
-    this.flash(this.player, 0xffc23d, 250);
-    this.events.emit(GameEvent.PhoenixRise);
   }
 
   private onBossShotHit(shot: Projectile): void {
@@ -522,6 +504,16 @@ export class GameScene extends Phaser.Scene {
     this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageMonster(monster, fireball.damage);
+    if (!monster.active) this.ricochet(fireball, monster);
+  }
+
+  /** Ricochet: a fireball that killed flies on from there to the nearest other enemy. */
+  private ricochet(fireball: Projectile, killed: Phaser.Physics.Arcade.Sprite): void {
+    if (fireball.bouncesLeft <= 0) return;
+    const others = this.enemiesInRange(Infinity).filter((e) => e !== killed && e.active);
+    const next = findNearest(killed, others, TUNING.ricochet.rangePx);
+    if (!next) return;
+    this.launchFireball(next, this.time.now, { from: { x: killed.x, y: killed.y }, damage: fireball.damage, bounces: fireball.bouncesLeft - 1 });
   }
 
   private damageMonster(monster: Monster, amount: number): void {
@@ -594,6 +586,7 @@ export class GameScene extends Phaser.Scene {
     this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageBoss(boss, fireball.damage);
+    if (!boss.active) this.ricochet(fireball, boss);
   }
 
   private damageBoss(boss: Boss, amount: number): void {
@@ -707,19 +700,23 @@ export class GameScene extends Phaser.Scene {
     this.fireTimer = 0;
   }
 
-  private launchFireball(target: Phaser.Physics.Arcade.Sprite, now: number): void {
+  /** A fireball from his hand, or a Ricochet bounce from where the last one killed. */
+  private launchFireball(target: Phaser.Physics.Arcade.Sprite, now: number,
+    bounce?: { from: { x: number; y: number }; damage: number; bounces: number }): void {
     const fireball = this.fireballs.get() as Projectile | null;
     if (!fireball) return;
     const stats = TUNING.fireball;
     // From his flaming hand, with a small flash.
-    const hand = this.handPoint();
+    const from = bounce?.from ?? this.handPoint();
     fireball.setTexture(Tex.Fireball).setDepth(8);
-    fireball.launch(hand, Math.atan2(target.y - hand.y, target.x - hand.x), now, {
+    fireball.launch(from, Math.atan2(target.y - from.y, target.x - from.x), now, {
       ...stats,
-      damage: stats.damage * this.talents.autoAttackDamageMult,
+      damage: bounce?.damage ?? stats.damage * this.talents.autoAttackDamageMult,
     });
     fireball.piercesMonsters = target === this.activeBoss();
-    this.playOnce(Tex.CastFlash, hand.x, hand.y, 0.8);
+    fireball.bouncesLeft = bounce?.bounces ?? this.talents.ricochetBounces;
+    if (bounce) return;
+    this.playOnce(Tex.CastFlash, from.x, from.y, 0.8);
     this.events.emit(GameEvent.FireballCast);
   }
 
@@ -736,21 +733,30 @@ export class GameScene extends Phaser.Scene {
 
   private releaseGreatFireball(): void {
     if (this.ended) return;
-    const orb = this.greatFireballs.get() as Projectile | null;
-    if (!orb) return;
-    const stats = TUNING.greatFireball;
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
+    const { rangePx } = TUNING.fireball;
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
     if (target) this.faceTowards(target.x - this.player.x);
     else this.faceTowards(this.facing.x);
     // From his hand (after turning), with a big flash.
     const hand = this.handPoint();
     const angle = target ? Math.atan2(target.y - hand.y, target.x - hand.x) : Math.atan2(this.facing.y, this.facing.x);
     this.playOnce(Tex.CastFlash, hand.x, hand.y, 1.8);
-
-    orb.setTexture(Tex.GreatFireball).setDepth(8).setScale(1);
-    orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
-    if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
+    this.launchGreatFireball(hand, angle);
+    // Twin Orbs: a second orb at the nearest other enemy in range.
+    const second = this.talents.twinOrbs && target
+      ? findNearest(this.player, this.enemiesInRange(rangePx).filter((e) => e !== target), rangePx)
+      : null;
+    if (second) this.launchGreatFireball(hand, Math.atan2(second.y - hand.y, second.x - hand.x));
     this.events.emit(GameEvent.GreatFireballCast);
+  }
+
+  private launchGreatFireball(from: { x: number; y: number }, angle: number): void {
+    const orb = this.greatFireballs.get() as Projectile | null;
+    if (!orb) return;
+    const stats = TUNING.greatFireball;
+    orb.setTexture(Tex.GreatFireball).setDepth(8).setScale(1);
+    orb.launch(from, angle, this.time.now, { ...stats, damage: stats.damage * this.talents.greatFireballDamageMult });
+    if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
   }
 
   /** Is any enemy (boss or monster) within this range of the player? Greys out Q and E in the HUD. */
@@ -831,7 +837,58 @@ export class GameScene extends Phaser.Scene {
     const stats = TUNING.greatFireball;
     orb.setTexture(Tex.GreatFireball).setDepth(8).setScale(sizeMultiplier);
     orb.launch(hand, angle, this.time.now, { ...stats, damage: stats.damage * damageMultiplier });
+    orb.isPyroblast = true;
     this.events.emit(GameEvent.PyroblastCast);
+  }
+
+  /**
+   * R: a meteor falls on the thickest crowd in range (not the boss or the nearest enemy), after a
+   * warning circle. Instant to cast; the ground it hits burns. SPEC.md §6.2.
+   */
+  private tryMeteor(now: number): void {
+    const m = TUNING.meteor;
+    if (!this.talents.meteor || !this.canCast(now) || !isReady(now / 1000, this.lastMeteorAt / 1000, m.cooldownSeconds)) return;
+    const spot = densestSpot(this.player, this.enemiesInRange(m.rangePx + m.radiusPx), m.rangePx, m.radiusPx);
+    if (!spot) return; // nothing in range: keep the cooldown
+    this.lastMeteorAt = now;
+    this.lastCastAt = now;
+    this.faceTowards(spot.x - this.player.x);
+    this.playAction('castQuick');
+    this.events.emit(GameEvent.MeteorCast);
+
+    // A red circle marks the spot while the meteor falls in from the upper left.
+    const warning = this.add.graphics().setDepth(2);
+    const rock = this.add.sprite(spot.x - 260, spot.y - 520, Tex.GreatFireball).setScale(2.5).setDepth(17);
+    rock.setRotation(Math.atan2(520, 260));
+    playArt(rock, 'fx');
+    const fallMs = m.fallSeconds * 1000;
+    this.tweens.add({
+      targets: rock, x: spot.x, y: spot.y, duration: fallMs, ease: 'Quad.easeIn',
+      onUpdate: (tween) => {
+        warning.clear();
+        warning.lineStyle(3, 0xff4a2a, 0.9).strokeCircle(spot.x, spot.y, m.radiusPx);
+        warning.fillStyle(0xff4a2a, 0.15 + 0.2 * tween.progress).fillCircle(spot.x, spot.y, m.radiusPx * tween.progress);
+        this.greatTrail.emitParticleAt(rock.x, rock.y, 2);
+      },
+      onComplete: () => {
+        warning.destroy();
+        rock.destroy();
+        if (!this.ended) this.meteorImpact(spot.x, spot.y);
+      },
+    });
+  }
+
+  private meteorImpact(x: number, y: number): void {
+    const m = TUNING.meteor;
+    this.playOnce(Tex.GreatExplosion, x, y, 2.5);
+    this.sparks.explode(60, x, y);
+    this.cameras.main.shake(260, 0.012);
+    for (const enemy of this.enemiesInRange(Infinity)) {
+      const reach = m.radiusPx + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
+      if (Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= reach) this.damageEnemy(enemy, m.damage);
+    }
+    this.addGround(x, y, m.radiusPx, m.burnDamage, m.burnSeconds);
+    this.events.emit(GameEvent.MeteorImpact);
   }
 
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
@@ -881,6 +938,11 @@ export class GameScene extends Phaser.Scene {
       this.greatTrail.emitParticleAt(this.wave.x + Math.cos(a) * radius, this.wave.y + Math.sin(a) * radius, 1);
     }
     if (progress >= 1) {
+      // Ember Field: the ground the ring covered keeps burning.
+      if (this.talents.emberField) {
+        const ember = TUNING.emberField;
+        this.addGround(this.wave.x, this.wave.y, radiusPx, ember.damage, ember.lifetimeSeconds);
+      }
       ring.destroy();
       this.wave = null;
     }
@@ -896,30 +958,43 @@ export class GameScene extends Phaser.Scene {
     this.damageEnemy(enemy, damage);
   }
 
-  /** Fire Trail: the dash drops patches of fire; enemies in them burn on a tick. */
-  private updateFireTrail(now: number): void {
-    const t = TUNING.fireTrail;
+  /**
+   * Burning ground (SPEC.md §6.2): Fire Trail drops patches while dashing; Ember Field, Living
+   * Bomb and Meteor add theirs elsewhere. Enemies in a patch burn on a shared tick.
+   */
+  private updateBurningGround(now: number): void {
     const sec = now / 1000;
     if (this.talents.fireTrail && this.isDashing(now)) {
-      this.trail = addPatch(this.trail, this.player.x, this.player.y, sec, t.lifetimeSeconds);
+      const t = TUNING.fireTrail;
+      this.addGround(this.player.x, this.player.y, t.radiusPx, t.damage, t.lifetimeSeconds);
     }
-    this.trail = expirePatches(this.trail, sec);
-    this.trailGfx.clear();
-    if (this.trail.length === 0) return;
+    this.ground = expirePatches(this.ground, sec);
+    this.groundGfx.clear();
+    if (this.ground.length === 0) return;
 
-    for (const p of this.trail) {
+    for (const p of this.ground) {
       const life = Math.min(1, (p.until - sec) / 0.4); // fade out over the last 0.4 s
-      this.trailGfx.fillStyle(0xd0381a, 0.35 * life).fillCircle(p.x, p.y, t.radiusPx);
-      this.trailGfx.fillStyle(0xff8a1a, 0.35 * life).fillCircle(p.x, p.y, t.radiusPx * 0.6);
-      if (Math.random() < 0.25) this.fireTrail.emitParticleAt(p.x + Phaser.Math.Between(-12, 12), p.y + Phaser.Math.Between(-12, 12), 1);
+      this.groundGfx.fillStyle(0xd0381a, 0.35 * life).fillCircle(p.x, p.y, p.radius);
+      this.groundGfx.fillStyle(0xff8a1a, 0.35 * life).fillCircle(p.x, p.y, p.radius * 0.6);
+      // Embers in proportion to the patch's area.
+      const embers = (p.radius / 22) ** 2 * 0.25;
+      for (let i = 0; i < Math.floor(embers) + (Math.random() < embers % 1 ? 1 : 0); i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * p.radius;
+        this.fireTrail.emitParticleAt(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 1);
+      }
     }
+    const tickMs = TUNING.burningGround.tickSeconds * 1000;
     for (const enemy of this.enemiesInRange(Infinity)) {
-      const body = enemy.body as Phaser.Physics.Arcade.Body;
-      if (!inTrail(this.trail, enemy.x, enemy.y, t.radiusPx, body.halfWidth)) continue;
-      if (now - (this.trailBurnedAt.get(enemy) ?? -Infinity) < t.tickSeconds * 1000) continue;
-      this.trailBurnedAt.set(enemy, now);
-      this.damageEnemy(enemy, t.damage);
+      const damage = groundDamageAt(this.ground, enemy.x, enemy.y, (enemy.body as Phaser.Physics.Arcade.Body).halfWidth);
+      if (damage <= 0 || now - (this.groundBurnedAt.get(enemy) ?? -Infinity) < tickMs) continue;
+      this.groundBurnedAt.set(enemy, now);
+      this.damageEnemy(enemy, damage);
     }
+  }
+
+  private addGround(x: number, y: number, radius: number, damage: number, lifetimeSeconds: number): void {
+    this.ground = addPatch(this.ground, { x, y, radius, damage, until: this.time.now / 1000 + lifetimeSeconds });
   }
 
   /** Cauterize: a kill heals a little, at most once per cooldown. */
@@ -1030,6 +1105,11 @@ export class GameScene extends Phaser.Scene {
     this.playOnce(Tex.GreatExplosion, x, y, size);
     this.sparks.explode(Math.round(24 * size), x, y);
     this.cameras.main.shake(150 * Math.sqrt(size), 0.006 * Math.sqrt(size));
+    // Living Bomb: Pyroblast leaves a pool of lava where it explodes.
+    if (orb.isPyroblast && this.talents.livingBomb) {
+      const lava = TUNING.livingBomb;
+      this.addGround(x, y, lava.radiusPx, lava.damage, lava.lifetimeSeconds);
+    }
   }
 
   /** A fireball hits: an animated burst and a spray of sparks. */
@@ -1159,6 +1239,13 @@ export class GameScene extends Phaser.Scene {
               key: keyLabel(this.bindings.pyroblast), icon: textureKeys.icon('pyroblast'),
               ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastPyroblastAt / 1000, TUNING.pyroblast.cooldownSeconds), gcd),
               inRange: this.hasTargetWithin(TUNING.fireball.rangePx),
+            }]
+          : []),
+        ...(this.talents.meteor
+          ? [{
+              key: keyLabel(this.bindings.meteor), icon: textureKeys.icon('meteor'),
+              ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastMeteorAt / 1000, TUNING.meteor.cooldownSeconds), gcd),
+              inRange: this.hasTargetWithin(TUNING.meteor.rangePx),
             }]
           : []),
         ...(this.talents.blastWave

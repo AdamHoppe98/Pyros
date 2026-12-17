@@ -10,6 +10,10 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
   private hitTargets = new Set<object>();
   /** Damage multiplier for the very first target hit (Overcharge). */
   firstHitMultiplier = 1;
+  /** Ricochet: kills left that send this fireball on to another enemy. */
+  bouncesLeft = 0;
+  /** A Pyroblast orb (Living Bomb leaves lava where it first hits). */
+  isPyroblast = false;
   private hasHit = false;
   private expiresAt = 0;
 
@@ -28,6 +32,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.piercesMonsters = false;
     this.hitTargets.clear();
     this.firstHitMultiplier = 1;
+    this.bouncesLeft = 0;
+    this.isPyroblast = false;
     this.hasHit = false;
     this.expiresAt = now + stats.lifetimeSeconds * 1000;
     this.setVelocity(Math.cos(angle) * stats.speed, Math.sin(angle) * stats.speed);

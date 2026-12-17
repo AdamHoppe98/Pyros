@@ -1,7 +1,7 @@
 import { isDifficultySettings, NORMAL_DIFFICULTY, type DifficultySettings } from './difficulty';
 import { MAPS } from '../config/maps';
 import { TALENTS } from '../config/talentTree';
-import { DEFAULT_BINDINGS, sanitizeBindings, type KeyBindings } from './keybinds';
+import { addAction, DEFAULT_BINDINGS, sanitizeBindings, type KeyBindings } from './keybinds';
 import { levelInfo } from './progression';
 import { TUNING } from '../config/tuning';
 import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
@@ -15,9 +15,10 @@ import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 // v4: + unlockedMap, selectedMap
 // v5: + keys (key bindings)
 // v6: talent rework: talents refunded, the `fireblast` key becomes `pyroblast`
+// v7: + the `meteor` key (R, or the first free letter)
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveData {
   version: number;
@@ -62,7 +63,10 @@ export function loadSave(store: KeyValueStore): SaveData {
     const talents = version >= 6 ? sanitizeTalents(d.talents, levelInfo(d.totalXp).level) : {};
     const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
     const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
-    const keys = version >= 6 ? sanitizeBindings(d.keys) : version === 5 ? sanitizeBindings(renameFireblastKey(d.keys)) : { ...DEFAULT_BINDINGS };
+    let rawKeys = version >= 5 ? d.keys : undefined;
+    if (version === 5) rawKeys = renameFireblastKey(rawKeys);
+    if (version >= 5 && version <= 6) rawKeys = addAction(rawKeys, 'meteor', 'R');
+    const keys = rawKeys === undefined ? { ...DEFAULT_BINDINGS } : sanitizeBindings(rawKeys);
     return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap, keys };
   } catch {
     return defaultSave();

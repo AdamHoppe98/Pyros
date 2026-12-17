@@ -30,11 +30,6 @@ export function addShield(v: Vitals, amount: number): Vitals {
   return { ...v, shield: Math.min(shieldCap(v), v.shield + Math.max(0, amount)) };
 }
 
-/** Phoenix: a killing blow leaves you at this share of max HP instead (rounded up). */
-export function phoenixRevive(v: Vitals, hpFraction: number): Vitals {
-  return { ...v, hp: Math.ceil(v.maxHp * hpFraction) };
-}
-
 export function healBy(v: Vitals, amount: number): Vitals {
   return { ...v, hp: Math.min(v.maxHp, v.hp + Math.max(0, amount)) };
 }

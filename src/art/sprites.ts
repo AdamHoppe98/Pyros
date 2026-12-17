@@ -821,7 +821,8 @@ export const ICON_NAMES = [
   'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
-  'rapid-fire', 'wide-wave', 'fire-trail', 'fleet-foot', 'steady-hands', 'phoenix',
+  'rapid-fire', 'wide-wave', 'fire-trail', 'steady-hands',
+  'meteor', 'ember-field', 'ricochet', 'living-bomb', 'twin-orbs',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -856,35 +857,35 @@ const GLYPH = {
   pyroblast: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.3, char: 'r' }, { radius: 4.4, char: 'F' }, { radius: 3.2, char: 'f' }, { radius: 1.8, char: 'w' }]),
   // A thin ring out to the frame's edge: Blast Wave reaching further.
   wideWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.4, char: 'F' }, { radius: 4.8, char: 'f' }, { radius: 4.2, char: 'k' }, { radius: 3.7, char: '.' }]),
-  // A boot with a small blue wing.
-  fleetFoot: [
-    '............',
-    '...kkkk.....',
-    '..kBBBk.kk..',
-    '..kBBBkkCCk.',
-    '..kBBBkCCk..',
-    '..kBBBkkk...',
-    '..kBBBBk....',
-    '..kBBBBBkk..',
-    '..kBBBBBBBk.',
-    '..kBBBBBBBk.',
-    '..kkkkkkkkk.',
-    '............',
+  // A burning rock falling from the upper left.
+  meteor: [
+    'F...........',
+    'kF..F.......',
+    '.kFF.F......',
+    '..kFfF......',
+    '...kFffF....',
+    '....kFfwkk..',
+    '.....kfkddk.',
+    '.....kkdBddk',
+    '......kdddBk',
+    '......kdBddk',
+    '.......kddk.',
+    '........kk..',
   ],
-  // A bird of fire with spread wings.
-  phoenix: [
-    '.....kk.....',
-    '....kffk....',
-    'k...kFFk...k',
-    'kFk.kFFk.kFk',
-    'kFFkkFFkkFFk',
-    '.kFFFrrFFFk.',
-    '..kFrrrrFk..',
-    '...kFrrFk...',
-    '....kFFk....',
-    '...kFkkFk...',
-    '..kFk..kFk..',
-    '..kk....kk..',
+  // Two Great Fireballs side by side.
+  twinOrbs: [
+    '.......kkkk.',
+    '......kFffFk',
+    '......kfwwfk',
+    '......kFffFk',
+    '.....rkkkkk.',
+    '....rr......',
+    '..kkkk......',
+    '.kFffFk.....',
+    '.kfwwfk.....',
+    '.kFffFk.....',
+    'krkkkk......',
+    'kk..........',
   ],
   blastWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.2, char: 'r' }, { radius: 4.5, char: 'F' }, { radius: 3.6, char: 'f' }, { radius: 2.8, char: '.' }]),
   flameDash: [
@@ -977,6 +978,8 @@ const BADGE = {
   plus: ['..kkk..', '..kgk..', 'kkkgkkk', 'kgggggk', 'kkkgkkk', '..kgk..', '..kkk..'],
   clock: ['.kkkkk.', 'kwwkwwk', 'kwwkwwk', 'kwwkkwk', 'kwwwwwk', 'kwwwwwk', '.kkkkk.'],
   bolt: ['....kk.', '...kgk.', '..kgk..', '.kgggk.', '..kgk..', '.kgk...', '.kk....'],
+  /** A bent arrow: bounces on. */
+  bounce: ['.kkkk..', 'kggggk.', 'kgkkgk.', 'kk.kgkk', '..kgggk', '...kgk.', '....k..'],
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
 };
 
@@ -1004,7 +1007,10 @@ export const ICONS: Record<IconName, PixelArt> = {
   'rapid-fire': icon(GLYPH.flame, BADGE.clock),
   'wide-wave': icon(GLYPH.wideWave),
   'fire-trail': icon(GLYPH.flameDash, BADGE.flame),
-  'fleet-foot': icon(GLYPH.fleetFoot),
   'steady-hands': icon(GLYPH.pyroblast, BADGE.clock),
-  phoenix: icon(GLYPH.phoenix),
+  meteor: icon(GLYPH.meteor),
+  'ember-field': icon(GLYPH.blastWave, BADGE.flame),
+  ricochet: icon(GLYPH.flame, BADGE.bounce),
+  'living-bomb': icon(GLYPH.pyroblast, BADGE.flame),
+  'twin-orbs': icon(GLYPH.twinOrbs),
 };

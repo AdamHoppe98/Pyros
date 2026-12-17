@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { addPatch, expirePatches, groundDamageAt, type GroundPatch } from './burningGround';
+
+describe('burning ground (SPEC.md §6.2)', () => {
+  const trail = (x: number, now: number): GroundPatch => ({ x, y: 0, until: now + 2, radius: 22, damage: 16 });
+  const patches = addPatch(addPatch([], trail(0, 10)), trail(100, 10.1));
+
+  it('burns around each patch', () => {
+    expect(groundDamageAt(patches, 10, 5)).toBe(16);
+    expect(groundDamageAt(patches, 110, 0)).toBe(16);
+    expect(groundDamageAt(patches, 50, 0)).toBe(0);
+  });
+
+  it('counts the enemy body: a big enemy at the edge still burns', () => {
+    expect(groundDamageAt(patches, 50, 0, 30)).toBe(16);
+  });
+
+  it('overlapping patches burn with the strongest one, not the sum', () => {
+    const lava: GroundPatch = { x: 0, y: 0, until: 20, radius: 80, damage: 24 };
+    expect(groundDamageAt([...patches, lava], 0, 0)).toBe(24);
+  });
+
+  it('patches go out after their lifetime', () => {
+    expect(expirePatches(patches, 11.9)).toHaveLength(2);
+    expect(expirePatches(patches, 12.05)).toHaveLength(1);
+    expect(expirePatches(patches, 12.2)).toHaveLength(0);
+  });
+});

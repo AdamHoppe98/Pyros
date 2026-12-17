@@ -25,3 +25,24 @@ export function pickTarget<T extends Point>(from: Point, monsters: Iterable<T>, 
   if (boss && findNearest(from, [boss], maxRange)) return boss;
   return findNearest(from, monsters, maxRange);
 }
+
+/**
+ * Meteor's aim: of the enemies within `maxRange`, the one with the most enemies (itself included)
+ * within `radius` around it. Ties go to the one nearest `from`. Returns its position.
+ */
+export function densestSpot(from: Point, enemies: readonly Point[], maxRange: number, radius: number): Point | null {
+  let best: Point | null = null;
+  let bestCount = 0;
+  let bestDistSq = Infinity;
+  for (const c of enemies) {
+    const distSq = (c.x - from.x) ** 2 + (c.y - from.y) ** 2;
+    if (distSq > maxRange * maxRange) continue;
+    const count = enemies.filter((e) => (e.x - c.x) ** 2 + (e.y - c.y) ** 2 <= radius * radius).length;
+    if (count > bestCount || (count === bestCount && distSq < bestDistSq)) {
+      best = { x: c.x, y: c.y };
+      bestCount = count;
+      bestDistSq = distSq;
+    }
+  }
+  return best;
+}

@@ -66,10 +66,18 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v4) }))).toEqual({ ...v4, version: SAVE_VERSION, talents: {}, keys: DEFAULT_BINDINGS });
   });
 
-  it('upgrades a version 5 save: talents refunded, Fireblast\'s key goes to Pyroblast', () => {
-    const { pyroblast, ...rest } = rebind(sample.keys, 'pyroblast', 'R');
+  it('upgrades a version 5 save: talents refunded, Fireblast\'s key goes to Pyroblast, Meteor gets R', () => {
+    const { pyroblast, meteor: _, ...rest } = sample.keys;
     const v5 = { ...sample, version: 5, talents: { toughened: 3, fireblast: 1 }, keys: { ...rest, fireblast: pyroblast } };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v5) }))).toEqual({ ...sample, talents: {}, keys: { ...rest, pyroblast: 'R' } });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v5) }))).toEqual({ ...sample, talents: {} });
+  });
+
+  it('upgrades a version 6 save: Meteor gets R, or the first free letter if R is taken', () => {
+    const { meteor: _, ...v6keys } = sample.keys;
+    const v6 = { ...sample, version: 6, keys: v6keys };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v6) }))).toEqual(sample);
+    const taken = { ...v6, keys: { ...v6keys, greatFireball: 'R' } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v6keys, greatFireball: 'R', meteor: 'B' });
   });
 
   it('resets only the keys when they are broken', () => {

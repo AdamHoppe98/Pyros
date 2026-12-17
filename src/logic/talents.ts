@@ -101,9 +101,12 @@ export interface TalentEffects {
   autoAttackIntervalSeconds: number;
   blastWaveRadiusPx: number;
   fireTrail: boolean;
-  moveSpeed: number;
   pyroblastCastSeconds: number;
-  phoenix: boolean;
+  emberField: boolean;
+  ricochetBounces: number;
+  livingBomb: boolean;
+  twinOrbs: boolean;
+  meteor: boolean;
   cauterizeHealPerKill: number;
   burningSkinDamage: number;
 }
@@ -126,9 +129,12 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     autoAttackIntervalSeconds: TUNING.fireball.intervalSeconds * (1 - t.rapidFireIntervalPerPoint * p('rapidFire')),
     blastWaveRadiusPx: TUNING.blastWave.radiusPx + t.wideWaveRadiusPerPoint * p('wideWave'),
     fireTrail: p('fireTrail') > 0,
-    moveSpeed: TUNING.player.speed * (1 + t.fleetFootSpeedPerPoint * p('fleetFoot')),
     pyroblastCastSeconds: TUNING.pyroblast.castSeconds - t.steadyHandsSecondsPerPoint * p('steadyHands'),
-    phoenix: p('phoenix') > 0,
+    emberField: p('emberField') > 0,
+    ricochetBounces: p('ricochet'),
+    livingBomb: p('livingBomb') > 0,
+    twinOrbs: p('twinOrbs') > 0,
+    meteor: p('meteor') > 0,
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };

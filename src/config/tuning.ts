@@ -136,22 +136,28 @@ export const TUNING = {
     rapidFireIntervalPerPoint: 0.08,
     /** Wide Wave: Blast Wave reach per point; the ring still takes the same time to get there. */
     wideWaveRadiusPerPoint: 20,
-    fleetFootSpeedPerPoint: 0.05,
     /** Steady Hands: Pyroblast cast time off per point. */
     steadyHandsSecondsPerPoint: 0.2,
   },
-  /** Fire Trail talent (SPEC.md §6.2): the dash leaves burning ground along its path. */
-  fireTrail: {
-    lifetimeSeconds: 2,
-    damage: 16,
-    tickSeconds: 0.5,
-    /** Each patch of fire burns this far around it; patches are dropped every frame of the dash. */
-    radiusPx: 22,
-  },
-  /** Phoenix talent (SPEC.md §6.2): once per run, a killing blow leaves you alive instead. */
-  phoenix: {
-    hpFraction: 0.3,
-    invulnerableSeconds: 2,
+  /** Burning ground (SPEC.md §6.2): enemies in any patch take its damage once per tick. */
+  burningGround: { tickSeconds: 0.5 },
+  /** Fire Trail talent: the dash drops a patch of fire every frame along its path. */
+  fireTrail: { lifetimeSeconds: 2, damage: 16, radiusPx: 22 },
+  /** Ember Field talent: the ground Blast Wave covered burns (its radius is the wave's reach). */
+  emberField: { lifetimeSeconds: 2, damage: 16 },
+  /** Living Bomb talent: lava where Pyroblast first hits, the size of the orb (16 × 5). */
+  livingBomb: { lifetimeSeconds: 4, damage: 16, radiusPx: 80 },
+  /** Ricochet talent: a killing fireball flies on to the nearest other enemy this close. */
+  ricochet: { rangePx: 300 },
+  /** Talent ability on R: falls on the thickest crowd in range, then the ground burns. */
+  meteor: {
+    cooldownSeconds: 20,
+    rangePx: 550,
+    radiusPx: 120,
+    damage: 128,
+    fallSeconds: 0.6,
+    burnSeconds: 2,
+    burnDamage: 16,
   },
   /** Spell casting (SPEC.md §5): shared cooldown so cast animations never overlap, and release timings. */
   casting: {

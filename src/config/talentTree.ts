@@ -8,10 +8,10 @@ export type TalentId =
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'cauterize'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
-  | 'overcharge' | 'fireTrail'
-  | 'pyroblast' | 'fleetFoot'
-  | 'steadyHands'
-  | 'phoenix';
+  | 'overcharge' | 'fireTrail' | 'emberField'
+  | 'pyroblast' | 'ricochet'
+  | 'steadyHands' | 'livingBomb' | 'twinOrbs'
+  | 'meteor';
 
 export interface TalentDef {
   id: TalentId;
@@ -61,18 +61,24 @@ export const TALENTS: readonly TalentDef[] = [
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
 
   { id: 'fireTrail', icon: 'fire-trail', name: 'Fire Trail', row: 4, col: 1, maxPoints: 1,
-    description: `Flame Dash leaves a trail of fire for ${TUNING.fireTrail.lifetimeSeconds} s: ${TUNING.fireTrail.damage} damage every ${TUNING.fireTrail.tickSeconds} s to enemies in it.` },
+    description: `Flame Dash leaves a trail of fire for ${TUNING.fireTrail.lifetimeSeconds} s: ${TUNING.fireTrail.damage} damage every ${TUNING.burningGround.tickSeconds} s to enemies in it.` },
+  { id: 'emberField', icon: 'ember-field', name: 'Ember Field', row: 4, col: 2, maxPoints: 1,
+    description: `The ground Blast Wave covered burns for ${TUNING.emberField.lifetimeSeconds} s: ${TUNING.emberField.damage} damage every ${TUNING.burningGround.tickSeconds} s.` },
 
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
-  { id: 'fleetFoot', icon: 'fleet-foot', name: 'Fleet Foot', row: 5, col: 1, maxPoints: 3,
-    description: `+${pct(T.fleetFootSpeedPerPoint)} move speed per point.` },
+  { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 5, col: 1, maxPoints: 3,
+    description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
 
   { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
     description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },
+  { id: 'livingBomb', icon: 'living-bomb', name: 'Living Bomb', row: 6, col: 1, maxPoints: 1,
+    description: `Pyroblast leaves a pool of lava where it first hits: ${TUNING.livingBomb.damage} damage every ${TUNING.burningGround.tickSeconds} s for ${TUNING.livingBomb.lifetimeSeconds} s.` },
+  { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
+    description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
-  { id: 'phoenix', icon: 'phoenix', name: 'Phoenix', row: 7, col: 0, maxPoints: 1,
-    description: `Once per run, a killing blow leaves you at ${pct(TUNING.phoenix.hpFraction)} HP instead, unhittable for ${TUNING.phoenix.invulnerableSeconds} s.` },
+  { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 7, col: 0, maxPoints: 1,
+    description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;
