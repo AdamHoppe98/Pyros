@@ -404,8 +404,9 @@ and Chain Blast. Their E key goes to Pyroblast.
 - **Burning ground** (shared by Fire Trail, Ember Field, Living Bomb and Meteor): patches of
   fire on the ground. An enemy standing in any of them takes damage every **0.5 s**; where patches
   overlap it takes the strongest one's damage, not the sum [P].
-- **Ember Field:** when the Blast Wave ring finishes, the whole area it covered (its full reach,
-  Wide Wave included) burns for **2 s [P]**, **16 damage [P]** every 0.5 s.
+- **Ember Field:** when the Blast Wave ring finishes, the ground it covered burns for **2 s [P]**,
+  **16 damage [P]** every 0.5 s. The fire reaches **80% of the wave's reach** (made 20% smaller by
+  the user, 2026-12-17): 144 px for a 180 px wave, 192 px with full Wide Wave.
 - **Ricochet:** a fireball (auto-attack and Twin Flame) that **kills** its target flies on from
   there to the nearest other enemy within **300 px [P]**, with the same damage. 1 bounce per
   point; a bounce that kills can bounce again while bounces are left. Hitting without a kill ends it.

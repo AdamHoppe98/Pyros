@@ -143,8 +143,8 @@ export const TUNING = {
   burningGround: { tickSeconds: 0.5 },
   /** Fire Trail talent: the dash drops a patch of fire every frame along its path. */
   fireTrail: { lifetimeSeconds: 2, damage: 16, radiusPx: 22 },
-  /** Ember Field talent: the ground Blast Wave covered burns (its radius is the wave's reach). */
-  emberField: { lifetimeSeconds: 2, damage: 16 },
+  /** Ember Field talent: the ground Blast Wave covered burns, out to this share of the wave's reach. */
+  emberField: { lifetimeSeconds: 2, damage: 16, radiusFraction: 0.8 },
   /**
    * Living Bomb talent: Pyroblast drops circles of lava all along its path, one every `spacingPx`
    * from the moment it leaves his hand, each the size of the orb (16 × 5) and burning for 2 s.

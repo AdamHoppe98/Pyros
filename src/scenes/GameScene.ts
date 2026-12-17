@@ -938,10 +938,10 @@ export class GameScene extends Phaser.Scene {
       this.greatTrail.emitParticleAt(this.wave.x + Math.cos(a) * radius, this.wave.y + Math.sin(a) * radius, 1);
     }
     if (progress >= 1) {
-      // Ember Field: the ground the ring covered keeps burning.
+      // Ember Field: most of the ground the ring covered keeps burning.
       if (this.talents.emberField) {
         const ember = TUNING.emberField;
-        this.addGround(this.wave.x, this.wave.y, radiusPx, ember.damage, ember.lifetimeSeconds);
+        this.addGround(this.wave.x, this.wave.y, radiusPx * ember.radiusFraction, ember.damage, ember.lifetimeSeconds);
       }
       ring.destroy();
       this.wave = null;
