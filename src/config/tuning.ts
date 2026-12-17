@@ -132,6 +132,26 @@ export const TUNING = {
     burningSkinDamagePerPoint: 16,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,
+    /** Rapid Fire: the auto-attack interval shrinks this share per point. */
+    rapidFireIntervalPerPoint: 0.08,
+    /** Wide Wave: Blast Wave reach per point; the ring still takes the same time to get there. */
+    wideWaveRadiusPerPoint: 20,
+    fleetFootSpeedPerPoint: 0.05,
+    /** Steady Hands: Pyroblast cast time off per point. */
+    steadyHandsSecondsPerPoint: 0.2,
+  },
+  /** Fire Trail talent (SPEC.md §6.2): the dash leaves burning ground along its path. */
+  fireTrail: {
+    lifetimeSeconds: 2,
+    damage: 16,
+    tickSeconds: 0.5,
+    /** Each patch of fire burns this far around it; patches are dropped every frame of the dash. */
+    radiusPx: 22,
+  },
+  /** Phoenix talent (SPEC.md §6.2): once per run, a killing blow leaves you alive instead. */
+  phoenix: {
+    hpFraction: 0.3,
+    invulnerableSeconds: 2,
   },
   /** Spell casting (SPEC.md §5): shared cooldown so cast animations never overlap, and release timings. */
   casting: {

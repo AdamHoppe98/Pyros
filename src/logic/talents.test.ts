@@ -9,9 +9,9 @@ import {
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 26 points while the new talents of SPEC.md §6.2 are being added', () => {
-    expect(TREE_POINTS).toBe(26);
-    expect(TALENTS.reduce((sum, t) => sum + t.maxPoints, 0)).toBe(26);
+  it('holds 40 points in 8 rows, as SPEC.md §6.2 says (1 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(40);
+    expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
   it('has no two talents in the same slot', () => {
@@ -165,6 +165,22 @@ describe('talentEffects', () => {
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
     expect(e.cauterizeHealPerKill).toBe(2);
     expect(e.burningSkinDamage).toBe(48);
+  });
+
+  it('applies the talents added on 2026-12-17', () => {
+    const none = talentEffects({});
+    expect(none.autoAttackIntervalSeconds).toBe(TUNING.fireball.intervalSeconds);
+    expect(none.blastWaveRadiusPx).toBe(TUNING.blastWave.radiusPx);
+    expect(none.moveSpeed).toBe(TUNING.player.speed);
+    expect(none.pyroblastCastSeconds).toBe(TUNING.pyroblast.castSeconds);
+    expect([none.fireTrail, none.phoenix]).toEqual([false, false]);
+
+    const e = talentEffects({ rapidFire: 3, wideWave: 3, fleetFoot: 3, steadyHands: 3, fireTrail: 1, phoenix: 1 });
+    expect(e.autoAttackIntervalSeconds).toBeCloseTo(0.456); // 0.6 × 0.76
+    expect(e.blastWaveRadiusPx).toBe(240);
+    expect(e.moveSpeed).toBeCloseTo(253);
+    expect(e.pyroblastCastSeconds).toBeCloseTo(0.4);
+    expect([e.fireTrail, e.phoenix]).toEqual([true, true]);
   });
 
   it('turns on 1-point talents', () => {

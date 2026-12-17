@@ -11,6 +11,7 @@ export const GameEvent = {
   PyroblastCastStarted: 'pyroblast_cast_started',
   PyroblastCast: 'pyroblast_cast',
   CastCancelled: 'cast_cancelled',
+  PhoenixRise: 'phoenix_rise',
   ChestSpawned: 'chest_spawned',
   ChestOpened: 'chest_opened',
   BossSpawned: 'boss_spawned',

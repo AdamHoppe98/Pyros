@@ -6,7 +6,8 @@ import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
-import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/health';
+import { addShield, applyDamage, healBy, isDead, phoenixRevive, type Vitals } from '../logic/health';
+import { addPatch, expirePatches, inTrail, type TrailPatch } from '../logic/fireTrail';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
@@ -94,6 +95,13 @@ export class GameScene extends Phaser.Scene {
   private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
+  /** Fire Trail: burning patches the dash left behind, and when each enemy last burned in them. */
+  private trail: TrailPatch[] = [];
+  private trailBurnedAt = new WeakMap<object, number>();
+  private trailGfx!: Phaser.GameObjects.Graphics;
+  /** Phoenix: used once per run; unhittable until this time after rising. */
+  private phoenixUsed = false;
+  private invulnerableUntil = 0;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
@@ -143,6 +151,10 @@ export class GameScene extends Phaser.Scene {
     this.lastCauterizeAt = -Infinity;
     this.wave = null;
     this.burnedAt = new WeakMap();
+    this.trail = [];
+    this.trailBurnedAt = new WeakMap();
+    this.phoenixUsed = false;
+    this.invulnerableUntil = 0;
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
     this.runXp = 0;
@@ -243,6 +255,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
+    this.trailGfx = this.add.graphics().setDepth(1);
     this.createFireEffects();
     this.hud = new Hud(this);
   }
@@ -268,6 +281,7 @@ export class GameScene extends Phaser.Scene {
     this.expireProjectiles(time);
     this.emitTrails();
     this.updateBlastWave(time);
+    this.updateFireTrail(time);
 
     this.drawHpBar();
     this.updateHud(time);
@@ -288,8 +302,9 @@ export class GameScene extends Phaser.Scene {
 
     if (this.isDashing(now)) return; // dash velocity holds until it ends
 
-    this.player.setAlpha(1);
-    this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
+    // Flicker while Phoenix keeps him unhittable.
+    this.player.setAlpha(now < this.invulnerableUntil ? 0.55 + 0.45 * Math.sin(now / 40) : 1);
+    this.player.setVelocity(input.x * this.talents.moveSpeed, input.y * this.talents.moveSpeed);
     // Walk or idle, facing the way he moves (the art faces right), unless a cast or dash is playing.
     if (now < this.actionUntil) return;
     playArt(this.player, input.lengthSq() > 0 ? 'walk' : 'idle');
@@ -323,17 +338,32 @@ export class GameScene extends Phaser.Scene {
   /** Contact and projectile damage. Dashing makes you untouchable, and a hit gives a short invulnerability window. */
   private damagePlayer(amount: number, opts: { ignoreHitCooldown?: boolean } = {}): void {
     const now = this.time.now;
-    if (this.ended || this.isDashing(now)) return;
+    if (this.ended || this.isDashing(now) || now < this.invulnerableUntil) return;
     if (!opts.ignoreHitCooldown && now - this.lastHitAt < TUNING.player.hitCooldownSeconds * 1000) return;
     this.lastHitAt = now;
     this.vitals = applyDamage(this.vitals, amount);
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);
     this.flash(this.player, 0xff4040, 100);
-    if (isDead(this.vitals)) {
+    if (isDead(this.vitals) && this.talents.phoenix && !this.phoenixUsed) {
+      this.phoenixRise(now);
+    } else if (isDead(this.vitals)) {
       this.run = playerDied(this.run);
       this.events.emit(GameEvent.PlayerDied);
     }
+  }
+
+  /** Phoenix: once per run a killing blow leaves him at some HP, in a burst of fire, briefly unhittable. */
+  private phoenixRise(now: number): void {
+    const { hpFraction, invulnerableSeconds } = TUNING.phoenix;
+    this.phoenixUsed = true;
+    this.vitals = phoenixRevive(this.vitals, hpFraction);
+    this.invulnerableUntil = now + invulnerableSeconds * 1000;
+    this.cancelCast();
+    this.playOnce(Tex.GreatExplosion, this.player.x, this.player.y, 2);
+    this.sparks.explode(48, this.player.x, this.player.y);
+    this.flash(this.player, 0xffc23d, 250);
+    this.events.emit(GameEvent.PhoenixRise);
   }
 
   private onBossShotHit(shot: Projectile): void {
@@ -658,7 +688,8 @@ export class GameScene extends Phaser.Scene {
   // ── Fireballs ─────────────────────────────────────────────────────────
 
   private autoFire(dt: number, now: number): void {
-    const { intervalSeconds, rangePx } = TUNING.fireball;
+    const { rangePx } = TUNING.fireball;
+    const intervalSeconds = this.talents.autoAttackIntervalSeconds; // Rapid Fire
     // Hold the timer at "ready" while nothing is in range, so the next fireball goes out at once.
     this.fireTimer = Math.min(this.fireTimer + dt, intervalSeconds);
     if (this.fireTimer < intervalSeconds) return;
@@ -750,9 +781,10 @@ export class GameScene extends Phaser.Scene {
    * enemy in range to start. Moving or dashing cancels it at no cost; see updateCast.
    */
   private tryPyroblast(now: number): void {
-    const { castSeconds, cooldownSeconds } = TUNING.pyroblast;
+    const { cooldownSeconds } = TUNING.pyroblast;
     if (!this.talents.pyroblast || !this.canCast(now) || !isReady(now / 1000, this.lastPyroblastAt / 1000, cooldownSeconds)) return;
     if (this.isDashing(now) || this.moving || !this.hasTargetWithin(TUNING.fireball.rangePx)) return;
+    const castSeconds = this.talents.pyroblastCastSeconds; // Steady Hands
     this.cast = startCast(now / 1000, castSeconds);
     this.playAction('castHold');
     this.actionUntil = now + castSeconds * 1000; // hold the swell until the throw
@@ -820,7 +852,8 @@ export class GameScene extends Phaser.Scene {
 
   private updateBlastWave(now: number): void {
     if (!this.wave) return;
-    const { radiusPx, durationSeconds, damage } = TUNING.blastWave;
+    const { durationSeconds, damage } = TUNING.blastWave;
+    const radiusPx = this.talents.blastWaveRadiusPx; // Wide Wave
     const progress = Math.min(1, (now - this.wave.startedAt) / (durationSeconds * 1000));
     const radius = radiusPx * progress;
 
@@ -861,6 +894,32 @@ export class GameScene extends Phaser.Scene {
     if (now - (this.burnedAt.get(enemy) ?? -Infinity) < TUNING.talents.burningSkinIntervalSeconds * 1000) return;
     this.burnedAt.set(enemy, now);
     this.damageEnemy(enemy, damage);
+  }
+
+  /** Fire Trail: the dash drops patches of fire; enemies in them burn on a tick. */
+  private updateFireTrail(now: number): void {
+    const t = TUNING.fireTrail;
+    const sec = now / 1000;
+    if (this.talents.fireTrail && this.isDashing(now)) {
+      this.trail = addPatch(this.trail, this.player.x, this.player.y, sec, t.lifetimeSeconds);
+    }
+    this.trail = expirePatches(this.trail, sec);
+    this.trailGfx.clear();
+    if (this.trail.length === 0) return;
+
+    for (const p of this.trail) {
+      const life = Math.min(1, (p.until - sec) / 0.4); // fade out over the last 0.4 s
+      this.trailGfx.fillStyle(0xd0381a, 0.35 * life).fillCircle(p.x, p.y, t.radiusPx);
+      this.trailGfx.fillStyle(0xff8a1a, 0.35 * life).fillCircle(p.x, p.y, t.radiusPx * 0.6);
+      if (Math.random() < 0.25) this.fireTrail.emitParticleAt(p.x + Phaser.Math.Between(-12, 12), p.y + Phaser.Math.Between(-12, 12), 1);
+    }
+    for (const enemy of this.enemiesInRange(Infinity)) {
+      const body = enemy.body as Phaser.Physics.Arcade.Body;
+      if (!inTrail(this.trail, enemy.x, enemy.y, t.radiusPx, body.halfWidth)) continue;
+      if (now - (this.trailBurnedAt.get(enemy) ?? -Infinity) < t.tickSeconds * 1000) continue;
+      this.trailBurnedAt.set(enemy, now);
+      this.damageEnemy(enemy, t.damage);
+    }
   }
 
   /** Cauterize: a kill heals a little, at most once per cooldown. */

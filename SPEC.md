@@ -392,13 +392,17 @@ and Chain Blast. Their E key goes to Pyroblast.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
 - **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
   **16 damage [P]** every 0.5 s to monsters standing in it (bosses too).
-- **Fleet Foot:** +5% move speed per point [P]. The dash isn't changed.
+- **Fleet Foot:** +5% move speed per point [P]. The dash isn't changed. At 3 points (253) you
+  outrun imps (230), a late-tree reward that bends the "imps are faster than you" rule (§4.2).
 - **Steady Hands:** Pyroblast's cast time −0.2 s per point [P].
 - **Phoenix:** once per run, a hit that would kill you leaves you at **30% max HP [P]**, with a
   burst of fire and **2 s [P]** of being unhittable. The clock still ends the run as usual.
 - **Burning Skin:** a monster touching you takes 16 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
+
+All of these were built on 2026-12-17. The talent cards got shorter (56 px) so 8 rows fit above
+the buttons.
 
 **More talents:** the user has more ideas. Rows 5–8 have free slots for them.
 
@@ -539,8 +543,8 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 4 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave) and the 16 talents.
-  Ability talents (Pyroblast, Blast Wave) use the same icon as the ability, so there are 18 icons.
+  icon**: the 4 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave) and the 18 talents.
+  Ability talents (Pyroblast, Blast Wave) use the same icon as the ability, so there are 20 icons.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize).
   The Fireblast, Concussive Blast and Chain Blast icons go when those talents are removed (2026-12-17).

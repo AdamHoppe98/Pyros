@@ -821,6 +821,7 @@ export const ICON_NAMES = [
   'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
+  'rapid-fire', 'wide-wave', 'fire-trail', 'fleet-foot', 'steady-hands', 'phoenix',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -853,6 +854,38 @@ const GLYPH = {
   ],
   // A white-hot sun filling the frame: the Great Fireball grown huge.
   pyroblast: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.3, char: 'r' }, { radius: 4.4, char: 'F' }, { radius: 3.2, char: 'f' }, { radius: 1.8, char: 'w' }]),
+  // A thin ring out to the frame's edge: Blast Wave reaching further.
+  wideWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.4, char: 'F' }, { radius: 4.8, char: 'f' }, { radius: 4.2, char: 'k' }, { radius: 3.7, char: '.' }]),
+  // A boot with a small blue wing.
+  fleetFoot: [
+    '............',
+    '...kkkk.....',
+    '..kBBBk.kk..',
+    '..kBBBkkCCk.',
+    '..kBBBkCCk..',
+    '..kBBBkkk...',
+    '..kBBBBk....',
+    '..kBBBBBkk..',
+    '..kBBBBBBBk.',
+    '..kBBBBBBBk.',
+    '..kkkkkkkkk.',
+    '............',
+  ],
+  // A bird of fire with spread wings.
+  phoenix: [
+    '.....kk.....',
+    '....kffk....',
+    'k...kFFk...k',
+    'kFk.kFFk.kFk',
+    'kFFkkFFkkFFk',
+    '.kFFFrrFFFk.',
+    '..kFrrrrFk..',
+    '...kFrrFk...',
+    '....kFFk....',
+    '...kFkkFk...',
+    '..kFk..kFk..',
+    '..kk....kk..',
+  ],
   blastWave: circleGrid(12, [{ radius: 5.9, char: 'k' }, { radius: 5.2, char: 'r' }, { radius: 4.5, char: 'F' }, { radius: 3.6, char: 'f' }, { radius: 2.8, char: '.' }]),
   flameDash: [
     '............',
@@ -968,4 +1001,10 @@ export const ICONS: Record<IconName, PixelArt> = {
   'burning-skin': icon(GLYPH.burningSkin),
   overcharge: icon(GLYPH.greatFireball, BADGE.bolt),
   'quick-wave': icon(GLYPH.blastWave, BADGE.clock),
+  'rapid-fire': icon(GLYPH.flame, BADGE.clock),
+  'wide-wave': icon(GLYPH.wideWave),
+  'fire-trail': icon(GLYPH.flameDash, BADGE.flame),
+  'fleet-foot': icon(GLYPH.fleetFoot),
+  'steady-hands': icon(GLYPH.pyroblast, BADGE.clock),
+  phoenix: icon(GLYPH.phoenix),
 };

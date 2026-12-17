@@ -425,7 +425,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 - Talents that upgrade an ability show THAT ability's symbol plus a small 7x7 badge in the
   bottom-right corner, overlapping the frame: a white clock = shorter cooldown, a gold plus =
   more damage, a gold lightning bolt = double damage on the
-  first hit, a small flame = heals.
+  first hit, a small flame = heals (on the dash: leaves fire).
 - Same frame, background and lighting (top-left) on every icon, so they look like one set.
 ```
 
@@ -439,6 +439,12 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-bigger-bang` | Bigger Bang (Great Fireball damage) | The Great Fireball symbol with a gold plus badge. |
 | `icon-overcharge` | Overcharge (Great Fireball first hit ×2) | The Great Fireball symbol with a gold lightning-bolt badge. |
 | `icon-quick-wave` | Quick Wave (Blast Wave cooldown per enemy hit) | The Blast Wave ring with a white clock badge. |
+| `icon-rapid-fire` | Rapid Fire (auto-attack fires faster) | The tall single flame with a white clock badge. |
+| `icon-wide-wave` | Wide Wave (Blast Wave reaches further) | A thin ring of fire seen from above that reaches the very edge of the frame, with a dark middle. |
+| `icon-fire-trail` | Fire Trail (the dash leaves burning ground) | The Flame Dash arrow with a small flame badge. |
+| `icon-fleet-foot` | Fleet Foot (move speed) | A brown leather boot seen from the side with a small light-blue wing at the ankle. |
+| `icon-steady-hands` | Steady Hands (Pyroblast casts faster) | The Pyroblast sun with a white clock badge. |
+| `icon-phoenix` | Phoenix (once per run, survive a killing blow) | A bird made of fire with wings spread wide, facing the viewer: yellow head, orange wings, deep red body. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |
 | `icon-twin-flame` | Twin Flame (a second auto-attack shot) | Two identical small flames side by side. |
 | `icon-toughened` | Toughened (max HP) | A big red heart with a pink highlight at the top left. |

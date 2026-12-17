@@ -7,9 +7,11 @@ export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'cauterize'
-  | 'burningSkin'
-  | 'overcharge'
-  | 'pyroblast';
+  | 'rapidFire' | 'wideWave' | 'burningSkin'
+  | 'overcharge' | 'fireTrail'
+  | 'pyroblast' | 'fleetFoot'
+  | 'steadyHands'
+  | 'phoenix';
 
 export interface TalentDef {
   id: TalentId;
@@ -48,14 +50,29 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 3,
     description: `A kill heals ${T.cauterizeHealPerPoint} HP per point, at most once every ${T.cauterizeCooldownSeconds} s.` },
 
+  { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
+    description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },
+  { id: 'wideWave', icon: 'wide-wave', name: 'Wide Wave', row: 3, col: 1, maxPoints: 3,
+    description: `Blast Wave reaches +${T.wideWaveRadiusPerPoint} px per point.` },
   { id: 'burningSkin', icon: 'burning-skin', name: 'Burning Skin', row: 3, col: 2, maxPoints: 3,
     description: `Monsters touching you take ${T.burningSkinDamagePerPoint} damage per point, every ${T.burningSkinIntervalSeconds} s.` },
 
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
 
+  { id: 'fireTrail', icon: 'fire-trail', name: 'Fire Trail', row: 4, col: 1, maxPoints: 1,
+    description: `Flame Dash leaves a trail of fire for ${TUNING.fireTrail.lifetimeSeconds} s: ${TUNING.fireTrail.damage} damage every ${TUNING.fireTrail.tickSeconds} s to enemies in it.` },
+
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
+  { id: 'fleetFoot', icon: 'fleet-foot', name: 'Fleet Foot', row: 5, col: 1, maxPoints: 3,
+    description: `+${pct(T.fleetFootSpeedPerPoint)} move speed per point.` },
+
+  { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
+    description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },
+
+  { id: 'phoenix', icon: 'phoenix', name: 'Phoenix', row: 7, col: 0, maxPoints: 1,
+    description: `Once per run, a killing blow leaves you at ${pct(TUNING.phoenix.hpFraction)} HP instead, unhittable for ${TUNING.phoenix.invulnerableSeconds} s.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

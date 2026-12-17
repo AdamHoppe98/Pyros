@@ -10,7 +10,8 @@ import { addBackdrop } from './ui/Backdrop';
 import { drawPanel } from './ui/Panel';
 import { COLOR, FILL, textStyle } from './ui/theme';
 
-const CARD = { w: 296, h: 68, gapX: 16, gapY: 10, top: 104 };
+// Compact enough for 8 rows above the buttons (SPEC.md §6.2).
+const CARD = { w: 296, h: 56, gapX: 16, gapY: 6, top: 92 };
 const LABEL_W = 150;
 const GRID_LEFT = (1280 - (LABEL_W + 3 * CARD.w + 2 * CARD.gapX)) / 2;
 /** Middle of the card area; each row's cards are centred on it (SPEC.md §6.2). */
@@ -94,7 +95,7 @@ export class TalentScene extends Phaser.Scene {
       const y = CARD.top + t.row * (CARD.h + CARD.gapY);
       const g = this.add.graphics();
       const icon = this.add.image(x + ICON_PAD + 24, y + CARD.h / 2, textureKeys.icon(t.icon));
-      const name = this.add.text(textCenterX(x), y + 24, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
+      const name = this.add.text(textCenterX(x), y + 19, t.maxPoints === 1 ? `★ ${t.name}` : t.name, textStyle(20)).setOrigin(0.5);
       const hit = this.add.zone(x, y, CARD.w, CARD.h).setOrigin(0).setInteractive({ useHandCursor: true });
       hit.on('pointerover', () => this.select(t));
       hit.on('pointerout', () => this.hideTip(t));
@@ -209,7 +210,7 @@ export class TalentScene extends Phaser.Scene {
     const pipsW = t.maxPoints * pip + (t.maxPoints - 1) * 8;
     for (let i = 0; i < t.maxPoints; i++) {
       const px = textCenterX(x) - pipsW / 2 + i * (pip + 8);
-      const py = y + 44;
+      const py = y + 36;
       g.fillStyle(FILL.outline).fillRect(px - 2, py - 2, pip + 4, pip + 4);
       g.fillStyle(i < pts ? (ability ? FILL.gold : 0xff8a1a) : 0x2a1e18).fillRect(px, py, pip, pip);
     }
