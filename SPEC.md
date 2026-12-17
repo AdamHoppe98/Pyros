@@ -15,7 +15,7 @@ boss fight: the first boss is there from the start, and the next one comes as so
 the last one dies. A countdown clock is your lifeline: it starts at 3:00, and the only
 way to get more time is to kill bosses. Kill the third boss and you win the run. Let the clock or your HP hit
 zero and you lose. XP from each run carries over. It raises your permanent level,
-and each level gives a talent point for the talent tree. That tree is the only way
+and each level gives a talent point for the talent tree (you start with 10). That tree is the only way
 your mage gets stronger.
 
 ## 2. Design pillars
@@ -143,8 +143,9 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 **Progression**
 - There are **3 maps**, played in order. **Winning a run on a map unlocks the next one**, at any
   level. Map 1 is open from the start.
-- On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. A line under
-  the menu says which win opens the next map. The choice is saved. The map name shows in the
+- On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. **The row
+  shows the map's number as "Level 1", "Level 2", "Level 3" to the right of its name**, so you can
+  tell which map comes first (user, 2026-12-17). A line under the menu says which win opens the next map. The choice is saved. The map name shows in the
   HUD and on the results screen, which also announces a newly unlocked map.
 - Test mode (`?test`) has every map unlocked. Its map choice is stored apart from the real save,
   and winning in test mode doesn't unlock real maps (its maxed talent build would make it free).
@@ -245,26 +246,37 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   - You start with two abilities:
     - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball (550 px range). It exists so a level-1 player can clear a path and win a run.
-  - Talent abilities: **Fireblast on E**, **Blast Wave on F** (§6.2). R stays free for later.
+  - Talent abilities: **Pyroclast on E**, **Blast Wave on F** (§6.2). R stays free for later.
+    (Fireblast, which was on E, was removed by the user on 2026-12-17.)
   - The keys above are the defaults; players can rebind them (§8, Controls).
   - Cooldowns are shown in a HUD bar.
   - **Out of range (2026-12-16, user's request):** an ability that needs a target is **greyed out
-    in the HUD while no enemy is within its range**: Great Fireball (550 px) and Fireblast (300 px).
+    in the HUD while no enemy is within its range**: Great Fireball and Pyroclast (550 px).
     Pressing it then does nothing and costs no cooldown. **[PROPOSAL]** Great Fireball no longer
     flies straight ahead with nothing in range, so grey always means "won't fire".
     Blast Wave and the dash never grey out.
 - **Casting (decided 2026-12-15):**
-  - **Global cooldown of 0.5 s** shared by Q, E and F, so cast animations never overlap. The
+  - **Global cooldown of 0.5 s** shared by Q, E and F (it starts when a spell is released, so
+    after Pyroclast's cast), so cast animations never overlap. The
     dash is not on it, so you can always dodge. The HUD dims the ready spell boxes during it; a spell that is still recharging keeps showing its own cooldown.
   - **Great Fireball (Q):** he pulls the flame to his chest, it swells, he throws it. The orb
     leaves on the throw, 0.15 s after the key press, aimed at that moment.
-  - **Fireblast (E):** the same throw, quickly (its last two frames). The blast stays instant.
+  - **Pyroclast (E):** the Great Fireball throw, slowed to fill the cast (pull back and swell
+    while casting, throw on release) **[P]**. The orb leaves when the cast finishes, aimed at that moment.
   - **Blast Wave (F):** he pushes both hands down, fire flares at his feet, then it bursts. The
     ring spawns 0.25 s after the key press, from where he stands then.
   - **Flame Dash (Space):** he leans forward, then dashes stretched out. The lean plays as the dash
     starts; there's no delay before the dash moves (a delay would make lethal charges unfair).
-  - Movement continues during casts. A cast or dash animation takes over from walk and idle
-    while it plays.
+  - Movement continues during casts, except spells with a **cast time** (below). A cast or dash
+    animation takes over from walk and idle while it plays.
+- **Cast time (new mechanic, user, 2026-12-17):** some spells need you to **stand still** while
+  they charge. Pyroclast is the first (1 s).
+  - A **cast bar** fills under the mage's HP bar while casting [P].
+  - **Moving cancels the cast.** So does dashing (the dash always works, so you can still dodge).
+    A cancelled cast costs **no cooldown** and doesn't start the global cooldown [P].
+  - Getting hit doesn't cancel it [P]. Other spells can't be cast during a cast [P].
+  - The target is picked when the cast finishes. If nothing is in range then, the cast fizzles
+    without costing the cooldown [P].
 - **Fireball effects (decided 2026-12-15)**, for the auto-attack fireball and the Great Fireball:
   - **Launch:** fireballs start at his flaming hand (the side he faces), with a short fire flash.
   - **Flight:** an animated flame pointing the way it flies, with a trail of fire and embers.
@@ -292,7 +304,8 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
 - You earn XP from monster kills, bosses and chests during a run: ghoul 2, imp 1, brute 8, chest 15, bosses 50 / 100 / 200.
 - XP is banked when the run ends: **100% on a win, 50% on a loss [PROPOSAL for the exact %]**.
 - The save stores only lifetime XP. Level and progress are calculated from it.
-- Max level is **30**. **1 talent point per level gained** (29 points at max level).
+- Max level is **30**. **You start with 10 talent points at level 1** (user, 2026-12-17), then
+  **1 more per level gained**: 39 points at max level.
 - Leveling is fast early and slower later. **[PROPOSAL]** XP needed for the next level = `round(50 × L^1.6)`:
 
   | Level | XP for next level |
@@ -316,9 +329,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   row 2 needs 3 points in row 1, row 3 needs 6 in rows 1–2, row 4 needs 9, row 5 needs 12
   (changed 2026-12-16 by the user; before, each row needed 3 points in the row right above it).
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
-- The tree holds **32 points** since Quick Wave was added (2026-12-16); level 30 gives 29. So at
-  max level you can't own the whole tree and have to leave 3 points out. Whether to raise the max
-  level instead is open (§14).
+- Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
+  2026-12-17 (was 5).
+- The tree holds **40 points**; level 30 gives 39 (10 at the start + 29). So at max level you
+  leave 1 point out. A level-1 player (10 points) can open rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
 - **Test mode** (`?test`) has its own talent build with enough points for the whole tree and
@@ -327,40 +341,61 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
   build exactly, also in test mode. It's stored apart from the real save (`pyros.testTalents`),
   so testing never changes your real talents.
 
-**The tree** (values marked [P] are proposals, open to change)
+**The tree** (reworked 2026-12-17; values marked [P] are proposals, open to change; **new** marks
+talents added in this rework, all of them [P] except Pyroclast, which the user suggested)
 
 | Row | Column 1 | Column 2 | Column 3 |
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
-| 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Fireblast** (1): new ability on **E** | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Concussive Blast** (3): Fireblast +10% damage per point | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
-| 4 | **Blast Wave** (1): new ability on **F** | **Chain Blast** (1): Fireblast also hits one more enemy | **Burning Skin** (3): monsters touching you take 10 damage per point |
-| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Quick Wave** [P name] (3): Blast Wave cooldown −2 s per point (15 → 9 s) | *(empty, filled later)* |
+| 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
+| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 10 damage per point |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | |
+| 6 | **Pyroclast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Fleet Foot** *new* (3): +5% move speed per point | |
+| 7 | **Steady Hands** *new* (3): Pyroclast casts 0.2 s faster per point (1 → 0.4 s) | | |
+| 8 | **Phoenix** *new* (1): once per run, rise from a killing blow | | |
+
+Points per row: 9, 7, 5, 9, 2, 4, 3, 1 = 40. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+the rows above.
+
+**Removed on 2026-12-17 (user):** Fireblast and the talents that only upgraded it, Concussive Blast
+and Chain Blast. Their E key goes to Pyroclast.
 
 **Abilities and effects in detail**
-- **Fireblast (E):** instant blast on one enemy within **300 px [P]**, no projectile to dodge.
-  **30 damage [P]**: kills imps and ghouls in one hit all run long (ghouls reach ~30 HP by boss 3).
-  Targets the boss first when it's in range, otherwise the nearest enemy. **5 s cooldown.**
-  An explosion effect shows the hit.
-  - *Chain Blast:* also hits the nearest *other* enemy within 300 px of you.
 - **Blast Wave (F):** a ring of fire spreads from you out to **180 px** over **0.4 s [P]**
   (shrunk from 300 by the user on 2026-12-15).
   It deals **40 damage [P]** to everything it passes, once each: kills imps and ghouls, hurts
   brutes and bosses. **15 s cooldown.**
+- **Quick Wave** (reworked by the user, 2026-12-17; was −2 s cooldown per point over 3 points):
+  every monster or boss the ring hits takes **1 s off Blast Wave's cooldown**, at most **10 s**
+  per wave. So a wave into a crowd is back in 5 s, a wave that hits one enemy in 14 s. The time
+  comes off the cooldown that wave started, as each enemy is hit.
+- **Pyroclast (E)** (user, 2026-12-17): a **1 s cast** (stand still, §5 Cast time), then a fireball
+  **5× the size and 5× the damage of the Great Fireball** (radius 80, 200 damage, before talents).
+  **15 s cooldown.** It flies like the Great Fireball [P]: aimed the same way (boss first,
+  550 px), through everything, hitting each enemy once, exploding big on its first hit.
+  Bigger Bang and Overcharge don't apply to it [P].
 - **Twin Flame:** every auto-attack also fires at the nearest enemy that isn't the main
   target. While a boss is in range the main shot still goes to the boss, so the second shot
   keeps the imps in check.
+- **Rapid Fire:** the auto-attack interval shrinks 8% per point: 0.6 → 0.47 s at 3 points [P].
 - **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
 - **Cauterize:** a kill heals 1 HP per point, up to max HP, **at most once per second**
   (nerfed 2026-12-16: it was too strong, since a Blast Wave into a crowd healed you for every kill).
-  So 3 points heal at most 3 HP a second, and only while you keep killing. This is the only
-  healing outside chests.
-- **Quick Wave:** Blast Wave's cooldown drops by 2 s per point, 15 → 9 s at 3 points (user, 2026-12-16).
+  So 3 points heal at most 3 HP a second, and only while you keep killing. Outside chests this
+  and Phoenix are the only healing.
+- **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
+- **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
+  **10 damage [P]** every 0.5 s to monsters standing in it (bosses too).
+- **Fleet Foot:** +5% move speed per point [P]. The dash isn't changed.
+- **Steady Hands:** Pyroclast's cast time −0.2 s per point [P].
+- **Phoenix:** once per run, a hit that would kill you leaves you at **30% max HP [P]**, with a
+  burst of fire and **2 s [P]** of being unhittable. The clock still ends the run as usual.
 - **Burning Skin:** a monster touching you takes 10 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
-**Not decided yet:** the last empty row-5 slot. We leave it empty until the tree has been played.
+**More talents:** the user has more ideas. Rows 5–8 have free slots for them.
 
 ## 7. Battlefield
 
@@ -373,7 +408,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** the tree as rows of cards, each row centred (§6.2). Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. **A talent's description shows as a tooltip** next to its card when the mouse hovers it (user, 2026-12-16, replacing the panel at the bottom). With the keyboard, the tooltip follows the selected card. It says what the talent does, its points, and why it's locked if it is. Saved on every change.
 3. **Controls screen** (new 2026-12-16, user's request): one row per action (move up, down, left,
-   right, Flame Dash, Great Fireball, Fireblast, Blast Wave) with its key. Pick a row, press a key
+   right, Flame Dash, Great Fireball, Pyroclast, Blast Wave) with its key. Pick a row, press a key
    to bind it. A key that's already used swaps with the other action, so no key does two things
    and no action is left unbound. Esc cancels a rebind and stays fixed for pause and back.
    "Reset to defaults" restores WASD, Space, Q, E, F. The arrow keys keep working for moving
@@ -410,23 +445,40 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 
 ## 9. Difficulty settings (start screen)
 
-Five steps each (Very low, Low, Normal, High, Very high), Normal by default:
-- Monster **amount**: monsters per spawn, ×0.5 to ×2 (above 1 they come in packs)
-- **Spawn frequency**: how often spawns happen, ×0.6 to ×1.6
-- Monster **HP**: ×0.5 to ×2. This also scales the **bosses**.
+**Rebased on 2026-12-17 (user):** what used to be **all three on Very high is the new Normal**.
+Runs get more crowded and tougher by default, and the player's damage goes up to match, so
+abilities hit harder and feel stronger.
+- The old Very high values (monster amount ×2, spawn frequency ×1.6, monster and boss HP ×2)
+  move into the base numbers in `TUNING`, so Normal is ×1 again.
+- **All player damage ×2 [P]** (auto-attack, Great Fireball, Blast Wave, Pyroclast, Burning
+  Skin, Fire Trail), so the one-shot rules still hold (Great Fireball kills a ghoul, Blast Wave
+  kills imps and ghouls). Damage numbers in §5 and §6.2 are the values before this ×2; they get
+  updated when the rebase is built. The user asked for the abilities to hit harder; whether the
+  auto-attack doubles too is to be checked in play [P].
+- Map scaling (§4.6) multiplies on top, as before.
 
-The values live in `TUNING.difficulty`. The save stores the step, not the value, so retuning doesn't break saves.
+Five steps each (Very low, Low, Normal, High, Very high), Normal by default, now around the new
+Normal **[P]**: ×0.5, ×0.75, ×1, ×1.25, ×1.5 for each setting:
+- Monster **amount**: monsters per spawn (above 1 they come in packs)
+- **Spawn frequency**: how often spawns happen
+- Monster **HP**: this also scales the **bosses**.
+
+The values live in `TUNING.difficulty`. The save stores the step, not the value, so retuning doesn't break saves
+(a saved Normal stays Normal, so it plays harder after the rebase; that's intended).
 
 Harder settings increase the XP you earn and easier settings reduce it, so
 players can't farm XP on easy mode. XP multiplier = (amount × frequency × HP) ^ 0.5,
-kept between ×0.25 and ×3: all Very high gives ×2.53, all Very low gives ×0.39. It
+kept between ×0.25 and ×3: all Very high gives ×1.84, all Very low gives ×0.35. It
 applies to the run's XP before the loss penalty. The multiplier is shown only on the
 difficulty screen itself, not in the start menu or on the results screen (user's choice,
-2026-12-15).
+2026-12-15). With about 3× the monsters on Normal, a run gives more monster XP than before (§14).
 
 ## 10. Save data
 
 - Stored in `localStorage`: lifetime XP, difficulty settings, spent talent points (save version 3), and from M5d the highest unlocked map and the chosen map (version 4), and from M6d the key bindings (version 5; older saves get the defaults). Best results come later.
+- **Version 6 (talent rework, 2026-12-17):** the migration **refunds all talents** (the tree changed
+  shape, so old builds may not fit) and renames the `fireblast` key binding to `pyroclast`,
+  keeping the key. The 10 starting points need no migration: points are worked out from the level.
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
@@ -476,10 +528,11 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 4 abilities (Flame Dash, Great Fireball, Fireblast, Blast Wave) and the 14 talents.
-  Ability talents (Fireblast, Blast Wave) use the same icon as the ability, so there are 16 icons.
+  icon**: the 4 abilities (Flame Dash, Great Fireball, Pyroclast, Blast Wave) and the 16 talents.
+  Ability talents (Pyroclast, Blast Wave) use the same icon as the ability, so there are 18 icons.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
-  (clock = cooldown, plus = damage, chain = Chain Blast, bolt = Overcharge, flame = Cauterize).
+  (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize).
+  The Fireblast, Concussive Blast and Chain Blast icons go when those talents are removed (2026-12-17).
 - **Where they show:** in the HUD each cooldown box shows its icon with the key in the bottom-right
   corner; the cooldown shade covers the icon and an out-of-range ability greys it. On the talent
   screen each card has its icon on the left, dimmed while its row is locked.
@@ -509,6 +562,7 @@ Each one ends with something you can play.
 | M6a | Interim art | Art system (`src/config/art.ts`), interim pixel sprites for everything, animations, ground details per map |
 | M6c | Screens | Living title screen, framed pixel panels, pixel font, clearer talent and difficulty screens, results with an animated XP bar |
 | M6d | Playtest round 1 (2026-12-16) | Boss-rush runs, greyed-out abilities, Cauterize nerf and Quick Wave, centred talent rows with tooltips, font chosen, Next map after a win, the menu mage casting, Orb Tide, boss looks from a kit and the pyros-content skill, icons (prompts and interim art), Controls screen with key binds |
+| M6e | Playtest round 2 (2026-12-17) | Map numbers on the start screen, difficulty rebased (old Very high = Normal, player damage ×2), 10 starting talent points, talent rework (Fireblast out, Quick Wave reworked, 8 rows, new talents), Pyroclast and the cast-time mechanic |
 | M6b | Real art | Packs picked by the user replace the interim sprites one at a time; the hero commissioned or found |
 | M7 | Audio and polish | Music, SFX, screen shake, hit effects |
 
@@ -520,8 +574,13 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 32 points, level 30 gives 29. Keep it as a choice
-   (leave 3 points out), or raise the max level?
+5. **Tree vs max level:** the tree holds 40 points, level 30 gives 39 (2026-12-17). Fine as is,
+   or should a maxed player own the whole tree?
+6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
+   player with 0 points. With 10 points and the difficulty rebase, the first run needs a new
+   balance pass.
+7. **XP after the rebase:** about 3× the monsters on Normal means more XP per run. Lower monster
+   XP, or keep it and let leveling speed up?
 
 ## 15. Out of scope (for now)
 
