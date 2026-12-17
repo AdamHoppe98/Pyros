@@ -14,6 +14,8 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
   bouncesLeft = 0;
   /** A Pyroblast orb (Living Bomb leaves lava where it first hits). */
   isPyroblast = false;
+  /** Where it last dropped lava (Living Bomb), or null before the first drop. */
+  lastDrop: { x: number; y: number } | null = null;
   private hasHit = false;
   private expiresAt = 0;
 
@@ -34,6 +36,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.firstHitMultiplier = 1;
     this.bouncesLeft = 0;
     this.isPyroblast = false;
+    this.lastDrop = null;
     this.hasHit = false;
     this.expiresAt = now + stats.lifetimeSeconds * 1000;
     this.setVelocity(Math.cos(angle) * stats.speed, Math.sin(angle) * stats.speed);

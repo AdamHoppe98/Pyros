@@ -358,7 +358,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | **Ember Field** *new* (1): the ground Blast Wave covered burns for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point | |
-| 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Living Bomb** *new* (1): Pyroblast leaves a pool of lava for 4 s | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
+| 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Living Bomb** *new* (1): Pyroblast leaves lava all along its path | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
 | 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | | |
 
 Points per row: 9, 7, 5, 9, 3, 4, 5, 1 = 43. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
@@ -409,8 +409,13 @@ and Chain Blast. Their E key goes to Pyroblast.
 - **Ricochet:** a fireball (auto-attack and Twin Flame) that **kills** its target flies on from
   there to the nearest other enemy within **300 px [P]**, with the same damage. 1 bounce per
   point; a bounce that kills can bounce again while bounces are left. Hitting without a kill ends it.
-- **Living Bomb:** Pyroblast leaves a **pool of lava** where it **first hits** [P] (where it
-  explodes), the size of the orb (radius **80 px**), for **4 s**, **16 damage [P]** every 0.5 s.
+- **Living Bomb** (changed by the user, 2026-12-17; first built as one pool where it first hit):
+  Pyroblast drops **circles of lava all along its path**, the first one right as it leaves his
+  hand, then one every **80 px [P]** of flight. Each is the size of the orb (radius **80 px**)
+  and burns for **2 s** on its own, **16 damage [P]** every 0.5 s.
+- **How burning ground looks:** each patch is one flat, see-through red-orange circle with
+  embers rising from it, fading out over its last 0.4 s. No brighter inner circle (removed by
+  the user, 2026-12-17).
 - **Twin Orbs:** Q throws **two** Great Fireballs: the first aimed as usual (boss first), the
   second at the nearest *other* enemy in range. With only one enemy in range, one orb flies [P].
   Bigger Bang and Overcharge apply to both.

@@ -975,7 +975,6 @@ export class GameScene extends Phaser.Scene {
     for (const p of this.ground) {
       const life = Math.min(1, (p.until - sec) / 0.4); // fade out over the last 0.4 s
       this.groundGfx.fillStyle(0xd0381a, 0.35 * life).fillCircle(p.x, p.y, p.radius);
-      this.groundGfx.fillStyle(0xff8a1a, 0.35 * life).fillCircle(p.x, p.y, p.radius * 0.6);
       // Embers in proportion to the patch's area.
       const embers = (p.radius / 22) ** 2 * 0.25;
       for (let i = 0; i < Math.floor(embers) + (Math.random() < embers % 1 ? 1 : 0); i++) {
@@ -1086,8 +1085,19 @@ export class GameScene extends Phaser.Scene {
   private emitTrails(): void {
     for (const f of this.fireballs.getChildren() as Projectile[]) if (f.active) this.fireTrail.emitParticleAt(f.x, f.y, 1);
     for (const g of this.greatFireballs.getChildren() as Projectile[]) {
-      if (g.active) this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
+      if (!g.active) continue;
+      this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
+      if (g.isPyroblast && this.talents.livingBomb) this.dropLava(g);
     }
+  }
+
+  /** Living Bomb: a circle of lava where Pyroblast is now, then one every `spacingPx` along its path. */
+  private dropLava(orb: Projectile): void {
+    const lava = TUNING.livingBomb;
+    const last = orb.lastDrop;
+    if (last && Phaser.Math.Distance.Between(last.x, last.y, orb.x, orb.y) < lava.spacingPx) return;
+    orb.lastDrop = { x: orb.x, y: orb.y };
+    this.addGround(orb.x, orb.y, lava.radiusPx, lava.damage, lava.lifetimeSeconds);
   }
 
   /**
@@ -1105,11 +1115,6 @@ export class GameScene extends Phaser.Scene {
     this.playOnce(Tex.GreatExplosion, x, y, size);
     this.sparks.explode(Math.round(24 * size), x, y);
     this.cameras.main.shake(150 * Math.sqrt(size), 0.006 * Math.sqrt(size));
-    // Living Bomb: Pyroblast leaves a pool of lava where it explodes.
-    if (orb.isPyroblast && this.talents.livingBomb) {
-      const lava = TUNING.livingBomb;
-      this.addGround(x, y, lava.radiusPx, lava.damage, lava.lifetimeSeconds);
-    }
   }
 
   /** A fireball hits: an animated burst and a spray of sparks. */

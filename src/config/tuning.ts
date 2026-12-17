@@ -145,8 +145,11 @@ export const TUNING = {
   fireTrail: { lifetimeSeconds: 2, damage: 16, radiusPx: 22 },
   /** Ember Field talent: the ground Blast Wave covered burns (its radius is the wave's reach). */
   emberField: { lifetimeSeconds: 2, damage: 16 },
-  /** Living Bomb talent: lava where Pyroblast first hits, the size of the orb (16 × 5). */
-  livingBomb: { lifetimeSeconds: 4, damage: 16, radiusPx: 80 },
+  /**
+   * Living Bomb talent: Pyroblast drops circles of lava all along its path, one every `spacingPx`
+   * from the moment it leaves his hand, each the size of the orb (16 × 5) and burning for 2 s.
+   */
+  livingBomb: { lifetimeSeconds: 2, damage: 16, radiusPx: 80, spacingPx: 80 },
   /** Ricochet talent: a killing fireball flies on to the nearest other enemy this close. */
   ricochet: { rangePx: 300 },
   /** Talent ability on R: falls on the thickest crowd in range, then the ground burns. */

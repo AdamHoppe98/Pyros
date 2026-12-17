@@ -73,7 +73,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
     description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },
   { id: 'livingBomb', icon: 'living-bomb', name: 'Living Bomb', row: 6, col: 1, maxPoints: 1,
-    description: `Pyroblast leaves a pool of lava where it first hits: ${TUNING.livingBomb.damage} damage every ${TUNING.burningGround.tickSeconds} s for ${TUNING.livingBomb.lifetimeSeconds} s.` },
+    description: `Pyroblast leaves lava all along its path, each patch burning for ${TUNING.livingBomb.lifetimeSeconds} s: ${TUNING.livingBomb.damage} damage every ${TUNING.burningGround.tickSeconds} s.` },
   { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
