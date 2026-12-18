@@ -122,7 +122,8 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 - Give **HP + shield + XP** when you walk into them.
 - Easy to spot (2026-12-16): drawn at 48 px with a pulsing gold glow and a gold ring that keeps
   pinging outward.
-- A chest gives **+30 HP** (up to max), **+30 shield** and **+15 XP**.
+- A chest gives **+25 HP** (up to max), **+25 shield** and **+15 XP** (was +30 / +30; nerfed by the
+  user on 2026-12-18, chests felt too strong).
 - The first chest appears at **0:15**, then **one every 30 s**, 500–1100 px away from you so you
   have to go and get it, **at most 4** on the map (doubled on 2026-12-16 at the user's request,
   since Cauterize was nerfed; was 0:30, every 60 s, at most 3). A gold arrow points to each one that's off-screen. It sits
@@ -187,7 +188,7 @@ unlocks it.
   (8 damage) every 2.5 s. 25 HP, normal speed. It's the ranged monster the spec planned "for later":
   it punishes standing still.
 - **Bloater** (map 3+) [P]: slow, 80 HP. When it dies it **bursts** after a short red warning
-  ring (0.5 s), dealing 20 damage within 90 px, to you only. Kill it from range, or step away.
+  ring (0.5 s), dealing **40** damage within 90 px, to you only (doubled from 20 on 2026-12-18). Kill it from range, or step away.
 - **Shardling** (map 4+) [P]: a slow ice golem, 90 HP, hits for 15, comes in pairs. When it dies it
   **shatters into 3 Shards**: small, quick ice splinters (10 HP, one fireball before map scaling; speed 200, a bit
   slower than you; hit for 4). Shards never spawn on their own. Killing a crowd of Shardlings
@@ -199,21 +200,21 @@ unlocks it.
 | | Map 1 (today) | Map 2 [P] | Map 3 [P] | Map 4 [P] |
 |---|---|---|---|---|
 | Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row (40 damage, not lethal), then **Shatter Lines** |
-| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 25 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% |
-| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 30 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 50 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 60 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% |
 
 Map 4's bosses [P]: the Rime Hound is the `beast` in ice blue with white claws and pale blue
 eyes; the Frost Witch the `caster` in white with a pale blue glow; the Frozen King the `king` in
 blue-black with pale blue trim and a new **`iceCrown`** extra (jagged ice spikes). Base HP 1500 /
 2400 / 3200 and XP 160 / 320 / 640, a step above the same slot on map 3.
 
-- **Shatter Lines** (new attack, map 4, 2026-12-17) [P]: after the boss's windup, **4 long
-  parallel lines** cross the ground around you at a random angle, one of them right through you.
+- **Shatter Lines** (new attack, map 4, 2026-12-17) [P]: after the boss's windup, **8 long
+  parallel lines** (4 until 2026-12-18; the Frozen King has 9) cross the ground around you at a random angle, one of them right through you.
   Each is 44 px wide and 1800 px long, **150 px apart** centre to centre, so the safe gaps
   between them are about 106 px (more than three times your width, like the Orb Tide's gaps).
   They're drawn like Eruption circles: a faint red band with a red edge, and an orange core that
   widens from the middle line to the edges over **1.2 s**. Then they burst into ice spikes and hit
-  you for **25** if any part of you is on a line. Step into a gap, or dash. Bosses can change the
+  you for **50** (25 until 2026-12-18) if any part of you is on a line. Step into a gap, or dash. Bosses can change the
   count, gap, width, length, timing and damage.
 - **Enrage** (new kit piece, 2026-12-17) [P]: a boss can have `enrage: { belowHpFraction,
   attackEverySeconds }`. Once its HP drops below that share it attacks more often for the rest of
@@ -226,9 +227,14 @@ blue-black with pale blue trim and a new **`iceCrown`** extra (jagged ice spikes
   (where a straight dash back lands you), and the rest scattered within about 260 px. Standing
   still, "ahead" is the way you last faced. Safe ground is to the side, so you have to think
   about movement and the dash (requested 2026-12-15). Each circle has a small orange circle in the middle that grows to the edge (1.2 s); then
-  it detonates and hits you for 20 if you're in it. Dashing still dodges. Default 5 circles of
+  it detonates and hits you for **40** (20 until 2026-12-18) if you're in it. Dashing still dodges. Default 5 circles of
   70 px; bosses can change count, size, timing and damage. Map 2's second and last boss have it,
   and on map 3 the Sorcerer and the Pyre King (the Juggernaut stays charge-only).
+- **Boss hits punish (user, 2026-12-18):** "these should all feel punishing to be hit by." Volley and
+  nova projectiles, Orb Tide orbs, Shatter Lines, Eruption and the Bloater burst all deal **double**
+  what they used to: projectiles and orbs 30 (was 15), Eruption 40 by default (Sorcerer 50, Pyre
+  King and Frozen King 60), Shatter Lines 50, Bloater burst 40. Contact and charge damage are
+  unchanged.
 - The **Bloater burst** uses the same danger circle (growing middle, then boom), so "a circle
   with a growing middle" always means "get out".
 - Every boss keeps the rule that each attack is telegraphed and dodgeable. To remix them,
@@ -245,7 +251,7 @@ blue-black with pale blue trim and a new **`iceCrown`** extra (jagged ice spikes
   - **2 rows**, 140 px apart. In each row an orb every **120 px** (orb about 24 px across, so the gaps
     are about 96 px, three times your width; widened from 56 px by the user on 2026-12-16). The second row is shifted by half
     a step, so you can't just walk straight through both: you weave.
-  - Each orb hits for **15** and then is gone (it doesn't hit twice).
+  - Each orb hits for **30** (15 until 2026-12-18) and then is gone (it doesn't hit twice).
   - **[P] Who uses it:** The Caster (map 1, 1 row), The Storm Caller (map 2, 2 rows), The Sorcerer
     and The Pyre King (map 3, 3 rows), once in each of their attack cycles.
   - If the boss dies during the warning, the tide still comes. The orbs are pooled like every projectile (a 2-row tide across

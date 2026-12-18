@@ -73,15 +73,17 @@ export const TUNING = {
   bloater: {
     burstDelaySeconds: 0.5,
     burstRadiusPx: 90,
-    burstDamage: 20,
+    /** Doubled from 20 (user, 2026-12-18): it should punish. */
+    burstDamage: 40,
   },
   chests: {
     /** Twice as often since Cauterize was nerfed (user, 2026-12-16; was 0:30, then every 60 s, at most 3). */
     firstAtSeconds: 15,
     intervalSeconds: 30,
     maxOnMap: 4,
-    heal: 30,
-    shield: 30,
+    /** 30 → 25 (user, 2026-12-18): chests felt too strong. */
+    heal: 25,
+    shield: 25,
     xp: 15,
     /** Spawn far enough away that you have to go and get it. */
     minDistance: 500,
@@ -94,13 +96,14 @@ export const TUNING = {
     recoverSeconds: 0.7,
     volley: { count: 5, spreadRadians: 0.9 },
     nova: { count: 14 },
-    projectile: { speed: 260, damage: 15, radius: 7, lifetimeSeconds: 4 },
+    /** Boss hit damage below doubled (user, 2026-12-18): getting hit should punish. */
+    projectile: { speed: 260, damage: 30, radius: 7, lifetimeSeconds: 4 },
     /** Eruption: circles around the player that detonate when their middle has grown to the edge. */
-    zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 20, spreadPx: 260, aheadPx: 220, behindPx: 150 },
+    zones: { count: 5, radiusPx: 70, growSeconds: 1.2, damage: 40, spreadPx: 260, aheadPx: 220, behindPx: 150 },
     /** Shatter Lines: parallel lines through the player; safe gaps of gapPx − widthPx (106 px). */
-    lines: { count: 4, gapPx: 150, widthPx: 44, lengthPx: 1800, growSeconds: 1.2, damage: 25 },
+    lines: { count: 8, gapPx: 150, widthPx: 44, lengthPx: 1800, growSeconds: 1.2, damage: 50 },
     /** Orb Tide: rows of orbs across the whole map from one side; gaps of spacing − 2 × radius (96 px). */
-    tide: { rows: 2, rowGapPx: 140, spacingPx: 120, speed: 150, damage: 15, warningSeconds: 1.2, orbRadius: 12 },
+    tide: { rows: 2, rowGapPx: 140, spacingPx: 120, speed: 150, damage: 30, warningSeconds: 1.2, orbRadius: 12 },
   },
   spawning: {
     /** Old Very high spawn frequency (×1.6) folded in: was 1.4 → 1.1 s. */

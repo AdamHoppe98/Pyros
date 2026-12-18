@@ -28,15 +28,29 @@ export function addBackdrop(scene: Phaser.Scene, mapIndex: number, opts: { dim?:
     })
     .setDepth(-8);
 
-  // Darken everything a little, and the edges more (a cheap vignette).
-  const shade = scene.add.graphics().setDepth(-7);
-  shade.fillStyle(0x000000, opts.dim ?? 0.35).fillRect(0, 0, width, height);
-  for (let i = 0; i < 6; i++) {
-    const inset = i * 14;
-    shade.fillStyle(0x000000, 0.07);
-    shade.fillRect(0, 0, width, 90 - inset);
-    shade.fillRect(0, height - 90 + inset, width, 90 - inset);
-    shade.fillRect(0, 0, 120 - inset, height);
-    shade.fillRect(width - 120 + inset, 0, 120 - inset, height);
-  }
+  // Darken everything a little, and the edges more. The vignette is one smooth gradient: stacked
+  // rectangles showed as bands and dark corner squares on the pale ice ground of map 4.
+  scene.add.rectangle(0, 0, width, height, 0x000000, opts.dim ?? 0.35).setOrigin(0).setDepth(-7);
+  scene.add.image(0, 0, vignetteTexture(scene, width, height)).setOrigin(0).setDepth(-7);
+}
+
+const VIGNETTE_KEY = 'backdrop-vignette';
+
+/** A screen-sized texture, clear in the middle and darker towards the edges (an ellipse). */
+function vignetteTexture(scene: Phaser.Scene, width: number, height: number): string {
+  if (scene.textures.exists(VIGNETTE_KEY)) return VIGNETTE_KEY;
+  const texture = scene.textures.createCanvas(VIGNETTE_KEY, width, height);
+  if (!texture) return VIGNETTE_KEY;
+  const ctx = texture.context;
+  // Draw in a unit space stretched to the screen, so the circle becomes an ellipse; 1 is a side's middle.
+  ctx.setTransform(width / 2, 0, 0, height / 2, width / 2, height / 2);
+  const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.SQRT2);
+  gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  gradient.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+  gradient.addColorStop(1 / Math.SQRT2, 'rgba(0, 0, 0, 0.3)');
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(-1, -1, 2, 2);
+  texture.refresh();
+  return VIGNETTE_KEY;
 }
