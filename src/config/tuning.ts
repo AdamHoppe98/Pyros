@@ -143,9 +143,10 @@ export const TUNING = {
     flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
+    /** Every monster kill heals this per point; no cooldown since 2026-12-20 (user). */
     cauterizeHealPerPoint: 1,
-    /** Cauterize heals at most this often, so one Blast Wave into a crowd isn't a full heal. */
-    cauterizeCooldownSeconds: 1,
+    /** A boss kill heals this much instead, with any point in Cauterize (user, 2026-12-20). */
+    cauterizeBossHeal: 50,
     burningSkinDamagePerPoint: 16,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,

@@ -94,7 +94,6 @@ export class GameScene extends Phaser.Scene {
   private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
   private lastBlastWaveAt = 0;
-  private lastCauterizeAt = 0;
   /** The Blast Wave ring while it's spreading: where it started, who it has hit, and its sprite. */
   private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
@@ -150,7 +149,6 @@ export class GameScene extends Phaser.Scene {
     this.moving = false;
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
-    this.lastCauterizeAt = -Infinity;
     this.wave = null;
     this.burnedAt = new WeakMap();
     this.touchedAt = new WeakMap();
@@ -588,7 +586,7 @@ export class GameScene extends Phaser.Scene {
       }
       this.kills++;
       this.runXp += monster.xp;
-      this.healOnKill();
+      this.healOnKill(this.talents.cauterizeHealPerKill);
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
@@ -681,7 +679,7 @@ export class GameScene extends Phaser.Scene {
       this.telegraphs.clear();
       this.run = bossKilled(this.run);
       this.runXp += boss.def.xp;
-      this.healOnKill();
+      this.healOnKill(this.talents.cauterizeBossHeal);
       this.spawnChest(boss.x, boss.y);
       this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
       if (this.run.outcome === 'running') {
@@ -1075,13 +1073,10 @@ export class GameScene extends Phaser.Scene {
     this.ground = addPatch(this.ground, { x, y, radius, damage, until: this.time.now / 1000 + lifetimeSeconds });
   }
 
-  /** Cauterize: a kill heals a little, at most once per cooldown. */
-  private healOnKill(): void {
-    const now = this.time.now;
-    if (this.talents.cauterizeHealPerKill <= 0) return;
-    if (!isReady(now / 1000, this.lastCauterizeAt / 1000, TUNING.talents.cauterizeCooldownSeconds)) return;
-    this.lastCauterizeAt = now;
-    this.vitals = healBy(this.vitals, this.talents.cauterizeHealPerKill);
+  /** Cauterize: every kill heals a little (no cooldown), a boss kill heals a lot. */
+  private healOnKill(amount: number): void {
+    if (amount <= 0) return;
+    this.vitals = healBy(this.vitals, amount);
   }
 
   private damageEnemy(enemy: Phaser.Physics.Arcade.Sprite, amount: number): void {

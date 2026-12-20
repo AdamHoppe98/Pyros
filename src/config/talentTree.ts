@@ -48,7 +48,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
   { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 3,
-    description: `A kill heals ${T.cauterizeHealPerPoint} HP per point, at most once every ${T.cauterizeCooldownSeconds} s.` },
+    description: `A kill heals ${T.cauterizeHealPerPoint} HP per point. A boss kill heals ${T.cauterizeBossHeal} HP.` },
 
   { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },

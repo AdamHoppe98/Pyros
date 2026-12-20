@@ -344,7 +344,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst). A sheet with fewer frames still works: missing
   animations show the idle frame.
-- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal on a kill, at most once a second, §6.2).
+- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal on every kill, 50 HP on a boss kill, §6.2).
 - **Pause:** Esc (fixed, not rebindable).
 
 ## 6. Progression (persistent, across runs)
@@ -399,7 +399,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point, at most once a second |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point; a boss kill heals 50 HP |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | **Ember Field** *new* (1): the ground Blast Wave covered burns for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point | |
@@ -434,10 +434,10 @@ and Chain Blast. Their E key goes to Pyroblast.
   keeps the imps in check.
 - **Rapid Fire:** the auto-attack interval shrinks 8% per point: 0.6 → 0.47 s at 3 points [P].
 - **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
-- **Cauterize:** a kill heals 1 HP per point, up to max HP, **at most once per second**
-  (nerfed 2026-12-16: it was too strong, since a Blast Wave into a crowd healed you for every kill).
-  So 3 points heal at most 3 HP a second, and only while you keep killing. This is the only
-  healing outside chests.
+- **Cauterize:** every monster kill heals 1 HP per point, up to max HP, with **no cooldown**. A
+  **boss kill heals 50 HP**, the same at 1, 2 or 3 points (user, 2026-12-20: the 1 s cooldown is
+  removed and the boss heal added; the cooldown came from a 2026-12-16 nerf, when a Blast Wave
+  into a crowd healed for every kill). This is the only healing outside chests.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
 - **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
   **16 damage [P]** every 0.5 s to monsters standing in it (bosses too).

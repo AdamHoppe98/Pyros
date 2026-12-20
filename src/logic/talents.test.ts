@@ -152,6 +152,7 @@ describe('talentEffects', () => {
     expect(e.quickWave).toBe(false);
     expect(e.twinFlame).toBe(false);
     expect(e.cauterizeHealPerKill).toBe(0);
+    expect(e.cauterizeBossHeal).toBe(0);
     expect(e.burningSkinDamage).toBe(0);
     expect(e.dashShield).toBe(0);
   });
@@ -165,6 +166,11 @@ describe('talentEffects', () => {
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
     expect(e.cauterizeHealPerKill).toBe(2);
     expect(e.burningSkinDamage).toBe(48);
+  });
+
+  it('heals a flat 50 on a boss kill with any point in Cauterize (user, 2026-12-20)', () => {
+    expect(talentEffects({ cauterize: 1 }).cauterizeBossHeal).toBe(50);
+    expect(talentEffects({ cauterize: 3 }).cauterizeBossHeal).toBe(50);
   });
 
   it('applies the talents added on 2026-12-17', () => {

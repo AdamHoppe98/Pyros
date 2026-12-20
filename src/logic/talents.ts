@@ -108,6 +108,8 @@ export interface TalentEffects {
   twinOrbs: boolean;
   meteor: boolean;
   cauterizeHealPerKill: number;
+  /** What a boss kill heals (0 without Cauterize). */
+  cauterizeBossHeal: number;
   burningSkinDamage: number;
 }
 
@@ -136,6 +138,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     twinOrbs: p('twinOrbs') > 0,
     meteor: p('meteor') > 0,
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
+    cauterizeBossHeal: p('cauterize') > 0 ? t.cauterizeBossHeal : 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
   };
 }
