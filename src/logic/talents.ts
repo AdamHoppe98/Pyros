@@ -3,7 +3,8 @@ import { TUNING } from '../config/tuning';
 
 // Talent tree rules (SPEC.md §6.2): a few points to start with, then one per level after 1. A row opens when the rows
 // above it hold 3 points per row in total (3 for row 2, 6 for row 3, …), split any way.
-// Refunds may never leave points in a locked row.
+// Some talents also need another talent first (Fire Ward needs Pyroblast).
+// Refunds may never leave points in a locked row or in a talent whose requirement is gone.
 
 export type TalentPoints = Partial<Record<TalentId, number>>;
 
@@ -35,15 +36,22 @@ export function isRowUnlocked(points: TalentPoints, row: number): boolean {
   return isRowUnlocked(points, row - 1) && pointsAbove(points, row) >= pointsToUnlockRow(row);
 }
 
-/** Every talent with points sits in an open row. */
+/** A talent can take points: its row is open and the talent it needs (if any) has a point. */
+export function isTalentOpen(points: TalentPoints, id: TalentId): boolean {
+  const def = BY_ID.get(id);
+  if (!def) return false;
+  return isRowUnlocked(points, def.row) && (!def.requires || (points[def.requires] ?? 0) > 0);
+}
+
+/** Every talent with points is open. */
 function isValid(points: TalentPoints): boolean {
-  return TALENTS.every((t) => !(points[t.id] ?? 0) || isRowUnlocked(points, t.row));
+  return TALENTS.every((t) => !(points[t.id] ?? 0) || isTalentOpen(points, t.id));
 }
 
 export function canSpend(level: number, points: TalentPoints, id: TalentId): boolean {
   const def = BY_ID.get(id);
   if (!def) return false;
-  return pointsAvailable(level, points) > 0 && (points[id] ?? 0) < def.maxPoints && isRowUnlocked(points, def.row);
+  return pointsAvailable(level, points) > 0 && (points[id] ?? 0) < def.maxPoints && isTalentOpen(points, id);
 }
 
 export function spend(level: number, points: TalentPoints, id: TalentId): TalentPoints {
@@ -66,16 +74,17 @@ function withOneLess(points: TalentPoints, id: TalentId): TalentPoints {
 }
 
 /**
- * Cleans talents read from a save: drops unknown talents and bad values, and starts
- * over if the result spends more than the level allows or leaves points in a locked row.
+ * Cleans talents read from a save: drops unknown talents and bad values, lowers a talent to its
+ * max (a talent can get smaller, like Cauterize going from 3 points to 1), and starts over if the
+ * result spends more than the level allows or leaves points in a locked talent.
  */
 export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
   if (typeof raw !== 'object' || raw === null) return {};
   const points: TalentPoints = {};
   for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
     const def = BY_ID.get(id);
-    if (!def || !Number.isInteger(value) || (value as number) <= 0 || (value as number) > def.maxPoints) continue;
-    points[def.id] = value as number;
+    if (!def || !Number.isInteger(value) || (value as number) <= 0) continue;
+    points[def.id] = Math.min(value as number, def.maxPoints);
   }
   if (pointsAvailable(level, points) < 0 || !isValid(points)) return {};
   return points;
@@ -139,7 +148,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     livingBomb: p('livingBomb') > 0,
     twinOrbs: p('twinOrbs') > 0,
     meteor: p('meteor') > 0,
-    cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
+    cauterizeHealPerKill: p('cauterize') > 0 ? t.cauterizeHealPerKill : 0,
     cauterizeBossHeal: p('cauterize') > 0 ? t.cauterizeBossHeal : 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
     fireWard: p('fireWard') > 0,

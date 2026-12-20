@@ -143,8 +143,8 @@ export const TUNING = {
     flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
-    /** Every monster kill heals this per point; no cooldown since 2026-12-20 (user). */
-    cauterizeHealPerPoint: 1,
+    /** Every monster kill heals this; no cooldown, and 1 point instead of 3, since 2026-12-20 (user). */
+    cauterizeHealPerKill: 1,
     /** A boss kill heals this much instead, with any point in Cauterize (user, 2026-12-20). */
     cauterizeBossHeal: 50,
     burningSkinDamagePerPoint: 16,

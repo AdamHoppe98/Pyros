@@ -4,7 +4,7 @@ import { TALENTS, TALENT_ROWS, type TalentDef } from '../config/talentTree';
 import { TEST_MODE } from '../config/testMode';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, maxAllTalents, TEST_BUILD_LEVEL, writeSave, writeTestTalents, type SaveData } from '../logic/save';
-import { canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsToUnlockRow, refund, spend } from '../logic/talents';
+import { canRefund, canSpend, isRowUnlocked, isTalentOpen, pointsAvailable, pointsToUnlockRow, refund, spend } from '../logic/talents';
 import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
 import { drawPanel } from './ui/Panel';
@@ -189,7 +189,7 @@ export class TalentScene extends Phaser.Scene {
       label.setColor(open ? COLOR.text : COLOR.dim);
     });
 
-    for (const t of TALENTS) this.drawCard(t, talents[t.id] ?? 0, isRowUnlocked(talents, t.row));
+    for (const t of TALENTS) this.drawCard(t, talents[t.id] ?? 0, isTalentOpen(talents, t.id));
     this.drawTip(free);
   }
 
@@ -231,9 +231,13 @@ export class TalentScene extends Phaser.Scene {
     this.tipBody.setText(t.description);
 
     let hint: string;
+    // A talent below that needs this one (Fire Ward needs Pyroblast) keeps its point.
+    const neededBy = TALENTS.find((d) => d.requires === t.id && (talents[d.id] ?? 0) > 0);
+    const keptBy = neededBy ? `${neededBy.name} needs it` : 'rows below need it';
     if (!isRowUnlocked(talents, t.row)) hint = `Locked: needs ${pointsToUnlockRow(t.row)} points in the rows above`;
+    else if (!isTalentOpen(talents, t.id)) hint = `Locked: needs ${TALENTS.find((d) => d.id === t.requires)?.name ?? t.requires}`;
     else if (canSpend(this.level, talents, t.id)) hint = canRefund(talents, t.id) ? 'Click: add   Right-click: remove' : 'Click / Enter: add a point';
-    else if (pts >= t.maxPoints) hint = canRefund(talents, t.id) ? 'Maxed   Right-click: remove' : 'Maxed   (rows below need it)';
+    else if (pts >= t.maxPoints) hint = canRefund(talents, t.id) ? 'Maxed   Right-click: remove' : `Maxed   (${keptBy})`;
     else if (free === 0) hint = canRefund(talents, t.id) ? 'No points left   Right-click: remove' : 'No points left: level up for more';
     else hint = 'Rows below need these points';
     this.tipHint.setText(hint);

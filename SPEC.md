@@ -378,11 +378,17 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - A row unlocks when the **rows above it hold 3 points per row in total**, split any way:
   row 2 needs 3 points in row 1, row 3 needs 6 in rows 1–2, row 4 needs 9, row 5 needs 12
   (changed 2026-12-16 by the user; before, each row needed 3 points in the row right above it).
+- A talent can also **need another talent** first, on top of its row lock: **Fire Ward needs
+  Pyroblast** (user, 2026-12-20). It stays locked until Pyroblast has its point, and Pyroblast
+  can't be refunded while Fire Ward has its point.
+- A save that holds more points in a talent than it now allows (Cauterize had 3, now 1) keeps
+  the talent at its new max; the extra points come back to spend.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **44 points** (43 since the second batch, 2026-12-17; 44 with Fire Ward,
-  2026-12-20); level 30 gives 39 (10 at the start + 29). So at max level you leave 5 points out. A level-1 player (10 points) can open
+- The tree holds **42 points** (43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+  Cauterize going to 1 point, 2026-12-20); level 30 gives 39 (10 at the start + 29). So at max
+  level you leave 3 points out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -399,14 +405,14 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (3): a kill heals 1 HP per point; a boss kill heals 50 HP |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (1, was 3 until 2026-12-20): a kill heals 1 HP; a boss kill heals 50 HP |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | **Ember Field** *new* (1): the ground Blast Wave covered burns for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point | |
 | 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Living Bomb** *new* (1): Pyroblast leaves lava all along its path | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
-| 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | **Fire Ward** (1): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | |
+| 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | |
 
-Points per row: 9, 7, 5, 9, 3, 4, 5, 2 = 44. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 3, 9, 3, 4, 5, 2 = 42. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
@@ -434,10 +440,11 @@ and Chain Blast. Their E key goes to Pyroblast.
   keeps the imps in check.
 - **Rapid Fire:** the auto-attack interval shrinks 8% per point: 0.6 → 0.47 s at 3 points [P].
 - **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
-- **Cauterize:** every monster kill heals 1 HP per point, up to max HP, with **no cooldown**. A
-  **boss kill heals 50 HP**, the same at 1, 2 or 3 points (user, 2026-12-20: the 1 s cooldown is
-  removed and the boss heal added; the cooldown came from a 2026-12-16 nerf, when a Blast Wave
-  into a crowd healed for every kill). This is the only healing outside chests.
+- **Cauterize** (1 point): every monster kill heals **1 HP**, up to max HP, with **no cooldown**.
+  A **boss kill heals 50 HP** (user, 2026-12-20: the 1 s cooldown removed, the boss heal added,
+  and the talent cut from 3 points at 1 HP each to a single point; the cooldown came from a
+  2026-12-16 nerf, when a Blast Wave into a crowd healed for every kill). This is the only
+  healing outside chests.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
 - **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
   **16 damage [P]** every 0.5 s to monsters standing in it (bosses too).
@@ -474,7 +481,7 @@ and Chain Blast. Their E key goes to Pyroblast.
     explosion and a screen shake, then that ground **burns for 2 s** (16 damage every 0.5 s).
   - **20 s cooldown [P]**, instant (no cast time), on the global cooldown. Greyed out with no
     enemy within 550 px.
-- **Fire Ward** (user, 2026-12-20; row 8, 1 point): while you cast Pyroblast, **no damage of any
+- **Fire Ward** (user, 2026-12-20; row 8, 1 point, **needs Pyroblast**): while you cast Pyroblast, **no damage of any
   kind** reaches you: touch attacks, projectiles, Eruption circles, Shatter Lines, and even a
   boss's charge. Enemy shots that reach you are absorbed (gone, no damage). A gold ring around
   the mage shows it [P]. It lasts exactly as long as the cast; moving or dashing cancels both.
@@ -671,7 +678,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 44 points, level 30 gives 39 (2026-12-20). Fine as is,
+5. **Tree vs max level:** the tree holds 42 points, level 30 gives 39 (2026-12-20). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new

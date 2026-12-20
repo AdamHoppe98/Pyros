@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { TALENTS } from '../config/talentTree';
 import { TUNING } from '../config/tuning';
 import {
-  canRefund, canSpend, isRowUnlocked, pointsAvailable, pointsSpent, quickWaveCutSeconds, refund, sanitizeTalents, spend, talentEffects, TREE_POINTS,
+  canRefund, canSpend, isRowUnlocked, isTalentOpen, pointsAvailable, pointsSpent, quickWaveCutSeconds, refund, sanitizeTalents, spend, talentEffects, TREE_POINTS,
   type TalentPoints,
 } from './talents';
 
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
+/** Rows 1–7 maxed except Pyroblast: row 8 is open. */
+const openTo8: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 7 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 44 points in 8 rows, as SPEC.md §6.2 says (5 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(44);
+  it('holds 42 points in 8 rows, as SPEC.md §6.2 says (3 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(42);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -89,6 +91,22 @@ describe('spend', () => {
   });
 });
 
+describe('talents that need another talent (user, 2026-12-20)', () => {
+  it('Fire Ward needs Pyroblast, even with its row open', () => {
+    expect(isRowUnlocked(openTo8, 7)).toBe(true);
+    expect(canSpend(40, openTo8, 'fireWard')).toBe(false);
+    expect(canSpend(40, { ...openTo8, pyroblast: 1 }, 'fireWard')).toBe(true);
+    expect(isTalentOpen(openTo8, 'fireWard')).toBe(false);
+    expect(isTalentOpen({ ...openTo8, pyroblast: 1 }, 'fireWard')).toBe(true);
+  });
+
+  it('Pyroblast can not be refunded while Fire Ward has its point', () => {
+    const build = { ...openTo8, pyroblast: 1, fireWard: 1 };
+    expect(canRefund(build, 'pyroblast')).toBe(false);
+    expect(canRefund(refund(build, 'fireWard'), 'pyroblast')).toBe(true);
+  });
+});
+
 describe('refund', () => {
   it('removes a point', () => {
     expect(refund({ toughened: 2 }, 'toughened')).toEqual({ toughened: 1 });
@@ -136,8 +154,15 @@ describe('sanitizeTalents', () => {
     expect(sanitizeTalents({ blastWave: 1 }, 10)).toEqual({});
   });
 
-  it('caps a talent at its max', () => {
-    expect(sanitizeTalents({ toughened: 9 }, 30)).toEqual({});
+  it('lowers a talent to its max, so a talent made smaller keeps its point (Cauterize 3 → 1, 2026-12-20)', () => {
+    expect(sanitizeTalents({ toughened: 9 }, 30)).toEqual({ toughened: 3 });
+    const old = { ...fullRow1, biggerBang: 3, hotterFlames: 3, cauterize: 3 };
+    expect(sanitizeTalents(old, 30)).toEqual({ ...old, cauterize: 1 });
+  });
+
+  it('starts over if Fire Ward has a point without Pyroblast', () => {
+    expect(sanitizeTalents({ ...openTo8, fireWard: 1 }, 40)).toEqual({});
+    expect(sanitizeTalents({ ...openTo8, pyroblast: 1, fireWard: 1 }, 40)).toEqual({ ...openTo8, pyroblast: 1, fireWard: 1 });
   });
 });
 
@@ -158,19 +183,18 @@ describe('talentEffects', () => {
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, cauterize: 2, burningSkin: 3 });
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, cauterize: 1, burningSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
-    expect(e.cauterizeHealPerKill).toBe(2);
+    expect(e.cauterizeHealPerKill).toBe(1);
     expect(e.burningSkinDamage).toBe(48);
   });
 
   it('heals a flat 50 on a boss kill with any point in Cauterize (user, 2026-12-20)', () => {
     expect(talentEffects({ cauterize: 1 }).cauterizeBossHeal).toBe(50);
-    expect(talentEffects({ cauterize: 3 }).cauterizeBossHeal).toBe(50);
   });
 
   it('applies the talents added on 2026-12-17', () => {

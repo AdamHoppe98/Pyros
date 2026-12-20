@@ -23,6 +23,8 @@ export interface TalentDef {
   description: string;
   /** Ability talents use the ability's own icon. */
   icon: IconName;
+  /** A talent that must have a point first (on top of the row lock). */
+  requires?: TalentId;
 }
 
 const T = TUNING.talents;
@@ -47,8 +49,8 @@ export const TALENTS: readonly TalentDef[] = [
     description: 'Auto-attack fires a second shot at a different enemy.' },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
-  { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 3,
-    description: `A kill heals ${T.cauterizeHealPerPoint} HP per point. A boss kill heals ${T.cauterizeBossHeal} HP.` },
+  { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 1,
+    description: `A kill heals ${T.cauterizeHealPerKill} HP. A boss kill heals ${T.cauterizeBossHeal} HP.` },
 
   { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },
@@ -79,8 +81,8 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 7, col: 0, maxPoints: 1,
     description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
-  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 1, maxPoints: 1,
-    description: 'While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
+  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 1, maxPoints: 1, requires: 'pyroblast',
+    description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;
