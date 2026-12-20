@@ -914,7 +914,7 @@ export const ICON_NAMES = [
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
   'rapid-fire', 'wide-wave', 'fire-trail', 'steady-hands',
-  'meteor', 'ember-field', 'ricochet', 'living-bomb', 'twin-orbs',
+  'meteor', 'ember-field', 'ricochet', 'living-bomb', 'twin-orbs', 'fire-ward',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -1073,6 +1073,8 @@ const BADGE = {
   /** A bent arrow: bounces on. */
   bounce: ['.kkkk..', 'kggggk.', 'kgkkgk.', 'kk.kgkk', '..kgggk', '...kgk.', '....k..'],
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
+  /** A small shield: Fire Ward. */
+  shield: ['kkkkkkk', 'kgggggk', 'kgwwwgk', 'kgwwwgk', '.kgwgk.', '..kgk..', '...k...'],
 };
 
 function icon(glyph: string[], badge?: string[]): PixelArt {
@@ -1105,4 +1107,5 @@ export const ICONS: Record<IconName, PixelArt> = {
   ricochet: icon(GLYPH.flame, BADGE.bounce),
   'living-bomb': icon(GLYPH.pyroblast, BADGE.flame),
   'twin-orbs': icon(GLYPH.twinOrbs),
+  'fire-ward': icon(GLYPH.pyroblast, BADGE.shield),
 };

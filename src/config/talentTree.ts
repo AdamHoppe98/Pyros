@@ -11,7 +11,7 @@ export type TalentId =
   | 'overcharge' | 'fireTrail' | 'emberField'
   | 'pyroblast' | 'ricochet'
   | 'steadyHands' | 'livingBomb' | 'twinOrbs'
-  | 'meteor';
+  | 'meteor' | 'fireWard';
 
 export interface TalentDef {
   id: TalentId;
@@ -79,6 +79,8 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 7, col: 0, maxPoints: 1,
     description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
+  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 1, maxPoints: 1,
+    description: 'While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

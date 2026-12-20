@@ -9,8 +9,8 @@ import {
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 
 describe('tree data', () => {
-  it('holds 43 points in 8 rows, as SPEC.md §6.2 says (4 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(43);
+  it('holds 44 points in 8 rows, as SPEC.md §6.2 says (5 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(44);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -187,6 +187,13 @@ describe('talentEffects', () => {
     expect(e.pyroblastCastSeconds).toBeCloseTo(0.4);
     expect(e.ricochetBounces).toBe(2);
     expect([e.fireTrail, e.emberField, e.livingBomb, e.twinOrbs, e.meteor]).toEqual([true, true, true, true, true]);
+  });
+
+  it('Fire Ward: 1 point in row 8 makes you immune while casting Pyroblast (user, 2026-12-20)', () => {
+    expect(talentEffects({}).fireWard).toBe(false);
+    expect(talentEffects({ fireWard: 1 }).fireWard).toBe(true);
+    const def = TALENTS.find((t) => t.id === 'fireWard')!;
+    expect([def.row, def.maxPoints]).toEqual([7, 1]);
   });
 
   it('turns on 1-point talents', () => {

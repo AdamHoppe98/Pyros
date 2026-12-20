@@ -381,8 +381,8 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **43 points** (since the second batch, 2026-12-17); level 30 gives 39 (10 at
-  the start + 29). So at max level you leave 4 points out. A level-1 player (10 points) can open
+- The tree holds **44 points** (43 since the second batch, 2026-12-17; 44 with Fire Ward,
+  2026-12-20); level 30 gives 39 (10 at the start + 29). So at max level you leave 5 points out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -404,9 +404,9 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | **Ember Field** *new* (1): the ground Blast Wave covered burns for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point | |
 | 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Living Bomb** *new* (1): Pyroblast leaves lava all along its path | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
-| 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | | |
+| 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | **Fire Ward** (1): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | |
 
-Points per row: 9, 7, 5, 9, 3, 4, 5, 1 = 43. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 5, 9, 3, 4, 5, 2 = 44. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
@@ -474,6 +474,10 @@ and Chain Blast. Their E key goes to Pyroblast.
     explosion and a screen shake, then that ground **burns for 2 s** (16 damage every 0.5 s).
   - **20 s cooldown [P]**, instant (no cast time), on the global cooldown. Greyed out with no
     enemy within 550 px.
+- **Fire Ward** (user, 2026-12-20; row 8, 1 point): while you cast Pyroblast, **no damage of any
+  kind** reaches you: touch attacks, projectiles, Eruption circles, Shatter Lines, and even a
+  boss's charge. Enemy shots that reach you are absorbed (gone, no damage). A gold ring around
+  the mage shows it [P]. It lasts exactly as long as the cast; moving or dashing cancels both.
 
 The first batch was built on 2026-12-17; the talent cards got shorter (56 px) so 8 rows fit above
 the buttons.
@@ -620,11 +624,11 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor) and the 21
+  icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor) and the 22
   talents. Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
-  there are 23 icons.
+  there are 24 icons (Fire Ward added 2026-12-20).
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
-  (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize).
+  (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).
   The Fireblast, Concussive Blast and Chain Blast icons go when those talents are removed (2026-12-17).
 - **Where they show:** in the HUD each cooldown box shows its icon with the key in the bottom-right
   corner; the cooldown shade covers the icon and an out-of-range ability greys it. On the talent
@@ -667,7 +671,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 43 points, level 30 gives 39 (2026-12-17). Fine as is,
+5. **Tree vs max level:** the tree holds 44 points, level 30 gives 39 (2026-12-20). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new

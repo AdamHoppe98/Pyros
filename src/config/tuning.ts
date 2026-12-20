@@ -180,6 +180,10 @@ export const TUNING = {
     burnSeconds: 2,
     burnDamage: 16,
   },
+  fireWard: {
+    /** The gold ring shown around the mage while Fire Ward makes him untouchable. */
+    ringRadiusPx: 30,
+  },
   /** Spell casting (SPEC.md §5): shared cooldown so cast animations never overlap, and release timings. */
   casting: {
     globalCooldownSeconds: 0.5,

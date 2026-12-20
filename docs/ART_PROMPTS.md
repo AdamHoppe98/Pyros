@@ -470,6 +470,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-ember-field` | Ember Field (Blast Wave leaves burning ground) | The Blast Wave ring with a small flame badge. |
 | `icon-ricochet` | Ricochet (a killing fireball bounces on) | The tall single flame with a gold bent-arrow badge. |
 | `icon-living-bomb` | Living Bomb (Pyroblast leaves lava) | The Pyroblast sun with a small flame badge. |
+| `icon-fire-ward` | Fire Ward (no damage while casting Pyroblast) | The Pyroblast sun with a small gold shield badge. |
 | `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |
 | `icon-twin-flame` | Twin Flame (a second auto-attack shot) | Two identical small flames side by side. |

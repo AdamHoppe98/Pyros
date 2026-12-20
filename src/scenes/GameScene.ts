@@ -77,6 +77,7 @@ export class GameScene extends Phaser.Scene {
   private greatTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Warm light around the mage, so he stays easy to find in a crowd. */
+  private wardRing!: Phaser.GameObjects.Arc;
   private playerGlow!: Phaser.GameObjects.Container;
 
   // Run state. Set in create() because scene.start() reuses this instance.
@@ -191,7 +192,13 @@ export class GameScene extends Phaser.Scene {
       .setDepth(9)
       .setBlendMode(Phaser.BlendModes.ADD);
     // After physics has moved the player, so the glow never trails behind (e.g. while dashing).
-    const syncGlow = () => this.playerGlow.setPosition(this.player.x, this.player.y);
+    // Fire Ward: a gold ring around the mage while a Pyroblast cast makes him untouchable.
+    this.wardRing = this.add.circle(this.player.x, this.player.y, TUNING.fireWard.ringRadiusPx)
+      .setStrokeStyle(3, 0xffc23d, 0.9).setFillStyle(0xffc23d, 0.12).setDepth(11).setVisible(false);
+    const syncGlow = () => {
+      this.playerGlow.setPosition(this.player.x, this.player.y);
+      this.wardRing.setPosition(this.player.x, this.player.y).setVisible(this.isWarded());
+    };
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, syncGlow);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, syncGlow));
     centerCircle(this.player, TUNING.player.radius);
@@ -332,6 +339,16 @@ export class GameScene extends Phaser.Scene {
     return now < this.dashUntil;
   }
 
+  /** Fire Ward: nothing hurts you while you cast Pyroblast (SPEC.md §6.2). */
+  private isWarded(): boolean {
+    return this.talents.fireWard && this.cast !== null;
+  }
+
+  /** Dashing, or warded by Fire Ward: no damage of any kind lands. */
+  private isUntouchable(now: number): boolean {
+    return this.isDashing(now) || this.isWarded();
+  }
+
   private leaveAfterimage(): void {
     const ghost = this.add.image(this.player.x, this.player.y, Tex.Player).setDepth(9).setAlpha(0.6).setTint(0xff3b00);
     this.tweens.add({ targets: ghost, alpha: 0, scale: 1.4, duration: 300, onComplete: () => ghost.destroy() });
@@ -343,17 +360,17 @@ export class GameScene extends Phaser.Scene {
    */
   private touchAttack(enemy: Monster | Boss, amount: number, opts: { ignoreCooldown?: boolean } = {}): void {
     const now = this.time.now;
-    if (this.ended || this.isDashing(now)) return;
+    if (this.ended || this.isUntouchable(now)) return;
     const last = this.touchedAt.get(enemy) ?? -Infinity;
     if (!opts.ignoreCooldown && !isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds)) return;
     this.touchedAt.set(enemy, now);
     this.damagePlayer(amount);
   }
 
-  /** Every hit lands; only dashing makes you untouchable. There is no shared invulnerability window. */
+  /** Every hit lands unless you're dashing or warded (Fire Ward). There is no shared invulnerability window. */
   private damagePlayer(amount: number): void {
     const now = this.time.now;
-    if (this.ended || this.isDashing(now)) return;
+    if (this.ended || this.isUntouchable(now)) return;
     this.vitals = applyDamage(this.vitals, amount);
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);
@@ -366,7 +383,7 @@ export class GameScene extends Phaser.Scene {
 
   private onBossShotHit(shot: Projectile): void {
     if (!shot.active || this.isDashing(this.time.now)) return; // dash through shots
-    shot.kill();
+    shot.kill(); // Fire Ward absorbs the shot: it's gone, and damagePlayer deals nothing
     this.damagePlayer(shot.damage);
   }
 

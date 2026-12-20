@@ -111,6 +111,8 @@ export interface TalentEffects {
   /** What a boss kill heals (0 without Cauterize). */
   cauterizeBossHeal: number;
   burningSkinDamage: number;
+  /** Immune to all damage while casting Pyroblast. */
+  fireWard: boolean;
 }
 
 /** What the spent points do in a run. */
@@ -140,6 +142,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     cauterizeHealPerKill: t.cauterizeHealPerPoint * p('cauterize'),
     cauterizeBossHeal: p('cauterize') > 0 ? t.cauterizeBossHeal : 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
+    fireWard: p('fireWard') > 0,
   };
 }
 
