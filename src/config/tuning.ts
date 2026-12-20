@@ -13,8 +13,11 @@ export const TUNING = {
     handOffset: { x: 16, y: -4 },
     /** Shield can't go above this share of max HP (SPEC.md §4.4). */
     shieldCapFraction: 0.5,
-    /** Seconds of invulnerability after a monster hits you. */
-    hitCooldownSeconds: 0.5,
+    /**
+     * How often one monster or boss can attack you by touch, in seconds. Each enemy has its own
+     * cooldown; there is no shared invulnerability after a hit (SPEC.md §4.2).
+     */
+    touchAttackCooldownSeconds: 0.5,
   },
   dash: {
     speed: 900,

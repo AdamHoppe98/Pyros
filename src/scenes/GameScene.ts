@@ -99,6 +99,8 @@ export class GameScene extends Phaser.Scene {
   private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
+  /** When each monster or boss last attacked you by touch (ms): every enemy has its own cooldown. */
+  private touchedAt = new WeakMap<object, number>();
   /** Burning ground (Fire Trail, Ember Field, Living Bomb, Meteor), and when each enemy last burned. */
   private ground: GroundPatch[] = [];
   private groundBurnedAt = new WeakMap<object, number>();
@@ -109,7 +111,6 @@ export class GameScene extends Phaser.Scene {
   private spawnCarry = 0;
   private nextChestAt = 0;
   private fireTimer = 0;
-  private lastHitAt = 0;
   private lastDashAt = 0;
   private dashUntil = 0;
   private lastGreatFireballAt = 0;
@@ -140,7 +141,6 @@ export class GameScene extends Phaser.Scene {
     this.nextChestAt = TUNING.chests.firstAtSeconds;
     this.chestGlows.clear();
     this.fireTimer = 0;
-    this.lastHitAt = -Infinity;
     this.lastDashAt = -Infinity;
     this.dashUntil = 0;
     this.lastGreatFireballAt = -Infinity;
@@ -153,6 +153,7 @@ export class GameScene extends Phaser.Scene {
     this.lastCauterizeAt = -Infinity;
     this.wave = null;
     this.burnedAt = new WeakMap();
+    this.touchedAt = new WeakMap();
     this.ground = [];
     this.groundBurnedAt = new WeakMap();
     this.lastMeteorAt = -Infinity;
@@ -229,13 +230,13 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
       this.burn(m as Monster);
-      this.damagePlayer((m as Monster).contactDamage);
+      this.touchAttack(m as Monster, (m as Monster).contactDamage);
     });
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
       this.burn(boss);
-      // A charge always lands, even inside the short invulnerability after another hit. Dashing still dodges it.
-      this.damagePlayer(boss.touchDamage(), { ignoreHitCooldown: boss.isCharging() });
+      // A charge always lands, even right after this boss touched you. Dashing still dodges it.
+      this.touchAttack(boss, boss.touchDamage(), { ignoreCooldown: boss.isCharging() });
     });
     this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
     this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Sprite));
@@ -338,12 +339,23 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: ghost, alpha: 0, scale: 1.4, duration: 300, onComplete: () => ghost.destroy() });
   }
 
-  /** Contact and projectile damage. Dashing makes you untouchable, and a hit gives a short invulnerability window. */
-  private damagePlayer(amount: number, opts: { ignoreHitCooldown?: boolean } = {}): void {
+  /**
+   * A monster or boss touching you attacks at most once per touch-attack cooldown. The cooldown
+   * belongs to that enemy alone: other enemies and other attacks can still hit you meanwhile.
+   */
+  private touchAttack(enemy: Monster | Boss, amount: number, opts: { ignoreCooldown?: boolean } = {}): void {
     const now = this.time.now;
     if (this.ended || this.isDashing(now)) return;
-    if (!opts.ignoreHitCooldown && now - this.lastHitAt < TUNING.player.hitCooldownSeconds * 1000) return;
-    this.lastHitAt = now;
+    const last = this.touchedAt.get(enemy) ?? -Infinity;
+    if (!opts.ignoreCooldown && !isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds)) return;
+    this.touchedAt.set(enemy, now);
+    this.damagePlayer(amount);
+  }
+
+  /** Every hit lands; only dashing makes you untouchable. There is no shared invulnerability window. */
+  private damagePlayer(amount: number): void {
+    const now = this.time.now;
+    if (this.ended || this.isDashing(now)) return;
     this.vitals = applyDamage(this.vitals, amount);
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);

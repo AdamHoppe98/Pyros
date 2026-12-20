@@ -79,6 +79,11 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
   - **Brute:** slow, 200 HP, hits for 25. From 1:30.
   - Later: a ranged type that shoots projectiles.
 - Monsters damage the player on contact. You outrun ghouls and brutes, but not imps.
+- **Touch attacks have a cooldown per enemy (user, 2026-12-20):** each monster and boss can
+  attack you by touch at most once every **0.5 s**. The cooldown belongs to that enemy alone:
+  two monsters touching you both hit, and a projectile, Eruption circle or Shatter Line hits
+  even right after a touch. There is **no shared invulnerability** after taking a hit. Only the
+  dash makes you untouchable. A boss's charge ignores its own cooldown and always lands.
 - While you move, 30% of spawns land just off-screen **ahead of you** (within ±40° of your
   direction), so running away leads into new monsters. The rest spawn anywhere off-screen.
 - Why: in playtests with a bot, monsters that were all slower than the player plus
