@@ -8,10 +8,10 @@ export type TalentId =
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'cauterize'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
-  | 'overcharge' | 'fireTrail' | 'emberField'
-  | 'pyroblast' | 'ricochet'
-  | 'steadyHands' | 'livingBomb' | 'twinOrbs'
-  | 'meteor' | 'fireWard';
+  | 'overcharge' | 'ricochet'
+  | 'pyroblast' | 'scorchedEarth' | 'meteor'
+  | 'steadyHands' | 'twinOrbs'
+  | 'fireWard' | 'combustion' | 'meteorShower';
 
 export interface TalentDef {
   id: TalentId;
@@ -28,6 +28,7 @@ export interface TalentDef {
 }
 
 const T = TUNING.talents;
+const SE = TUNING.scorchedEarth;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export const TALENTS: readonly TalentDef[] = [
@@ -61,28 +62,27 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
-
-  { id: 'fireTrail', icon: 'fire-trail', name: 'Fire Trail', row: 4, col: 1, maxPoints: 1,
-    description: `Flame Dash leaves a trail of fire for ${TUNING.fireTrail.lifetimeSeconds} s: ${TUNING.fireTrail.damage} damage every ${TUNING.burningGround.tickSeconds} s to enemies in it.` },
-  { id: 'emberField', icon: 'ember-field', name: 'Ember Field', row: 4, col: 2, maxPoints: 1,
-    description: `The ground Blast Wave covered burns for ${TUNING.emberField.lifetimeSeconds} s: ${TUNING.emberField.damage} damage every ${TUNING.burningGround.tickSeconds} s.` },
+  { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 4, col: 1, maxPoints: 3,
+    description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
 
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
-  { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 5, col: 1, maxPoints: 3,
-    description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
+  { id: 'scorchedEarth', icon: 'scorched-earth', name: 'Scorched Earth', row: 5, col: 1, maxPoints: 1,
+    description: `Your fire stays on the ground for ${SE.trail.lifetimeSeconds} s, ${SE.trail.damage} damage every ${TUNING.burningGround.tickSeconds} s: Flame Dash leaves a trail, Blast Wave leaves the ground it covered burning, and Pyroblast leaves lava all along its path.` },
+  { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 5, col: 2, maxPoints: 1,
+    description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
 
   { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
     description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },
-  { id: 'livingBomb', icon: 'living-bomb', name: 'Living Bomb', row: 6, col: 1, maxPoints: 1,
-    description: `Pyroblast leaves lava all along its path, each patch burning for ${TUNING.livingBomb.lifetimeSeconds} s: ${TUNING.livingBomb.damage} damage every ${TUNING.burningGround.tickSeconds} s.` },
   { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
-  { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 7, col: 0, maxPoints: 1,
-    description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
-  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 1, maxPoints: 1, requires: 'pyroblast',
+  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 0, maxPoints: 1, requires: 'pyroblast',
     description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
+  { id: 'combustion', icon: 'combustion', name: 'Combustion', row: 7, col: 1, maxPoints: 3,
+    description: `A monster that dies has a ${pct(TUNING.combustion.chancePerPoint)} chance per point to explode: ${TUNING.combustion.damage} damage within ${TUNING.combustion.radiusPx} px. Explosions can set off more.` },
+  { id: 'meteorShower', icon: 'meteor-shower', name: 'Meteor Shower', row: 7, col: 2, maxPoints: 1, requires: 'meteor',
+    description: `Needs Meteor. ${TUNING.meteorShower.extraMeteors} smaller meteors fall with it on the next-thickest crowds: ${TUNING.meteorShower.damage} damage each.` },
 ];
 
 export const TALENT_ROWS = Math.max(...TALENTS.map((t) => t.row)) + 1;

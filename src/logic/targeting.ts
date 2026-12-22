@@ -46,3 +46,22 @@ export function densestSpot(from: Point, enemies: readonly Point[], maxRange: nu
   }
   return best;
 }
+
+/**
+ * Meteor Shower: up to `count` more spots for smaller meteors after the first one landed at
+ * `first`. Enemies the first meteor covers (within `firstRadius`) don't count, and each new spot
+ * takes its own enemies out of the running, so the meteors spread over different crowds.
+ */
+export function moreSpots(from: Point, enemies: readonly Point[], first: Point, firstRadius: number,
+  maxRange: number, radius: number, count: number): Point[] {
+  const outside = (spot: Point, r: number) => (e: Point) => (e.x - spot.x) ** 2 + (e.y - spot.y) ** 2 > r * r;
+  let left = enemies.filter(outside(first, firstRadius));
+  const spots: Point[] = [];
+  for (let i = 0; i < count; i++) {
+    const spot = densestSpot(from, left, maxRange, radius);
+    if (!spot) break;
+    spots.push(spot);
+    left = left.filter(outside(spot, radius));
+  }
+  return spots;
+}

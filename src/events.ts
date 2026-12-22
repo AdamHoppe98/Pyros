@@ -13,6 +13,7 @@ export const GameEvent = {
   CastCancelled: 'cast_cancelled',
   MeteorCast: 'meteor_cast',
   MeteorImpact: 'meteor_impact',
+  Combustion: 'combustion',
   ChestSpawned: 'chest_spawned',
   ChestOpened: 'chest_opened',
   BossSpawned: 'boss_spawned',

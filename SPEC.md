@@ -197,7 +197,7 @@ unlocks it.
 - **Shardling** (map 4+) [P]: a slow ice golem, 90 HP, hits for 15, comes in pairs. When it dies it
   **shatters into 3 Shards**: small, quick ice splinters (10 HP, one fireball before map scaling; speed 200, a bit
   slower than you; hit for 4). Shards never spawn on their own. Killing a crowd of Shardlings
-  slowly fills the screen with Shards, so area damage (Blast Wave, Ember Field, Meteor) pays off.
+  slowly fills the screen with Shards, so area damage (Blast Wave, Scorched Earth, Meteor) pays off.
   Joins the mix at 0:30.
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
@@ -393,9 +393,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **42 points** (43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
-  Cauterize going to 1 point, 2026-12-20); level 30 gives 39 (10 at the start + 29). So at max
-  level you leave 3 points out. A level-1 player (10 points) can open
+- The tree holds **44 points** (43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+  Cauterize going to 1 point, 2026-12-20; −3 for the burning-ground merge, +1 Scorched Earth, +3
+  Combustion, +1 Meteor Shower, 2026-12-22); level 30 gives 39 (10 at the start + 29). So at max
+  level you leave 5 points out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -414,16 +415,20 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (1, was 3 until 2026-12-20): a kill heals 1 HP; a boss kill heals 50 HP |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
-| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Fire Trail** *new* (1): Flame Dash leaves a trail of fire | **Ember Field** *new* (1): the ground Blast Wave covered burns for 2 s |
-| 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point | |
-| 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Living Bomb** *new* (1): Pyroblast leaves lava all along its path | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
-| 8 | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | |
+| 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
+| 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
+| 8 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
 
-Points per row: 9, 7, 3, 9, 3, 4, 5, 2 = 42. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 3, 9, 4, 3, 4, 5 = 44. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
 Bomb, Twin Orbs and Meteor added; **Fleet Foot and Phoenix removed.**
+
+**Third batch (user, 2026-12-22):** Fire Trail, Ember Field and Living Bomb, the three talents that
+made burning ground, become **one talent, Scorched Earth**, in row 6. **Combustion** and **Meteor
+Shower** fill row 8; Meteor moves up to row 6 and Ricochet to row 5 to make room.
 
 **Removed on 2026-12-17 (user):** Fireblast and the talents that only upgraded it, Concussive Blast
 and Chain Blast. Their E key goes to Pyroblast.
@@ -453,26 +458,27 @@ and Chain Blast. Their E key goes to Pyroblast.
   2026-12-16 nerf, when a Blast Wave into a crowd healed for every kill). This is the only
   healing outside chests.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
-- **Fire Trail:** the dash leaves a strip of fire along its path that lasts **2 s [P]** and deals
-  **16 damage [P]** every 0.5 s to monsters standing in it (bosses too).
 - **Steady Hands:** Pyroblast's cast time −0.2 s per point [P].
 - **Burning Skin:** a monster touching you takes 16 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
-- **Burning ground** (shared by Fire Trail, Ember Field, Living Bomb and Meteor): patches of
+- **Burning ground** (shared by Scorched Earth and Meteor): patches of
   fire on the ground. An enemy standing in any of them takes damage every **0.5 s**; where patches
   overlap it takes the strongest one's damage, not the sum [P].
-- **Ember Field:** when the Blast Wave ring finishes, the ground it covered burns for **2 s [P]**,
-  **16 damage [P]** every 0.5 s. The fire reaches **80% of the wave's reach** (made 20% smaller by
-  the user, 2026-12-17): 144 px for a 180 px wave, 192 px with full Wide Wave.
+- **Scorched Earth** (user, 2026-12-22; row 6, 1 point; replaces Fire Trail, Ember Field and
+  Living Bomb, with their numbers): your fire stays on the ground. Each part works once you have
+  its ability; every patch burns for **2 s [P]**, **16 damage [P]** every 0.5 s, bosses too.
+  - **Flame Dash** leaves a strip of fire along its path (was Fire Trail).
+  - **Blast Wave:** when the ring finishes, the ground it covered burns. The fire reaches **80% of
+    the wave's reach** (made 20% smaller by the user, 2026-12-17): 144 px for a 180 px wave,
+    192 px with full Wide Wave (was Ember Field).
+  - **Pyroblast** drops **circles of lava all along its path**, the first one right as it leaves
+    his hand, then one every **80 px [P]** of flight. Each is the size of the orb (radius
+    **80 px**) (was Living Bomb; changed by the user, 2026-12-17, from one pool where it first hit).
 - **Ricochet:** a fireball (auto-attack and Twin Flame) that **kills** its target flies on from
   there to the nearest other enemy within **300 px [P]**, with the same damage. 1 bounce per
   point; a bounce that kills can bounce again while bounces are left. Hitting without a kill ends it.
-- **Living Bomb** (changed by the user, 2026-12-17; first built as one pool where it first hit):
-  Pyroblast drops **circles of lava all along its path**, the first one right as it leaves his
-  hand, then one every **80 px [P]** of flight. Each is the size of the orb (radius **80 px**)
-  and burns for **2 s** on its own, **16 damage [P]** every 0.5 s.
 - **How burning ground looks:** each patch is one flat, see-through red-orange circle with
   embers rising from it, fading out over its last 0.4 s. No brighter inner circle (removed by
   the user, 2026-12-17).
@@ -488,6 +494,15 @@ and Chain Blast. Their E key goes to Pyroblast.
     explosion and a screen shake, then that ground **burns for 2 s** (16 damage every 0.5 s).
   - **20 s cooldown [P]**, instant (no cast time), on the global cooldown. Greyed out with no
     enemy within 550 px.
+- **Meteor Shower** (user, 2026-12-22; row 8, 1 point, **needs Meteor**): each Meteor brings
+  **2 smaller meteors [P]** onto the next-thickest crowds in range, falling **0.15 s [P]** apart
+  after the first. Enemies the first meteor covers don't count when picking them, and each one
+  takes its own crowd, so they spread out. Each hits **64 damage [P]** within **80 px [P]** and
+  leaves burning ground of that size. With no other crowd in range, fewer fall.
+- **Combustion** (user, 2026-12-22; row 8, **3 points**): a monster that dies, whatever killed it,
+  has a **10% chance per point** (30% at 3) to explode **0.15 s [P]** later: **32 damage [P]** to
+  every enemy within **60 px [P]**, bosses too. A monster an explosion kills rolls again, so
+  explosions can chain through a crowd. They never hurt you.
 - **Fire Ward** (user, 2026-12-20; row 8, 1 point, **needs Pyroblast**): while you cast Pyroblast, **no damage of any
   kind** reaches you: touch attacks, projectiles, Eruption circles, Shatter Lines, and even a
   boss's charge. Enemy shots that reach you are absorbed (gone, no damage). A gold ring around
@@ -555,14 +570,14 @@ abilities hit harder and feel stronger.
 - The old Very high values (monster amount ×2, spawn frequency ×1.6, monster and boss HP ×2)
   move into the base numbers in `TUNING`, so Normal is ×1 again.
 - **All player damage ×2 [P]** (auto-attack, Great Fireball, Blast Wave, Pyroblast, Burning
-  Skin, Fire Trail), so the one-shot rules still hold (Great Fireball kills a ghoul, Blast Wave
+  Skin, Scorched Earth's dash trail), so the one-shot rules still hold (Great Fireball kills a ghoul, Blast Wave
   kills imps and ghouls). The auto-attack doubles too (user, 2026-12-17). Built 2026-12-17:
   fireball 20, Great Fireball 80, Blast Wave 80, Burning Skin 20 per point; ghoul 40 HP,
   imp 20, brute 200, spitter 50, bloater 80; packs ×2 (imps 6); spawn interval 0.875 → 0.69 s;
   every boss's base HP ×2 (in `src/config/maps.ts`).
 - **Player damage −20% (user, 2026-12-17)**, right after the rebase: "a bit too much damage".
   Every player damage source drops by 20%: fireball 16, Great Fireball 64 (Pyroblast 320),
-  Blast Wave 64, Burning Skin 16 per point, Fire Trail 16. **Imp HP goes 20 → 16** so one
+  Blast Wave 64, Burning Skin 16 per point, Fire Trail (now Scorched Earth) 16. **Imp HP goes 20 → 16** so one
   fireball still kills an imp (a decided rule, §4.2); a ghoul (40) still dies to one Great
   Fireball or Blast Wave.
 - Map scaling (§4.6) multiplies on top, as before.
@@ -592,6 +607,10 @@ difficulty screen itself, not in the start menu or on the results screen (user's
 - **Version 7 (Meteor, 2026-12-17):** adds the `meteor` key binding: **R**, or the first free
   letter if R is already bound. Talents are checked as usual (Fleet Foot and Phoenix points are
   dropped; if that leaves a row locked with points, the talents are refunded).
+- **Version 8 (Scorched Earth, 2026-12-22):** a point in Fire Trail, Ember Field or Living Bomb
+  becomes **1 point in Scorched Earth**; any other points in them are refunded. If row 6 isn't open
+  with the points left, the Scorched Earth point is refunded instead, so the rest of the build is
+  kept. Then talents are checked as usual.
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
@@ -688,7 +707,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 42 points, level 30 gives 39 (2026-12-20). Fine as is,
+5. **Tree vs max level:** the tree holds 44 points, level 30 gives 39 (2026-12-22). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new

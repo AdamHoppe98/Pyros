@@ -80,6 +80,18 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v6keys, greatFireball: 'R', meteor: 'B' });
   });
 
+  it('upgrades a version 7 save: Fire Trail, Ember Field and Living Bomb become Scorched Earth', () => {
+    const rich = { quickFuse: 3, toughened: 3, flameGuard: 3, biggerBang: 3, blastWave: 1, hotterFlames: 3 }; // 16 points
+    const v7 = { ...sample, version: 7, totalXp: 100000, talents: { ...rich, fireTrail: 1, emberField: 1 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v7) })).talents).toEqual({ ...rich, scorchedEarth: 1 });
+  });
+
+  it('refunds only the Scorched Earth point when its row is not open, keeping the rest of a version 7 build', () => {
+    // The sample's 12 points open row 5 (Fire Trail) but not row 6, where Scorched Earth is.
+    const v7 = { ...sample, version: 7, talents: { ...sample.talents, fireTrail: 1 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v7) }))).toEqual(sample);
+  });
+
   it('resets only the keys when they are broken', () => {
     const raw = JSON.stringify({ ...sample, keys: { ...sample.keys, dash: 'ESC' } });
     expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ ...sample, keys: DEFAULT_BINDINGS });

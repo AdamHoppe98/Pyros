@@ -22,7 +22,7 @@ import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, judgePress, pressExpired, startCast, stepCast, type Cast, type PressChecks } from '../logic/cast';
-import { densestSpot, findNearest, pickTarget } from '../logic/targeting';
+import { densestSpot, findNearest, moreSpots, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
 import { formatTime } from './format';
@@ -105,7 +105,7 @@ export class GameScene extends Phaser.Scene {
   private burnedAt = new WeakMap<object, number>();
   /** When each monster or boss last attacked you by touch (ms): every enemy has its own cooldown. */
   private touchedAt = new WeakMap<object, number>();
-  /** Burning ground (Fire Trail, Ember Field, Living Bomb, Meteor), and when each enemy last burned. */
+  /** Burning ground (Scorched Earth, Meteor), and when each enemy last burned. */
   private ground: GroundPatch[] = [];
   private groundBurnedAt = new WeakMap<object, number>();
   private groundGfx!: Phaser.GameObjects.Graphics;
@@ -616,11 +616,30 @@ export class GameScene extends Phaser.Scene {
       this.kills++;
       this.runXp += monster.xp;
       this.healOnKill(this.talents.cauterizeHealPerKill);
+      if (Math.random() < this.talents.combustionChance) this.combust(monster.x, monster.y);
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
     this.flash(monster, 0xffffff, 60);
     this.events.emit(GameEvent.MonsterHit);
+  }
+
+  /**
+   * Combustion: a dying monster bursts a moment later, hurting the enemies around it. A monster the
+   * burst kills can burst too; the delay makes a chain run visibly through a crowd.
+   */
+  private combust(x: number, y: number): void {
+    const c = TUNING.combustion;
+    this.time.delayedCall(c.delaySeconds * 1000, () => {
+      if (this.ended) return;
+      this.playOnce(Tex.GreatExplosion, x, y, 1.1);
+      this.sparks.explode(14, x, y);
+      for (const enemy of this.enemiesInRange(Infinity)) {
+        const reach = c.radiusPx + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
+        if (Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= reach) this.damageEnemy(enemy, c.damage);
+      }
+      this.events.emit(GameEvent.Combustion, x, y);
+    });
   }
 
   // ── Bosses ────────────────────────────────────────────────────────────
@@ -1013,39 +1032,52 @@ export class GameScene extends Phaser.Scene {
     this.faceTowards(spot.x - this.player.x);
     this.playAction('castQuick');
     this.events.emit(GameEvent.MeteorCast);
+    this.dropMeteor(spot, m.radiusPx, m.damage, 0);
 
-    // A red circle marks the spot while the meteor falls in from the upper left.
+    // Meteor Shower: smaller meteors on the next-thickest crowds, just after the first.
+    if (!this.talents.meteorShower) return;
+    const s = TUNING.meteorShower;
+    const enemies = this.enemiesInRange(m.rangePx + s.radiusPx);
+    moreSpots(this.player, enemies, spot, m.radiusPx, m.rangePx, s.radiusPx, s.extraMeteors)
+      .forEach((p, i) => this.dropMeteor(p, s.radiusPx, s.damage, (i + 1) * s.staggerSeconds * 1000));
+  }
+
+  /** A red circle marks the spot while a meteor falls in from the upper left; it lands after `fallSeconds`. */
+  private dropMeteor(spot: { x: number; y: number }, radius: number, damage: number, delayMs: number): void {
+    const m = TUNING.meteor;
+    const size = radius / m.radiusPx; // smaller meteors look smaller
     const warning = this.add.graphics().setDepth(2);
-    const rock = this.add.sprite(spot.x - 260, spot.y - 520, Tex.GreatFireball).setScale(2.5).setDepth(17);
+    const rock = this.add.sprite(spot.x - 260, spot.y - 520, Tex.GreatFireball).setScale(2.5 * size).setDepth(17).setVisible(false);
     rock.setRotation(Math.atan2(520, 260));
     playArt(rock, 'fx');
-    const fallMs = m.fallSeconds * 1000;
     this.tweens.add({
-      targets: rock, x: spot.x, y: spot.y, duration: fallMs, ease: 'Quad.easeIn',
+      targets: rock, x: spot.x, y: spot.y, delay: delayMs, duration: m.fallSeconds * 1000, ease: 'Quad.easeIn',
+      onStart: () => rock.setVisible(true),
       onUpdate: (tween) => {
         warning.clear();
-        warning.lineStyle(3, 0xff4a2a, 0.9).strokeCircle(spot.x, spot.y, m.radiusPx);
-        warning.fillStyle(0xff4a2a, 0.15 + 0.2 * tween.progress).fillCircle(spot.x, spot.y, m.radiusPx * tween.progress);
+        warning.lineStyle(3, 0xff4a2a, 0.9).strokeCircle(spot.x, spot.y, radius);
+        warning.fillStyle(0xff4a2a, 0.15 + 0.2 * tween.progress).fillCircle(spot.x, spot.y, radius * tween.progress);
         this.greatTrail.emitParticleAt(rock.x, rock.y, 2);
       },
       onComplete: () => {
         warning.destroy();
         rock.destroy();
-        if (!this.ended) this.meteorImpact(spot.x, spot.y);
+        if (!this.ended) this.meteorImpact(spot.x, spot.y, radius, damage);
       },
     });
   }
 
-  private meteorImpact(x: number, y: number): void {
+  private meteorImpact(x: number, y: number, radius: number, damage: number): void {
     const m = TUNING.meteor;
-    this.playOnce(Tex.GreatExplosion, x, y, 2.5);
-    this.sparks.explode(60, x, y);
-    this.cameras.main.shake(260, 0.012);
+    const size = radius / m.radiusPx;
+    this.playOnce(Tex.GreatExplosion, x, y, 2.5 * size);
+    this.sparks.explode(Math.round(60 * size), x, y);
+    this.cameras.main.shake(260 * size, 0.012 * size);
     for (const enemy of this.enemiesInRange(Infinity)) {
-      const reach = m.radiusPx + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
-      if (Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= reach) this.damageEnemy(enemy, m.damage);
+      const reach = radius + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
+      if (Phaser.Math.Distance.Between(x, y, enemy.x, enemy.y) <= reach) this.damageEnemy(enemy, damage);
     }
-    this.addGround(x, y, m.radiusPx, m.burnDamage, m.burnSeconds);
+    this.addGround(x, y, radius, m.burnDamage, m.burnSeconds);
     this.events.emit(GameEvent.MeteorImpact);
   }
 
@@ -1095,9 +1127,9 @@ export class GameScene extends Phaser.Scene {
       this.greatTrail.emitParticleAt(this.wave.x + Math.cos(a) * radius, this.wave.y + Math.sin(a) * radius, 1);
     }
     if (progress >= 1) {
-      // Ember Field: most of the ground the ring covered keeps burning.
-      if (this.talents.emberField) {
-        const ember = TUNING.emberField;
+      // Scorched Earth: most of the ground the ring covered keeps burning.
+      if (this.talents.scorchedEarth) {
+        const ember = TUNING.scorchedEarth.embers;
         this.addGround(this.wave.x, this.wave.y, radiusPx * ember.radiusFraction, ember.damage, ember.lifetimeSeconds);
       }
       ring.destroy();
@@ -1116,13 +1148,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Burning ground (SPEC.md §6.2): Fire Trail drops patches while dashing; Ember Field, Living
-   * Bomb and Meteor add theirs elsewhere. Enemies in a patch burn on a shared tick.
+   * Burning ground (SPEC.md §6.2): Scorched Earth drops patches while dashing, and adds them after
+   * Blast Wave and along Pyroblast's path; Meteor adds its own. Enemies in a patch burn on a shared tick.
    */
   private updateBurningGround(now: number): void {
     const sec = now / 1000;
-    if (this.talents.fireTrail && this.isDashing(now)) {
-      const t = TUNING.fireTrail;
+    if (this.talents.scorchedEarth && this.isDashing(now)) {
+      const t = TUNING.scorchedEarth.trail;
       this.addGround(this.player.x, this.player.y, t.radiusPx, t.damage, t.lifetimeSeconds);
     }
     this.ground = expirePatches(this.ground, sec);
@@ -1251,13 +1283,13 @@ export class GameScene extends Phaser.Scene {
     for (const g of this.greatFireballs.getChildren() as Projectile[]) {
       if (!g.active) continue;
       this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
-      if (g.isPyroblast && this.talents.livingBomb) this.dropLava(g);
+      if (g.isPyroblast && this.talents.scorchedEarth) this.dropLava(g);
     }
   }
 
-  /** Living Bomb: a circle of lava where Pyroblast is now, then one every `spacingPx` along its path. */
+  /** Scorched Earth: a circle of lava where Pyroblast is now, then one every `spacingPx` along its path. */
   private dropLava(orb: Projectile): void {
-    const lava = TUNING.livingBomb;
+    const lava = TUNING.scorchedEarth.lava;
     const last = orb.lastDrop;
     if (last && Phaser.Math.Distance.Between(last.x, last.y, orb.x, orb.y) < lava.spacingPx) return;
     orb.lastDrop = { x: orb.x, y: orb.y };

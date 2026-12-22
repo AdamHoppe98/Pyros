@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { densestSpot, findNearest, pickTarget } from './targeting';
+import { densestSpot, findNearest, moreSpots, pickTarget } from './targeting';
+
+describe('moreSpots (Meteor Shower)', () => {
+  const origin = { x: 0, y: 0 };
+  const crowd = (x: number, y: number, n: number) => Array.from({ length: n }, (_, i) => ({ x: x + i, y }));
+
+  it('picks the next-thickest crowds, leaving out what the first meteor covers', () => {
+    const enemies = [...crowd(100, 0, 6), ...crowd(300, 0, 4), ...crowd(0, 300, 2)];
+    expect(moreSpots(origin, enemies, { x: 100, y: 0 }, 50, 550, 40, 2)).toEqual([{ x: 300, y: 0 }, { x: 0, y: 300 }]);
+  });
+
+  it('gives fewer spots when there are fewer crowds left in range', () => {
+    const enemies = [...crowd(100, 0, 6), { x: 900, y: 0 }];
+    expect(moreSpots(origin, enemies, { x: 100, y: 0 }, 50, 550, 40, 2)).toEqual([]);
+  });
+});
 
 describe('findNearest', () => {
   const origin = { x: 0, y: 0 };

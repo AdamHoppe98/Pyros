@@ -11,8 +11,8 @@ const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 const openTo8: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 7 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 42 points in 8 rows, as SPEC.md §6.2 says (3 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(42);
+  it('holds 44 points in 8 rows, as SPEC.md §6.2 says (5 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(44);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -203,14 +203,25 @@ describe('talentEffects', () => {
     expect(none.blastWaveRadiusPx).toBe(TUNING.blastWave.radiusPx);
     expect(none.pyroblastCastSeconds).toBe(TUNING.pyroblast.castSeconds);
     expect(none.ricochetBounces).toBe(0);
-    expect([none.fireTrail, none.emberField, none.livingBomb, none.twinOrbs, none.meteor]).toEqual([false, false, false, false, false]);
+    expect([none.scorchedEarth, none.twinOrbs, none.meteor, none.meteorShower]).toEqual([false, false, false, false]);
+    expect(none.combustionChance).toBe(0);
 
-    const e = talentEffects({ rapidFire: 3, wideWave: 3, steadyHands: 3, ricochet: 2, fireTrail: 1, emberField: 1, livingBomb: 1, twinOrbs: 1, meteor: 1 });
+    const e = talentEffects({ rapidFire: 3, wideWave: 3, steadyHands: 3, ricochet: 2, scorchedEarth: 1, twinOrbs: 1, meteor: 1, meteorShower: 1, combustion: 3 });
     expect(e.autoAttackIntervalSeconds).toBeCloseTo(0.456); // 0.6 × 0.76
     expect(e.blastWaveRadiusPx).toBe(240);
     expect(e.pyroblastCastSeconds).toBeCloseTo(0.4);
     expect(e.ricochetBounces).toBe(2);
-    expect([e.fireTrail, e.emberField, e.livingBomb, e.twinOrbs, e.meteor]).toEqual([true, true, true, true, true]);
+    expect([e.scorchedEarth, e.twinOrbs, e.meteor, e.meteorShower]).toEqual([true, true, true, true]);
+    expect(e.combustionChance).toBeCloseTo(0.3);
+  });
+
+  it('rows 5, 6 and 8 as laid out on 2026-12-22 (user)', () => {
+    const at = (id: string) => { const t = TALENTS.find((d) => d.id === id)!; return [t.row, t.maxPoints, t.requires ?? null]; };
+    expect(at('ricochet')).toEqual([4, 3, null]);
+    expect(at('scorchedEarth')).toEqual([5, 1, null]);
+    expect(at('meteor')).toEqual([5, 1, null]);
+    expect(at('combustion')).toEqual([7, 3, null]);
+    expect(at('meteorShower')).toEqual([7, 1, 'meteor']);
   });
 
   it('Fire Ward: 1 point in row 8 makes you immune while casting Pyroblast (user, 2026-12-20)', () => {

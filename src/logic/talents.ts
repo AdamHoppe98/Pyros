@@ -109,13 +109,15 @@ export interface TalentEffects {
   pyroblast: boolean;
   autoAttackIntervalSeconds: number;
   blastWaveRadiusPx: number;
-  fireTrail: boolean;
+  /** Scorched Earth: the dash, Blast Wave and Pyroblast leave burning ground. */
+  scorchedEarth: boolean;
   pyroblastCastSeconds: number;
-  emberField: boolean;
   ricochetBounces: number;
-  livingBomb: boolean;
   twinOrbs: boolean;
   meteor: boolean;
+  /** Combustion: the chance (0–1) that a dying monster explodes. */
+  combustionChance: number;
+  meteorShower: boolean;
   cauterizeHealPerKill: number;
   /** What a boss kill heals (0 without Cauterize). */
   cauterizeBossHeal: number;
@@ -141,13 +143,13 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     pyroblast: p('pyroblast') > 0,
     autoAttackIntervalSeconds: TUNING.fireball.intervalSeconds * (1 - t.rapidFireIntervalPerPoint * p('rapidFire')),
     blastWaveRadiusPx: TUNING.blastWave.radiusPx + t.wideWaveRadiusPerPoint * p('wideWave'),
-    fireTrail: p('fireTrail') > 0,
+    scorchedEarth: p('scorchedEarth') > 0,
     pyroblastCastSeconds: TUNING.pyroblast.castSeconds - t.steadyHandsSecondsPerPoint * p('steadyHands'),
-    emberField: p('emberField') > 0,
     ricochetBounces: p('ricochet'),
-    livingBomb: p('livingBomb') > 0,
     twinOrbs: p('twinOrbs') > 0,
     meteor: p('meteor') > 0,
+    combustionChance: TUNING.combustion.chancePerPoint * p('combustion'),
+    meteorShower: p('meteorShower') > 0,
     cauterizeHealPerKill: p('cauterize') > 0 ? t.cauterizeHealPerKill : 0,
     cauterizeBossHeal: p('cauterize') > 0 ? t.cauterizeBossHeal : 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),

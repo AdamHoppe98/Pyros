@@ -465,11 +465,11 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-quick-wave` | Quick Wave (Blast Wave cooldown per enemy hit) | The Blast Wave ring with a white clock badge. |
 | `icon-rapid-fire` | Rapid Fire (auto-attack fires faster) | The tall single flame with a white clock badge. |
 | `icon-wide-wave` | Wide Wave (Blast Wave reaches further) | A thin ring of fire seen from above that reaches the very edge of the frame, with a dark middle. |
-| `icon-fire-trail` | Fire Trail (the dash leaves burning ground) | The Flame Dash arrow with a small flame badge. |
 | `icon-steady-hands` | Steady Hands (Pyroblast casts faster) | The Pyroblast sun with a white clock badge. |
-| `icon-ember-field` | Ember Field (Blast Wave leaves burning ground) | The Blast Wave ring with a small flame badge. |
 | `icon-ricochet` | Ricochet (a killing fireball bounces on) | The tall single flame with a gold bent-arrow badge. |
-| `icon-living-bomb` | Living Bomb (Pyroblast leaves lava) | The Pyroblast sun with a small flame badge. |
+| `icon-scorched-earth` | Scorched Earth (the dash, Blast Wave and Pyroblast leave burning ground) | A row of small flames standing on a strip of cracked, glowing red ground. |
+| `icon-combustion` | Combustion (dying monsters may explode) | A white-hot burst in the middle with short orange rays shooting out in every direction. |
+| `icon-meteor-shower` | Meteor Shower (Meteor brings smaller ones) | The Meteor rock with a small badge of three tiny falling rocks. |
 | `icon-fire-ward` | Fire Ward (no damage while casting Pyroblast) | The Pyroblast sun with a small gold shield badge. |
 | `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |

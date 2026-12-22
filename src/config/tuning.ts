@@ -159,15 +159,20 @@ export const TUNING = {
   },
   /** Burning ground (SPEC.md §6.2): enemies in any patch take its damage once per tick. */
   burningGround: { tickSeconds: 0.5 },
-  /** Fire Trail talent: the dash drops a patch of fire every frame along its path. */
-  fireTrail: { lifetimeSeconds: 2, damage: 16, radiusPx: 22 },
-  /** Ember Field talent: the ground Blast Wave covered burns, out to this share of the wave's reach. */
-  emberField: { lifetimeSeconds: 2, damage: 16, radiusFraction: 0.8 },
   /**
-   * Living Bomb talent: Pyroblast drops circles of lava all along its path, one every `spacingPx`
-   * from the moment it leaves his hand, each the size of the orb (16 × 5) and burning for 2 s.
+   * Scorched Earth talent (SPEC.md §6.2, user 2026-12-22; was Fire Trail, Ember Field and Living Bomb):
+   * - trail: the dash drops a patch of fire every frame along its path.
+   * - embers: the ground Blast Wave covered burns, out to this share of the wave's reach.
+   * - lava: Pyroblast drops circles of lava all along its path, one every `spacingPx` from the
+   *   moment it leaves his hand, each the size of the orb (16 × 5).
    */
-  livingBomb: { lifetimeSeconds: 2, damage: 16, radiusPx: 80, spacingPx: 80 },
+  scorchedEarth: {
+    trail: { lifetimeSeconds: 2, damage: 16, radiusPx: 22 },
+    embers: { lifetimeSeconds: 2, damage: 16, radiusFraction: 0.8 },
+    lava: { lifetimeSeconds: 2, damage: 16, radiusPx: 80, spacingPx: 80 },
+  },
+  /** Combustion talent: a monster that dies may explode here after a short delay; blasts can chain. */
+  combustion: { chancePerPoint: 0.1, radiusPx: 60, damage: 32, delaySeconds: 0.15 },
   /** Ricochet talent: a killing fireball flies on to the nearest other enemy this close. */
   ricochet: { rangePx: 300 },
   /** Talent ability on R: falls on the thickest crowd in range, then the ground burns. */
@@ -180,6 +185,8 @@ export const TUNING = {
     burnSeconds: 2,
     burnDamage: 16,
   },
+  /** Meteor Shower talent: smaller meteors on the next-thickest crowds, falling just after the first. */
+  meteorShower: { extraMeteors: 2, radiusPx: 80, damage: 64, staggerSeconds: 0.15 },
   fireWard: {
     /** The gold ring shown around the mage while Fire Ward makes him untouchable. */
     ringRadiusPx: 30,

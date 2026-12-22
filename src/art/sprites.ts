@@ -913,8 +913,8 @@ export const ICON_NAMES = [
   'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
-  'rapid-fire', 'wide-wave', 'fire-trail', 'steady-hands',
-  'meteor', 'ember-field', 'ricochet', 'living-bomb', 'twin-orbs', 'fire-ward',
+  'rapid-fire', 'wide-wave', 'steady-hands', 'scorched-earth', 'combustion', 'meteor-shower',
+  'meteor', 'ricochet', 'twin-orbs', 'fire-ward',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -931,6 +931,36 @@ const ICON_FRAME = [
 ];
 
 const GLYPH = {
+  /** Flames standing on a strip of burnt ground: Scorched Earth. */
+  scorchedEarth: [
+    '............',
+    '..F.....F...',
+    '.FF....FF...',
+    '.FfF..FfF.F.',
+    'FfwfF.FwF.FF',
+    'FfwfF.FwfFfF',
+    '.FFF..FFFfwF',
+    '..r....r.FF.',
+    'rrrrrrrrrrrr',
+    'kBkBkBkBkBkB',
+    'BkBBkBBkBBkB',
+    '............',
+  ],
+  /** A burst with rays: Combustion. */
+  combustion: [
+    '.....FF.....',
+    '.F...FF...F.',
+    '..F..ff..F..',
+    '...FfwwfF...',
+    '....fwwf....',
+    'FFfwwwwwwfFF',
+    'FFfwwwwwwfFF',
+    '....fwwf....',
+    '...FfwwfF...',
+    '..F..ff..F..',
+    '.F...FF...F.',
+    '.....FF.....',
+  ],
   greatFireball: [
     '.......kkkk.',
     '......kFFFFk',
@@ -1073,6 +1103,8 @@ const BADGE = {
   /** A bent arrow: bounces on. */
   bounce: ['.kkkk..', 'kggggk.', 'kgkkgk.', 'kk.kgkk', '..kgggk', '...kgk.', '....k..'],
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
+  /** Three small falling rocks: Meteor Shower. */
+  rocks: ['Fk.....', '.dd....', '.dd.Fk.', '.....dd', 'Fk...dd', '.dd....', '.dd....'],
   /** A small shield: Fire Ward. */
   shield: ['kkkkkkk', 'kgggggk', 'kgwwwgk', 'kgwwwgk', '.kgwgk.', '..kgk..', '...k...'],
 };
@@ -1100,12 +1132,12 @@ export const ICONS: Record<IconName, PixelArt> = {
   'quick-wave': icon(GLYPH.blastWave, BADGE.clock),
   'rapid-fire': icon(GLYPH.flame, BADGE.clock),
   'wide-wave': icon(GLYPH.wideWave),
-  'fire-trail': icon(GLYPH.flameDash, BADGE.flame),
   'steady-hands': icon(GLYPH.pyroblast, BADGE.clock),
   meteor: icon(GLYPH.meteor),
-  'ember-field': icon(GLYPH.blastWave, BADGE.flame),
   ricochet: icon(GLYPH.flame, BADGE.bounce),
-  'living-bomb': icon(GLYPH.pyroblast, BADGE.flame),
+  'scorched-earth': icon(GLYPH.scorchedEarth),
+  combustion: icon(GLYPH.combustion),
+  'meteor-shower': icon(GLYPH.meteor, BADGE.rocks),
   'twin-orbs': icon(GLYPH.twinOrbs),
   'fire-ward': icon(GLYPH.pyroblast, BADGE.shield),
 };

@@ -1,4 +1,4 @@
-// Burning ground (SPEC.md §6.2): patches of fire left by Fire Trail, Ember Field, Living Bomb
+// Burning ground (SPEC.md §6.2): patches of fire left by Scorched Earth (dash, Blast Wave, Pyroblast)
 // and Meteor. Enemies in any patch take damage on a shared tick; where patches overlap the
 // strongest one counts, not the sum. Times in seconds.
 
