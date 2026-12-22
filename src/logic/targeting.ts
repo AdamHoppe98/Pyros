@@ -16,6 +16,15 @@ export function findNearest<T extends Point>(from: Point, candidates: Iterable<T
   return best;
 }
 
+/** Up to `count` candidates within `maxRange`, nearest first, leaving out `exclude` (Twin Flame's extra shots). */
+export function nearestOthers<T extends Point>(from: Point, candidates: readonly T[], exclude: T, count: number, maxRange: number): T[] {
+  const distSq = (c: T) => (c.x - from.x) ** 2 + (c.y - from.y) ** 2;
+  return candidates
+    .filter((c) => c !== exclude && distSq(c) <= maxRange * maxRange)
+    .sort((a, b) => distSq(a) - distSq(b))
+    .slice(0, Math.max(0, count));
+}
+
 /**
  * Auto-attack target: the boss while it's in range, otherwise the nearest monster.
  * Without the boss priority, a crowd of monsters soaks every fireball and a

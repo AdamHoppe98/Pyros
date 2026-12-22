@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { densestSpot, findNearest, pickTarget } from './targeting';
+import { densestSpot, findNearest, nearestOthers, pickTarget } from './targeting';
+
+describe('nearestOthers (Twin Flame)', () => {
+  const origin = { x: 0, y: 0 };
+  const main = { x: 5, y: 0 };
+  const a = { x: 10, y: 0 };
+  const b = { x: 20, y: 0 };
+  const c = { x: 30, y: 0 };
+  const far = { x: 500, y: 0 };
+
+  it('picks the nearest others, nearest first, never the main target', () => {
+    expect(nearestOthers(origin, [c, main, b, a], main, 2, 100)).toEqual([a, b]);
+  });
+
+  it('gives fewer when fewer are in range, and none for count 0', () => {
+    expect(nearestOthers(origin, [main, a, far], main, 3, 100)).toEqual([a]);
+    expect(nearestOthers(origin, [main, a, b], main, 0, 100)).toEqual([]);
+  });
+});
 
 describe('findNearest', () => {
   const origin = { x: 0, y: 0 };

@@ -168,7 +168,7 @@ export const TUNING = {
    * from the moment it leaves his hand, each the size of the orb (16 × 5) and burning for 2 s.
    */
   livingBomb: { lifetimeSeconds: 2, damage: 16, radiusPx: 80, spacingPx: 80 },
-  /** Ricochet talent: a killing fireball flies on to the nearest other enemy this close. */
+  /** Ricochet talent: a fireball that hits flies on to the nearest other enemy this close. */
   ricochet: { rangePx: 300 },
   /** Talent ability on R: falls on the thickest crowd in range, then the ground burns. */
   meteor: {

@@ -103,7 +103,8 @@ export interface TalentEffects {
   overcharge: boolean;
   dashShield: number;
   autoAttackDamageMult: number;
-  twinFlame: boolean;
+  /** Twin Flame: extra auto-attack shots, each at a different enemy (1 per point). */
+  twinFlameShots: number;
   blastWave: boolean;
   quickWave: boolean;
   pyroblast: boolean;
@@ -135,7 +136,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     overcharge: p('overcharge') > 0,
     dashShield: t.flameGuardShieldPerPoint * p('flameGuard'),
     autoAttackDamageMult: 1 + t.hotterFlamesDamagePerPoint * p('hotterFlames'),
-    twinFlame: p('twinFlame') > 0,
+    twinFlameShots: p('twinFlame'),
     blastWave: p('blastWave') > 0,
     quickWave: p('quickWave') > 0,
     pyroblast: p('pyroblast') > 0,

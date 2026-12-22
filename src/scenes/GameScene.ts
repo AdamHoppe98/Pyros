@@ -22,7 +22,7 @@ import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, startCast, stepBufferedPress, stepCast, type Cast } from '../logic/cast';
-import { densestSpot, findNearest, pickTarget } from '../logic/targeting';
+import { densestSpot, findNearest, nearestOthers, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
 import { formatTime } from './format';
@@ -589,16 +589,16 @@ export class GameScene extends Phaser.Scene {
     this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageMonster(monster, fireball.damage);
-    if (!monster.active) this.ricochet(fireball, monster);
+    this.ricochet(fireball, monster);
   }
 
-  /** Ricochet: a fireball that killed flies on from there to the nearest other enemy. */
-  private ricochet(fireball: Projectile, killed: Phaser.Physics.Arcade.Sprite): void {
+  /** Ricochet: a fireball that hit flies on from there to the nearest other enemy, kill or not. */
+  private ricochet(fireball: Projectile, hit: Phaser.Physics.Arcade.Sprite): void {
     if (fireball.bouncesLeft <= 0) return;
-    const others = this.enemiesInRange(Infinity).filter((e) => e !== killed && e.active);
-    const next = findNearest(killed, others, TUNING.ricochet.rangePx);
+    const others = this.enemiesInRange(Infinity).filter((e) => e !== hit && e.active);
+    const next = findNearest(hit, others, TUNING.ricochet.rangePx);
     if (!next) return;
-    this.launchFireball(next, this.time.now, { from: { x: killed.x, y: killed.y }, damage: fireball.damage, bounces: fireball.bouncesLeft - 1 });
+    this.launchFireball(next, this.time.now, { from: { x: hit.x, y: hit.y }, damage: fireball.damage, bounces: fireball.bouncesLeft - 1 });
   }
 
   private damageMonster(monster: Monster, amount: number): void {
@@ -683,7 +683,7 @@ export class GameScene extends Phaser.Scene {
     this.impactAt(fireball.x, fireball.y, 1);
     fireball.kill();
     this.damageBoss(boss, fireball.damage);
-    if (!boss.active) this.ricochet(fireball, boss);
+    this.ricochet(fireball, boss);
   }
 
   private damageBoss(boss: Boss, amount: number): void {
@@ -795,11 +795,9 @@ export class GameScene extends Phaser.Scene {
     const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), boss, rangePx);
     if (!target) return;
     this.launchFireball(target, now);
-    // Twin Flame: a second shot at the nearest enemy that isn't the main target.
-    if (this.talents.twinFlame) {
-      const others = this.enemiesInRange(rangePx).filter((e) => e !== target);
-      const second = findNearest(this.player, others, rangePx);
-      if (second) this.launchFireball(second, now);
+    // Twin Flame: 1 extra shot per point, each at a different enemy, nearest first.
+    for (const extra of nearestOthers(this.player, this.enemiesInRange(rangePx), target, this.talents.twinFlameShots, rangePx)) {
+      this.launchFireball(extra, now);
     }
     this.fireTimer = 0;
   }
