@@ -21,7 +21,7 @@ import { hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type Monste
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
-import { castProgress, startCast, stepCast, type Cast } from '../logic/cast';
+import { castProgress, startCast, stepBufferedPress, stepCast, type Cast } from '../logic/cast';
 import { densestSpot, findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -119,6 +119,8 @@ export class GameScene extends Phaser.Scene {
   private lastPyroblastAt = 0;
   /** A spell with a cast time being charged (Pyroblast); times in seconds. */
   private cast: Cast | null = null;
+  /** A Pyroblast press made while moving waits until this time (ms) for you to stand still. */
+  private pyroblastPressUntil = -Infinity;
   /** Did the player press a move key this frame? Moving cancels a cast. */
   private moving = false;
   /** A cast or dash animation owns the mage's sprite until this time (ms). */
@@ -147,6 +149,7 @@ export class GameScene extends Phaser.Scene {
     this.lastCastAt = -Infinity;
     this.lastPyroblastAt = -Infinity;
     this.cast = null;
+    this.pyroblastPressUntil = -Infinity;
     this.moving = false;
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
@@ -278,6 +281,7 @@ export class GameScene extends Phaser.Scene {
     if (ticked.spawnBoss) this.spawnBoss();
 
     this.movePlayer(time);
+    this.updateBufferedPyroblast(time);
     this.updateCast(time);
     this.chasePlayer();
     this.updateBoss(dt, time);
@@ -301,12 +305,17 @@ export class GameScene extends Phaser.Scene {
 
   // ── Player ────────────────────────────────────────────────────────────
 
-  private movePlayer(now: number): void {
+  /** The move keys held right now, as a unit vector (zero when standing still). */
+  private moveInput(): Phaser.Math.Vector2 {
     const k = this.keys;
-    const input = new Phaser.Math.Vector2(
+    return new Phaser.Math.Vector2(
       Number(k.arrowRight.isDown || k.right.isDown) - Number(k.arrowLeft.isDown || k.left.isDown),
       Number(k.arrowDown.isDown || k.down.isDown) - Number(k.arrowUp.isDown || k.up.isDown),
     ).normalize();
+  }
+
+  private movePlayer(now: number): void {
+    const input = this.moveInput();
     if (input.lengthSq() > 0) this.facing = input.clone();
     this.moving = input.lengthSq() > 0;
 
@@ -324,6 +333,7 @@ export class GameScene extends Phaser.Scene {
     const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
     if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
     this.cancelCast(); // the dash always works, so you can dodge out of a cast
+    this.pyroblastPressUntil = -Infinity; // and it drops a waiting Pyroblast press
     this.lastDashAt = now;
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
@@ -879,16 +889,31 @@ export class GameScene extends Phaser.Scene {
   /**
    * E: stand still and charge (SPEC.md §5, cast time), then throw a huge Great Fireball. Needs an
    * enemy in range to start. Moving or dashing cancels it at no cost; see updateCast.
+   * Pressed while moving, the press waits a moment for you to stand still (updateBufferedPyroblast).
    */
   private tryPyroblast(now: number): void {
+    this.pyroblastPressUntil = -Infinity;
     const { cooldownSeconds } = TUNING.pyroblast;
     if (!this.talents.pyroblast || !this.canCast(now) || !isReady(now / 1000, this.lastPyroblastAt / 1000, cooldownSeconds)) return;
-    if (this.isDashing(now) || this.moving || !this.hasTargetWithin(TUNING.fireball.rangePx)) return;
+    if (this.isDashing(now) || !this.hasTargetWithin(TUNING.fireball.rangePx)) return;
+    // The keys as held now: `this.moving` is from last frame, and key events come before update.
+    if (this.moveInput().lengthSq() > 0) {
+      this.pyroblastPressUntil = now + TUNING.casting.castPressBufferSeconds * 1000;
+      return;
+    }
     const castSeconds = this.talents.pyroblastCastSeconds; // Steady Hands
     this.cast = startCast(now / 1000, castSeconds);
     this.playAction('castHold');
     this.actionUntil = now + castSeconds * 1000; // hold the swell until the throw
     this.events.emit(GameEvent.PyroblastCastStarted);
+  }
+
+  /** A Pyroblast pressed while moving starts on the first frame you stand still, if that's soon. */
+  private updateBufferedPyroblast(now: number): void {
+    if (this.pyroblastPressUntil === -Infinity) return;
+    const step = stepBufferedPress(this.pyroblastPressUntil / 1000, now / 1000, this.moving);
+    if (step === 'expired') this.pyroblastPressUntil = -Infinity;
+    if (step === 'start') this.tryPyroblast(now); // checks cooldown and target again
   }
 
   private updateCast(now: number): void {

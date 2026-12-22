@@ -324,6 +324,10 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     their row (moved there from under the mage's HP bar by the user, 2026-12-17).
   - **Moving cancels the cast.** So does dashing (the dash always works, so you can still dodge).
     A cancelled cast costs **no cooldown** and doesn't start the global cooldown [P].
+  - **Press buffer (user, 2026-12-22):** a cast key pressed while you're still moving isn't
+    dropped. It waits **0.2 s** and the cast starts on the first frame you stand still; if you
+    keep moving it lapses. A dash drops it. The movement check reads the keys at the moment of
+    the press, so a key let go in the same frame counts as let go.
   - Getting hit doesn't cancel it [P]. Other spells can't be cast during a cast [P].
   - The target is picked when the cast finishes. If nothing is in range then, the cast fizzles
     without costing the cooldown [P].

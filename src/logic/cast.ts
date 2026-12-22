@@ -22,3 +22,14 @@ export function stepCast(cast: Cast, now: number, moving: boolean): CastStep {
   if (moving) return 'cancelled';
   return castProgress(cast, now) >= 1 ? 'done' : 'casting';
 }
+
+// Press buffer (SPEC.md §5): a cast key pressed while still moving isn't dropped. It waits a
+// short window and the cast starts on the first frame you stand still.
+
+export type BufferedPress = 'start' | 'wait' | 'expired';
+
+/** A buffered press waits until `until`; it starts once you stop moving, and lapses after. */
+export function stepBufferedPress(until: number, now: number, moving: boolean): BufferedPress {
+  if (now > until) return 'expired';
+  return moving ? 'wait' : 'start';
+}
