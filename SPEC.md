@@ -501,6 +501,9 @@ the buttons.
 ## 7. Battlefield
 
 - **Large bounded map**, about **4000 × 4000 px [PROPOSAL]** (several screens in each direction). The camera follows the player.
+- **The camera never stops at the map edge** (user, 2026-12-22): the mage stays in the middle of the
+  screen, so near an edge you see past it (the dark background). Before, the camera stopped at the edge and
+  the mage could walk down under the HUD.
 - Map edges are solid. The background is a tiled pixel-art ground.
 - Obstacles (rocks, ruins) come later. The first version is open ground with edges.
 

@@ -68,11 +68,17 @@ describe('viewAround', () => {
   const size = { width: 1280, height: 720 };
 
   it('centres the view on the point', () => {
-    expect(viewAround({ x: 2000, y: 2000 }, size, world)).toEqual({ x: 1360, y: 1640, width: 1280, height: 720 });
+    expect(viewAround({ x: 2000, y: 2000 }, size)).toEqual({ x: 1360, y: 1640, width: 1280, height: 720 });
   });
 
-  it('stops at the map edges, like the camera does', () => {
-    expect(viewAround({ x: 10, y: 3990 }, size, world)).toEqual({ x: 0, y: 3280, width: 1280, height: 720 });
+  it('reaches past the map edges, like the camera does', () => {
+    expect(viewAround({ x: 10, y: 3990 }, size)).toEqual({ x: -630, y: 3630, width: 1280, height: 720 });
+  });
+
+  it('still spawns inside the map when the view reaches past the bottom edge', () => {
+    const view = viewAround({ x: 2000, y: 3990 }, size);
+    const rng = seededRng(7);
+    for (let i = 0; i < 200; i++) expect(inside(world, pickSpawnPoint(view, world, margin, rng))).toBe(true);
   });
 });
 

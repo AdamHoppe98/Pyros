@@ -42,13 +42,12 @@ export function pickSpawnPoint(view: Rect, world: Rect, margin: number, rng: () 
 }
 
 /**
- * The camera's view when it is centred on `center` and kept inside the map.
+ * The camera's view when it is centred on `center`. The camera never stops at the map edge (the
+ * player stays in the middle of the screen, SPEC.md §7), so near an edge the view reaches past it.
  * Used instead of the camera's own view, which lags behind on the first frame.
  */
-export function viewAround(center: Point, size: { width: number; height: number }, world: Rect): Rect {
-  const x = Math.min(world.x + world.width - size.width, Math.max(world.x, center.x - size.width / 2));
-  const y = Math.min(world.y + world.height - size.height, Math.max(world.y, center.y - size.height / 2));
-  return { x, y, width: size.width, height: size.height };
+export function viewAround(center: Point, size: { width: number; height: number }): Rect {
+  return { x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height };
 }
 
 /**

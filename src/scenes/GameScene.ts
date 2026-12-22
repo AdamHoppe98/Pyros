@@ -253,7 +253,8 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
     this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Sprite));
 
-    this.cameras.main.setBounds(0, 0, width, height).startFollow(this.player, true, 0.15, 0.15);
+    // No camera bounds: the mage stays in the middle of the screen, even at the map edge (SPEC.md §7).
+    this.cameras.main.startFollow(this.player, true, 0.15, 0.15);
 
     this.keys = this.input.keyboard!.addKeys({
       arrowUp: 'UP', arrowDown: 'DOWN', arrowLeft: 'LEFT', arrowRight: 'RIGHT', ...this.bindings,
@@ -1425,7 +1426,7 @@ export class GameScene extends Phaser.Scene {
 
   /** What the player sees, worked out from their position (the camera's own view lags on the first frame). */
   private playerView() {
-    return viewAround(this.player, this.scale.gameSize, this.physics.world.bounds);
+    return viewAround(this.player, this.scale.gameSize);
   }
 
   private activeMonsters(): Monster[] {
