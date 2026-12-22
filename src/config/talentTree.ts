@@ -45,8 +45,8 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'hotterFlames', icon: 'hotter-flames', name: 'Hotter Flames', row: 1, col: 2, maxPoints: 3,
     description: `Auto-attack +${pct(T.hotterFlamesDamagePerPoint)} damage per point.` },
 
-  { id: 'twinFlame', icon: 'twin-flame', name: 'Twin Flame', row: 2, col: 0, maxPoints: 3,
-    description: 'Auto-attack fires 1 extra shot per point, each at a different enemy.' },
+  { id: 'twinFlame', icon: 'twin-flame', name: 'Twin Flame', row: 2, col: 0, maxPoints: 1,
+    description: 'Auto-attack fires a second shot at a different enemy.' },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
   { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 1,
@@ -70,7 +70,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
   { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 5, col: 1, maxPoints: 3,
-    description: `A fireball that hits flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
+    description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
 
   { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
     description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },

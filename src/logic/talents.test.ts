@@ -11,8 +11,8 @@ const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 const openTo8: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 7 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 44 points in 8 rows, as SPEC.md §6.2 says (5 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(44);
+  it('holds 42 points in 8 rows, as SPEC.md §6.2 says (3 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(42);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -175,7 +175,7 @@ describe('talentEffects', () => {
     expect(e.autoAttackDamageMult).toBe(1);
     expect(e.blastWave).toBe(false);
     expect(e.quickWave).toBe(false);
-    expect(e.twinFlameShots).toBe(0);
+    expect(e.twinFlame).toBe(false);
     expect(e.cauterizeHealPerKill).toBe(0);
     expect(e.cauterizeBossHeal).toBe(0);
     expect(e.burningSkinDamage).toBe(0);
@@ -220,14 +220,9 @@ describe('talentEffects', () => {
     expect([def.row, def.maxPoints]).toEqual([7, 1]);
   });
 
-  it('Twin Flame: 1 extra shot per point, up to 3 (user, 2026-12-22)', () => {
-    expect([1, 2, 3].map((n) => talentEffects({ twinFlame: n }).twinFlameShots)).toEqual([1, 2, 3]);
-    expect(TALENTS.find((t) => t.id === 'twinFlame')!.maxPoints).toBe(3);
-  });
-
   it('turns on 1-point talents', () => {
-    const e = talentEffects({ blastWave: 1, quickWave: 1, overcharge: 1 });
-    expect([e.blastWave, e.quickWave, e.overcharge]).toEqual([true, true, true]);
+    const e = talentEffects({ twinFlame: 1, blastWave: 1, quickWave: 1, overcharge: 1 });
+    expect([e.twinFlame, e.blastWave, e.quickWave, e.overcharge]).toEqual([true, true, true, true]);
   });
 
   it('abilities need their talent', () => {
