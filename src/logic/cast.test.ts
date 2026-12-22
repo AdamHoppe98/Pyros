@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castProgress, startCast, stepBufferedPress, stepCast } from './cast';
+import { castProgress, judgePress, pressExpired, startCast, stepCast } from './cast';
 
 describe('cast time (SPEC.md §5)', () => {
   const cast = startCast(10, 1);
@@ -21,18 +21,30 @@ describe('cast time (SPEC.md §5)', () => {
   });
 });
 
-describe('cast press buffer (SPEC.md §5)', () => {
-  it('waits while moving and starts the cast on the first still frame', () => {
-    expect(stepBufferedPress(10.2, 10.05, true)).toBe('wait');
-    expect(stepBufferedPress(10.2, 10.1, false)).toBe('start');
+describe('spell press buffer (SPEC.md §5)', () => {
+  const ok = { usable: true, globalCooldownReady: true, hasTarget: true, standingStill: true };
+
+  it('casts when everything is ready', () => {
+    expect(judgePress(ok)).toBe('cast');
   });
 
-  it('still starts on the last moment of the window', () => {
-    expect(stepBufferedPress(10.2, 10.2, false)).toBe('start');
+  it('waits on the global cooldown, even before a target is in range', () => {
+    expect(judgePress({ ...ok, globalCooldownReady: false })).toBe('wait');
+    expect(judgePress({ ...ok, globalCooldownReady: false, hasTarget: false })).toBe('wait');
   });
 
-  it('lapses after the window, moving or not', () => {
-    expect(stepBufferedPress(10.2, 10.25, true)).toBe('expired');
-    expect(stepBufferedPress(10.2, 10.25, false)).toBe('expired');
+  it('waits while moving for a cast-time spell', () => {
+    expect(judgePress({ ...ok, standingStill: false })).toBe('wait');
+  });
+
+  it('refuses when the spell itself is not usable or nothing is in range', () => {
+    expect(judgePress({ ...ok, usable: false })).toBe('refused');
+    expect(judgePress({ ...ok, usable: false, globalCooldownReady: false })).toBe('refused');
+    expect(judgePress({ ...ok, hasTarget: false })).toBe('refused');
+  });
+
+  it('lapses after the window', () => {
+    expect(pressExpired(10.2, 10.2)).toBe(false);
+    expect(pressExpired(10.2, 10.25)).toBe(true);
   });
 });

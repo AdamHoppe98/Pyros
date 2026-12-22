@@ -21,7 +21,7 @@ import { hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type Monste
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
-import { castProgress, startCast, stepBufferedPress, stepCast, type Cast } from '../logic/cast';
+import { castProgress, judgePress, pressExpired, startCast, stepCast, type Cast, type PressChecks } from '../logic/cast';
 import { densestSpot, findNearest, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -36,6 +36,10 @@ import { MAP_DECORATIONS } from '../art/sprites';
 import { centerCircle, playArt } from './body';
 import { COLOR, textStyle } from './ui/theme';
 import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
+
+/** The spell keys; they share the global cooldown and the press buffer. */
+const SPELLS = ['greatFireball', 'pyroblast', 'blastWave', 'meteor'] as const;
+type Spell = (typeof SPELLS)[number];
 
 /** The arrow keys always move; every other key comes from the player's bindings (SPEC.md §8, Controls). */
 type Keys = Record<'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | Action, Phaser.Input.Keyboard.Key>;
@@ -119,8 +123,8 @@ export class GameScene extends Phaser.Scene {
   private lastPyroblastAt = 0;
   /** A spell with a cast time being charged (Pyroblast); times in seconds. */
   private cast: Cast | null = null;
-  /** A Pyroblast press made while moving waits until this time (ms) for you to stand still. */
-  private pyroblastPressUntil = -Infinity;
+  /** A spell press that waits for the global cooldown (or, for Pyroblast, to stand still); `until` in ms. */
+  private queuedPress: { spell: Spell; until: number } | null = null;
   /** Did the player press a move key this frame? Moving cancels a cast. */
   private moving = false;
   /** A cast or dash animation owns the mage's sprite until this time (ms). */
@@ -149,7 +153,7 @@ export class GameScene extends Phaser.Scene {
     this.lastCastAt = -Infinity;
     this.lastPyroblastAt = -Infinity;
     this.cast = null;
-    this.pyroblastPressUntil = -Infinity;
+    this.queuedPress = null;
     this.moving = false;
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
@@ -256,10 +260,7 @@ export class GameScene extends Phaser.Scene {
     }) as Keys;
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.dash.on('down', () => this.tryDash(this.time.now));
-    this.keys.greatFireball.on('down', () => this.tryGreatFireball(this.time.now));
-    this.keys.blastWave.on('down', () => this.tryBlastWave(this.time.now));
-    this.keys.pyroblast.on('down', () => this.tryPyroblast(this.time.now));
-    this.keys.meteor.on('down', () => this.tryMeteor(this.time.now));
+    for (const spell of SPELLS) this.keys[spell].on('down', () => this.pressSpell(spell, this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -281,7 +282,7 @@ export class GameScene extends Phaser.Scene {
     if (ticked.spawnBoss) this.spawnBoss();
 
     this.movePlayer(time);
-    this.updateBufferedPyroblast(time);
+    this.updateQueuedPress(time);
     this.updateCast(time);
     this.chasePlayer();
     this.updateBoss(dt, time);
@@ -333,7 +334,7 @@ export class GameScene extends Phaser.Scene {
     const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
     if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
     this.cancelCast(); // the dash always works, so you can dodge out of a cast
-    this.pyroblastPressUntil = -Infinity; // and it drops a waiting Pyroblast press
+    this.queuedPress = null; // and it drops a waiting spell press
     this.lastDashAt = now;
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
@@ -825,9 +826,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Q: a big piercing fireball, auto-aimed like the normal one. Needs an enemy in range (SPEC.md §5). */
-  private tryGreatFireball(now: number): void {
-    if (!this.canCast(now) || !isReady(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds)) return;
-    if (!this.hasTargetWithin(TUNING.fireball.rangePx)) return; // nothing in range: keep the cooldown
+  private castGreatFireball(now: number): void {
     this.lastGreatFireballAt = now;
     this.lastCastAt = now;
     this.playAction('cast');
@@ -868,9 +867,60 @@ export class GameScene extends Phaser.Scene {
     return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx) !== null;
   }
 
-  /** Spells (Q, E, F) share a global cooldown so their animations never overlap. The dash doesn't. No spell during a cast. */
-  private canCast(now: number): boolean {
-    return !this.ended && !this.cast && isReady(now / 1000, this.lastCastAt / 1000, TUNING.casting.globalCooldownSeconds);
+  /**
+   * A spell key (Q, E, F, R) went down. Spells share a global cooldown so their animations never
+   * overlap (the dash doesn't), and none goes out during a cast. A press that only has to wait for
+   * the global cooldown, or for you to stand still (Pyroblast), waits a moment (SPEC.md §5).
+   * A newer press replaces a waiting one.
+   */
+  private pressSpell(spell: Spell, now: number): void {
+    this.queuedPress = null;
+    const result = judgePress(this.pressChecks(spell, now));
+    if (result === 'cast') this.castSpell(spell, now);
+    if (result === 'wait') this.queuedPress = { spell, until: now + TUNING.casting.castPressBufferSeconds * 1000 };
+  }
+
+  /** A waiting press goes out on the first frame it can, or lapses. */
+  private updateQueuedPress(now: number): void {
+    const q = this.queuedPress;
+    if (!q) return;
+    const result = pressExpired(q.until / 1000, now / 1000) ? 'refused' : judgePress(this.pressChecks(q.spell, now));
+    if (result === 'wait') return;
+    this.queuedPress = null;
+    if (result === 'cast') this.castSpell(q.spell, now);
+  }
+
+  private pressChecks(spell: Spell, now: number): PressChecks {
+    const ready = (last: number, cooldownSeconds: number) => isReady(now / 1000, last / 1000, cooldownSeconds);
+    const free = !this.ended && !this.cast;
+    const checks: PressChecks = {
+      usable: false,
+      globalCooldownReady: ready(this.lastCastAt, TUNING.casting.globalCooldownSeconds),
+      hasTarget: this.hasTargetWithin(TUNING.fireball.rangePx),
+      standingStill: true,
+    };
+    switch (spell) {
+      case 'greatFireball':
+        return { ...checks, usable: free && ready(this.lastGreatFireballAt, this.talents.greatFireballCooldownSeconds) };
+      case 'pyroblast':
+        return {
+          ...checks,
+          usable: free && this.talents.pyroblast && !this.isDashing(now) && ready(this.lastPyroblastAt, TUNING.pyroblast.cooldownSeconds),
+          // The keys as held now: key events come before update, so last frame's flag may be stale.
+          standingStill: this.moveInput().lengthSq() === 0,
+        };
+      case 'blastWave':
+        return { ...checks, usable: free && this.talents.blastWave && ready(this.lastBlastWaveAt, TUNING.blastWave.cooldownSeconds), hasTarget: true };
+      case 'meteor':
+        return { ...checks, usable: free && this.talents.meteor && ready(this.lastMeteorAt, TUNING.meteor.cooldownSeconds), hasTarget: this.meteorSpot() !== null };
+    }
+  }
+
+  private castSpell(spell: Spell, now: number): void {
+    if (spell === 'greatFireball') this.castGreatFireball(now);
+    if (spell === 'pyroblast') this.castPyroblast(now);
+    if (spell === 'blastWave') this.castBlastWave(now);
+    if (spell === 'meteor') this.castMeteor(now);
   }
 
   /** Play a cast or dash animation; walk and idle wait until it's done. */
@@ -889,31 +939,14 @@ export class GameScene extends Phaser.Scene {
   /**
    * E: stand still and charge (SPEC.md §5, cast time), then throw a huge Great Fireball. Needs an
    * enemy in range to start. Moving or dashing cancels it at no cost; see updateCast.
-   * Pressed while moving, the press waits a moment for you to stand still (updateBufferedPyroblast).
+   * Pressed while moving, the press waits a moment for you to stand still (pressSpell).
    */
-  private tryPyroblast(now: number): void {
-    this.pyroblastPressUntil = -Infinity;
-    const { cooldownSeconds } = TUNING.pyroblast;
-    if (!this.talents.pyroblast || !this.canCast(now) || !isReady(now / 1000, this.lastPyroblastAt / 1000, cooldownSeconds)) return;
-    if (this.isDashing(now) || !this.hasTargetWithin(TUNING.fireball.rangePx)) return;
-    // The keys as held now: `this.moving` is from last frame, and key events come before update.
-    if (this.moveInput().lengthSq() > 0) {
-      this.pyroblastPressUntil = now + TUNING.casting.castPressBufferSeconds * 1000;
-      return;
-    }
+  private castPyroblast(now: number): void {
     const castSeconds = this.talents.pyroblastCastSeconds; // Steady Hands
     this.cast = startCast(now / 1000, castSeconds);
     this.playAction('castHold');
     this.actionUntil = now + castSeconds * 1000; // hold the swell until the throw
     this.events.emit(GameEvent.PyroblastCastStarted);
-  }
-
-  /** A Pyroblast pressed while moving starts on the first frame you stand still, if that's soon. */
-  private updateBufferedPyroblast(now: number): void {
-    if (this.pyroblastPressUntil === -Infinity) return;
-    const step = stepBufferedPress(this.pyroblastPressUntil / 1000, now / 1000, this.moving);
-    if (step === 'expired') this.pyroblastPressUntil = -Infinity;
-    if (step === 'start') this.tryPyroblast(now); // checks cooldown and target again
   }
 
   private updateCast(now: number): void {
@@ -964,11 +997,16 @@ export class GameScene extends Phaser.Scene {
    * R: a meteor falls on the thickest crowd in range (not the boss or the nearest enemy), after a
    * warning circle. Instant to cast; the ground it hits burns. SPEC.md §6.2.
    */
-  private tryMeteor(now: number): void {
+  /** Where a meteor would land now: the thickest crowd in range, or null if none. */
+  private meteorSpot(): { x: number; y: number } | null {
     const m = TUNING.meteor;
-    if (!this.talents.meteor || !this.canCast(now) || !isReady(now / 1000, this.lastMeteorAt / 1000, m.cooldownSeconds)) return;
-    const spot = densestSpot(this.player, this.enemiesInRange(m.rangePx + m.radiusPx), m.rangePx, m.radiusPx);
-    if (!spot) return; // nothing in range: keep the cooldown
+    return densestSpot(this.player, this.enemiesInRange(m.rangePx + m.radiusPx), m.rangePx, m.radiusPx);
+  }
+
+  private castMeteor(now: number): void {
+    const m = TUNING.meteor;
+    const spot = this.meteorSpot();
+    if (!spot) return; // nothing in range: keep the cooldown (pressChecks already checked)
     this.lastMeteorAt = now;
     this.lastCastAt = now;
     this.faceTowards(spot.x - this.player.x);
@@ -1011,8 +1049,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
-  private tryBlastWave(now: number): void {
-    if (!this.talents.blastWave || !this.canCast(now) || !isReady(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds)) return;
+  private castBlastWave(now: number): void {
     this.lastBlastWaveAt = now;
     this.lastCastAt = now;
     this.playAction('blast');

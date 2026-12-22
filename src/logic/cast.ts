@@ -23,13 +23,31 @@ export function stepCast(cast: Cast, now: number, moving: boolean): CastStep {
   return castProgress(cast, now) >= 1 ? 'done' : 'casting';
 }
 
-// Press buffer (SPEC.md §5): a cast key pressed while still moving isn't dropped. It waits a
-// short window and the cast starts on the first frame you stand still.
+// Press buffer (SPEC.md §5): a spell key (Q, E, F, R) pressed a moment too early isn't dropped.
+// If only the global cooldown, or moving for a cast-time spell, stands in the way, the press waits
+// a short window and the spell goes out on the first frame it can.
 
-export type BufferedPress = 'start' | 'wait' | 'expired';
+export interface PressChecks {
+  /** Talent owned, run not over, no cast in progress, not dashing, own cooldown ready. */
+  usable: boolean;
+  globalCooldownReady: boolean;
+  /** An enemy in range (always true for spells that need none). */
+  hasTarget: boolean;
+  /** Standing still (always true for spells without a cast time). */
+  standingStill: boolean;
+}
 
-/** A buffered press waits until `until`; it starts once you stop moving, and lapses after. */
-export function stepBufferedPress(until: number, now: number, moving: boolean): BufferedPress {
-  if (now > until) return 'expired';
-  return moving ? 'wait' : 'start';
+export type PressResult = 'cast' | 'wait' | 'refused';
+
+/** What a spell press does now: cast, wait in the buffer, or nothing. */
+export function judgePress(c: PressChecks): PressResult {
+  if (!c.usable) return 'refused';
+  if (!c.globalCooldownReady) return 'wait'; // target checked again when it's ready
+  if (!c.hasTarget) return 'refused';
+  return c.standingStill ? 'cast' : 'wait';
+}
+
+/** A waiting press lapses once `now` is past `until`. */
+export function pressExpired(until: number, now: number): boolean {
+  return now > until;
 }

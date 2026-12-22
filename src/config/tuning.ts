@@ -191,7 +191,7 @@ export const TUNING = {
     greatFireballReleaseSeconds: 0.15,
     /** The Blast Wave ring spawns once the fire is out at his feet. */
     blastWaveReleaseSeconds: 0.25,
-    /** A cast-time spell (Pyroblast) pressed while moving waits this long for you to stand still. */
+    /** A spell press blocked only by the global cooldown (or, for Pyroblast, by moving) waits this long. */
     castPressBufferSeconds: 0.2,
   },
   /** Talent ability on E (SPEC.md §6.2): a cast, then a Great Fireball this many times bigger and stronger. */
