@@ -4,10 +4,10 @@ import * as S from './sprites';
 import { BOSS_EXTRAS, BOSS_MODELS, MAPS } from '../config/maps';
 
 const named: Record<string, PixelArt> = {
-  MAGE: S.MAGE, GHOUL: S.GHOUL, IMP: S.IMP, BRUTE: S.BRUTE, SPITTER: S.SPITTER, BLOATER: S.BLOATER,
+  MAGE: S.MAGE, GHOUL: S.GHOUL, IMP: S.IMP, BRUTE: S.BRUTE, SPITTER: S.SPITTER, BLOATER: S.BLOATER, BOMBLING: S.BOMBLING,
   FIREBALL: S.FIREBALL, GREAT_FIREBALL: S.GREAT_FIREBALL, BOSS_SHOT: S.BOSS_SHOT, SPITTER_SHOT: S.SPITTER_SHOT,
   EXPLOSION: S.EXPLOSION, CHEST: S.CHEST, CAST_FLASH: S.CAST_FLASH, FIRE_RING: S.FIRE_RING, FIRE_IMPACT: S.FIRE_IMPACT, GREAT_EXPLOSION: S.GREAT_EXPLOSION, FIZZLE: S.FIZZLE, LOGO: S.LOGO, EMBER: S.EMBER,
-  TIDE_ORB: S.TIDE_ORB, GROUND_FLAME: S.GROUND_FLAME,
+  TIDE_ORB: S.TIDE_ORB, VOID_ORB: S.VOID_ORB, PYLON: S.PYLON, GROUND_FLAME: S.GROUND_FLAME,
   ...Object.fromEntries(S.ICON_NAMES.map((n) => [`icon ${n}`, S.ICONS[n]])),
   // Every boss on every map: its model, palette and extras together.
   ...Object.fromEntries(MAPS.flatMap((m) => m.bosses.map((b) => [`boss ${b.name}`, S.bossArt(b.look)]))),
@@ -40,6 +40,8 @@ describe('interim pixel art', () => {
   });
 
   it('every decoration a map uses exists', () => {
+    expect(S.MAP_DECORATIONS).toHaveLength(MAPS.length);
+    expect(S.GROUND_ACCENTS).toHaveLength(MAPS.length);
     for (const list of S.MAP_DECORATIONS) for (const d of list) expect(S.DECORATIONS[d]).toBeDefined();
   });
 });

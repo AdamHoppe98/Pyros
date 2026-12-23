@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hpScaleAt, mixAt, pickMonsterType, shatterPoints, spitterVelocity, type MixSchedule } from './monsters';
+import { bomblingFuse, hpScaleAt, mixAt, pickMonsterType, shatterPoints, spitterVelocity, type MixSchedule } from './monsters';
 
 const schedule: MixSchedule = [
   { fromSeconds: 0, weights: { ghoul: 1, imp: 0, brute: 0 } },
@@ -25,6 +25,21 @@ describe('pickMonsterType', () => {
     expect(pickMonsterType(100, schedule, () => 0.49)).toBe('ghoul');
     expect(pickMonsterType(100, schedule, () => 0.6)).toBe('imp');
     expect(pickMonsterType(100, schedule, () => 0.9)).toBe('brute');
+  });
+});
+
+describe('bomblingFuse', () => {
+  const rules = { triggerPx: 60, fuseSeconds: 0.6 };
+  const bomb = { x: 0, y: 0 };
+
+  it('stays unlit until you are close', () => {
+    expect(bomblingFuse(null, bomb, { x: 61, y: 0 }, 1000, rules)).toBeNull();
+    expect(bomblingFuse(null, bomb, { x: 60, y: 0 }, 1000, rules)).toBe(1600);
+  });
+
+  it('keeps burning when you run away, and never restarts', () => {
+    expect(bomblingFuse(1600, bomb, { x: 500, y: 0 }, 1300, rules)).toBe(1600);
+    expect(bomblingFuse(1600, bomb, { x: 10, y: 0 }, 1300, rules)).toBe(1600);
   });
 });
 

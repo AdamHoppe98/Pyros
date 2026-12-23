@@ -7,8 +7,10 @@ import type { Point } from './geometry';
  * `zones` (Eruption) fires no projectiles: the scene places danger circles around the player.
  * `tide` (Orb Tide) neither: the scene warns at a screen edge, then sends a wall of orbs.
  * `lines` (Shatter Lines) neither: the scene places parallel danger lines through the player.
+ * `orb` (Void Orb) is one big, fast ball with its own cast time; it follows you until just before the throw.
+ * `pylons` (Pylon Grid) fires no projectiles: the scene raises the grid.
  */
-export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones' | 'tide' | 'lines';
+export type AttackKind = 'charge' | 'volley' | 'nova' | 'zones' | 'tide' | 'lines' | 'orb' | 'pylons';
 
 /** Enrage (SPEC.md §4.6): below this share of its HP, a boss attacks this often instead. */
 export interface Enrage {
@@ -42,6 +44,8 @@ export interface AttackRules {
   charge: { speed: number; durationSeconds: number };
   volley: { count: number; spreadRadians: number };
   nova: { count: number };
+  /** The Void Orb has its own windup, and keeps aiming until `aimLockSeconds` before the throw. */
+  orb: { castSeconds: number; aimLockSeconds: number };
 }
 
 export interface BrainState {
@@ -49,7 +53,7 @@ export interface BrainState {
   phaseTime: number;
   attackIndex: number;
   attack: AttackKind | null;
-  /** Locked when the windup starts. */
+  /** Locked when the windup starts, except for the Void Orb. */
   aimAngle: number;
 }
 
@@ -89,7 +93,11 @@ export function stepBrain(
     }
 
     case 'windup': {
-      if (t < rules.windupSeconds) return { brain: { ...brain, phaseTime: t }, velocity: STILL, fire: null };
+      if (t < windupFor(brain.attack, rules)) {
+        const aiming = brain.attack === 'orb' && !isOrbLocked(t, rules.orb);
+        const aimAngle = aiming ? Math.atan2(player.y - boss.y, player.x - boss.x) : brain.aimAngle;
+        return { brain: { ...brain, phaseTime: t, aimAngle }, velocity: STILL, fire: null };
+      }
       const next = { ...brain, phaseTime: 0, attackIndex: brain.attackIndex + 1 };
       if (brain.attack === 'charge') {
         return { brain: { ...next, phase: 'charge' }, velocity: polar(brain.aimAngle, rules.charge.speed), fire: null };
@@ -112,6 +120,15 @@ export function stepBrain(
   }
 }
 
+export function windupFor(attack: AttackKind | null, rules: AttackRules): number {
+  return attack === 'orb' ? rules.orb.castSeconds : rules.windupSeconds;
+}
+
+/** The last moment of a Void Orb cast: it no longer follows the player. */
+export function isOrbLocked(castTime: number, orb: AttackRules['orb']): boolean {
+  return castTime >= orb.castSeconds - orb.aimLockSeconds;
+}
+
 function approach(boss: Point, player: Point, behaviour: BossBehaviour): Point {
   const dx = player.x - boss.x;
   const dy = player.y - boss.y;
@@ -132,6 +149,7 @@ export function attackAngles(attack: AttackKind, aim: number, rules: AttackRules
     if (count === 1) return [aim];
     return Array.from({ length: count }, (_, i) => aim - spreadRadians / 2 + (spreadRadians * i) / (count - 1));
   }
+  if (attack === 'orb') return [aim];
   if (attack === 'nova') {
     const { count } = rules.nova;
     return Array.from({ length: count }, (_, i) => aim + (Math.PI * 2 * i) / count);

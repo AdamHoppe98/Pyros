@@ -155,7 +155,7 @@ map is open, so it's there after any win but the last map's.
 Requested by the user on 2026-12-15. Values marked [P] are proposals.
 
 **Progression**
-- There are **4 maps** (map 4 added 2026-12-17), played in order. **Winning a run on a map unlocks the next one**, at any
+- There are **5 maps** (map 4 added 2026-12-17, map 5 on 2026-12-23), played in order. **Winning a run on a map unlocks the next one**, at any
   level. Map 1 is open from the start.
 - On the start screen a **Map** row (◀ ▶, like difficulty) picks any unlocked map. **The row
   shows the map's number as "Map 1", "Map 2", "Map 3" to the right of its name**, so you can
@@ -167,15 +167,15 @@ Requested by the user on 2026-12-15. Values marked [P] are proposals.
 
 **What changes per map**
 
-| | Map 1: **Ashen Fields** [P] | Map 2: **Cinder Marsh** [P] | Map 3: **Obsidian Keep** [P] | Map 4: **Shattered Glacier** [P] |
-|---|---|---|---|---|
-| Ground | brown (today's) | dark green-brown [P] | dark grey-purple [P] | pale ice blue, cracked, with ice shards [P] |
-| Monster HP | ×1 | ×1.3 [P] | ×1.7 [P] | ×2.2 [P] |
-| Spawn rate | ×1 | ×1.25 [P] | ×1.5 [P] | ×1.75 [P] |
-| Boss HP | ×1 | ×1.4 [P] | ×1.9 [P] | ×2.5 [P] |
-| XP | ×1 | ×1.5 | ×2 | ×2.5 [P] |
-| New monster | (none) | **Spitter** | **Bloater** | **Shardling** |
-| Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] | about level 28 [P] |
+| | Map 1: **Ashen Fields** [P] | Map 2: **Cinder Marsh** [P] | Map 3: **Obsidian Keep** [P] | Map 4: **Shattered Glacier** [P] | Map 5: **Rift Sanctum** [P] |
+|---|---|---|---|---|---|
+| Ground | brown (today's) | dark green-brown [P] | dark grey-purple [P] | pale ice blue, cracked, with ice shards [P] | near-black blue-green temple stone with glowing rune cracks and small void pools [P] |
+| Monster HP | ×1 | ×1.3 [P] | ×1.7 [P] | ×2.2 [P] | ×2.6 [P] |
+| Spawn rate | ×1 | ×1.25 [P] | ×1.5 [P] | ×1.75 [P] | ×1.9 [P] |
+| Boss HP | ×1 | ×1.4 [P] | ×1.9 [P] | ×2.5 [P] | ×3 [P] |
+| XP | ×1 | ×1.5 | ×2 | ×2.5 [P] | ×3 [P] |
+| New monster | (none) | **Spitter** | **Bloater** | **Shardling** | **Bombling** |
+| Aimed at | barely winnable at level 1 | about level 10 [P] | about level 20 [P] | about level 28 [P] | the maximum level (30) [P] |
 
 **Map 4, the Shattered Glacier** (user, 2026-12-17: "harder than map 3", ice theme chosen from
 Claude's proposal). A fire mage deep in the ice: after three ever darker and hotter maps it turns
@@ -185,6 +185,12 @@ unlocks it.
 - **Probe (2026-12-17):** the same unkillable idle bot (auto-attack and Great Fireball, no
   talents) for 60 s on map 3 and map 4: monsters alive 220 → 258, boss 1 at 30% → 51% HP left.
   Map 4 is clearly harder, and its crowd gets close to the 300-monster cap.
+
+**Map 5, the Rift Sanctum** (user, 2026-12-23: their ideas for a pylon grid, big purple balls and
+walking bombs; theme and numbers from Claude's plan). A ruined temple floating in the void. It's
+harder through the **Bombling**, the **Void Orb** and the lethal **Pylon Grid** (all below); the spawn
+rate rises only a little because map 4's crowd is already near the 300-monster cap. Winning map 4
+unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so it has to be won again.
 
 - The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
   before the loss penalty. **The player isn't told about the map bonus** (user's choice, 2026-12-15):
@@ -202,19 +208,46 @@ unlocks it.
   slower than you; hit for 4). Shards never spawn on their own. Killing a crowd of Shardlings
   slowly fills the screen with Shards, so area damage (Blast Wave, Scorched Earth, Meteor) pays off.
   Joins the mix at 0:30.
+- **Bombling** (map 5+, user 2026-12-23) [P]: a small walking bomb, 12 HP, speed 240 (a bit faster than
+  you), in packs of 3. Touching it does nothing. Within **60 px** of you it stops and lights its fuse
+  for **0.6 s**, shown as the usual danger circle while it flashes; then it explodes for **35** within
+  **90 px**. A lit fuse never goes out, but you can walk clear in time, or dash.
+  - **Shooting it first** kills it without an explosion, lit or not, and counts as a normal kill.
+  - **The blast also hurts other monsters** (120 damage, not bosses), so you can lure bombs into a
+    crowd. Those kills count as yours (XP, Cauterize). The bomb that blows itself up doesn't.
+  - On the map from the start of the run.
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
 
-| | Map 1 (today) | Map 2 [P] | Map 3 [P] | Map 4 [P] |
-|---|---|---|---|---|
-| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row (40 damage, not lethal), then **Shatter Lines** |
-| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 50 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% |
-| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 60 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% |
+| | Map 1 (today) | Map 2 [P] | Map 3 [P] | Map 4 [P] | Map 5 [P] |
+|---|---|---|---|---|---|
+| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row (40 damage, not lethal), then **Shatter Lines** | **The Rift Stalker**: fast; charge (45 damage), **Void Orb**, charge |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 50 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% | **The Pylon Keeper**: keeps away; **Pylon Grid**, Void Orb, 7-shot volley, Void Orb, 20-shot nova |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 60 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% | **The Void King**: **Pylon Grid**, Void Orb, charge (50 damage), Eruption, Void Orb; **enrages below 50% HP** (every 1.1 s instead of 1.8 s); summons 6 Bomblings at 66% and 33% |
 
 Map 4's bosses [P]: the Rime Hound is the `beast` in ice blue with white claws and pale blue
 eyes; the Frost Witch the `caster` in white with a pale blue glow; the Frozen King the `king` in
 blue-black with pale blue trim and a new **`iceCrown`** extra (jagged ice spikes). Base HP 1500 /
 2400 / 3200 and XP 160 / 320 / 640, a step above the same slot on map 3.
+
+Map 5's bosses [P]: the Rift Stalker is the `beast` in dark violet, the Pylon Keeper the `caster` in
+teal with a purple glow, the Void King the `king` in black-purple with a new **`voidCrown`** extra
+(floating shards with glowing tips). Base HP 1600 / 2500 / 3400 and XP 200 / 400 / 800. Boss 1 teaches
+the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
+
+- **Void Orb** (new attack, user 2026-12-23; **only on map 5 and later maps**): the boss stands still
+  and charges a growing purple ball for **1 s**. It follows you, then locks its aim for the last
+  **0.25 s** [P] (a white ring shows it), so you sidestep late. The ball is 3× a boss shot (22 px
+  radius), flies at **600 px/s** [P] (boss shots: 260) and hits for **50**.
+- **Pylon Grid** (new attack, user 2026-12-23; **only on map 5 and later maps**): pylons rise in a square
+  grid over the **whole map**, 260 px apart [P], shifted at random each time. For **5 s** they pulse
+  short sparks (60 px [P]) north, south, east and west, faster in the last 2 s [P]. Then beams join every
+  pylon to its neighbours for one flash: **standing between two pylons kills you**, whatever your HP
+  or shield. The squares between the beams (220 px of open ground) are safe.
+  - A well-timed dash or Fire Ward saves you. Beams don't hurt monsters or the boss [P]. Pylons
+    aren't solid and can't be shot [P].
+  - The boss keeps attacking during the 5 s. Its attack cycle is always longer than the warning, so there's only one grid at
+    a time. **Killing the boss removes the pylons** [P].
 
 - **Shatter Lines** (new attack, map 4, 2026-12-17) [P]: after the boss's windup, **8 long
   parallel lines** (4 until 2026-12-18; the Frozen King has 9) cross the ground around you at a random angle, one of them right through you.
@@ -279,7 +312,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     model in new colours is the cheapest new boss.
   - **Extras** (optional, any number): parts drawn over the model, using the same palette plus
     fire and egg colours. Today: `flameCrown` (the Pyre King), `eggSacs` (the Brood Mother) and
-    `iceCrown` (the Frozen King).
+    `iceCrown` (the Frozen King) and `voidCrown` (the Void King).
     Later ideas: wings, cape, spikes, flame aura, floating runes [P].
 - Today's nine bosses use 3 models; the Hunter, Storm Caller, Juggernaut and Pyre King got their
   own accent and glow colours, and the Brood Mother and Pyre King their extras.

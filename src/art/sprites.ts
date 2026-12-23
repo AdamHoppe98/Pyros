@@ -297,6 +297,32 @@ export const SHARD: PixelArt = {
   frames: [SHARD_A, swapChars(SHARD_A, { w: 'C', C: 'w' })],
 };
 
+/** Map 5: a round violet bomb on quick little legs, its fuse sparking. Frame 2 is the lit flash. */
+const BOMBLING_A = mirror([
+  '......f',
+  '.....yf',
+  '......k',
+  '...kkkk',
+  '..kVVvv',
+  '.kVvvvv',
+  '.kvvevv',
+  '.kvveev',
+  '.kvvvvv',
+  '.kdvvvv',
+  '..kddvv',
+  '...kkkk',
+  '...kk..',
+  '..kkk..',
+]);
+export const BOMBLING: PixelArt = {
+  palette: { k: 0x120818, v: 0x6a35b0, V: 0xa070e8, d: 0x3e1c70, e: 0xffe060, f: 0xffb040, y: 0xfff0a0, W: 0xffffff, w: 0xf0d8ff },
+  frames: [
+    BOMBLING_A,
+    replaceRows(swapChars(BOMBLING_A, { f: 'y', y: 'f' }), { 12: '....kk..kk....', 13: '....kkk.kkk...' }),
+    swapChars(BOMBLING_A, { v: 'w', V: 'W', d: 'V', e: 'k', f: 'y' }),
+  ],
+};
+
 // ── Bosses: shared models, recoloured per boss, with optional extras on top (SPEC.md §4.6) ──
 
 const BEAST = mirror([
@@ -442,9 +468,18 @@ const ICE_CROWN = mirror([
   '.........kaaaaaa',
 ]);
 
+/** Tall floating shards in the accent colour with glowing tips (the Void King). */
+const VOID_CROWN = mirror([
+  '.......e..e....e',
+  '.......a..a.k.ka',
+  '........k.kakkaa',
+  '.........kaaaaaa',
+]);
+
 const BOSS_EXTRA_ART: Record<BossExtra, [string[], string[]]> = {
   flameCrown: [FLAME_CROWN, swapChars(FLAME_CROWN, { F: 'f', f: 'F' })],
   eggSacs: [EGG_SACS, swapChars(EGG_SACS, { v: 'V' })],
+  voidCrown: [VOID_CROWN, swapChars(VOID_CROWN, { e: 'o', a: 'e' })],
   iceCrown: [ICE_CROWN, swapChars(ICE_CROWN, { w: 'a', a: 'w' })],
 };
 
@@ -698,6 +733,39 @@ export const BOSS_SHOT: PixelArt = {
   ],
 };
 
+/** Void Orb: a big ball of void, 22 px (44 on screen), 3× a boss shot. 2 pulsing frames. */
+export const VOID_ORB: PixelArt = {
+  palette: { k: 0x2a0848, d: 0x6a1cb0, p: 0xa040f0, P: 0xe0a0ff, w: 0xffffff },
+  frames: [
+    circleGrid(22, [{ radius: 11, char: 'P' }, { radius: 10, char: 'd' }, { radius: 8, char: 'p' }, { radius: 5.5, char: 'P' }, { radius: 3, char: 'w' }]),
+    circleGrid(22, [{ radius: 11, char: 'p' }, { radius: 10, char: 'd' }, { radius: 7, char: 'p' }, { radius: 4.5, char: 'k' }, { radius: 2.5, char: 'P' }]),
+  ],
+};
+
+/** Pylon Grid: a dark stone obelisk with a glowing violet core. 2 pulsing frames. */
+const PYLON_A = mirror([
+  '.......k',
+  '......kP',
+  '.....kPp',
+  '.....kpp',
+  '.....kSk',
+  '....kSss',
+  '....kSsp',
+  '....kSpP',
+  '....kSpP',
+  '....kSsp',
+  '....ksss',
+  '...kSsss',
+  '...kssss',
+  '..kSssss',
+  '..kddddd',
+  '..kkkkkk',
+]);
+export const PYLON: PixelArt = {
+  palette: { k: 0x0a0a12, s: 0x46506a, S: 0x7a88a8, d: 0x2a3044, p: 0xb060ff, P: 0xf0d0ff },
+  frames: [PYLON_A, swapChars(PYLON_A, { p: 'P', P: 'p' })],
+};
+
 /** Orb Tide: a fire orb, 12 px (24 on screen), bigger than a boss shot so the wall reads. */
 export const TIDE_ORB: PixelArt = {
   palette: { k: 0x6a1a08, r: 0xd0381a, o: 0xff8a1a, y: 0xffe080 },
@@ -929,6 +997,43 @@ export const DECORATIONS: Record<string, PixelArt> = {
       'kkkkkkkkkk',
     ]],
   },
+  runeCrack: {
+    palette: { k: 0x081210, t: 0x1e6a66, T: 0x4ac8c0 },
+    frames: [[
+      'kk........',
+      'ktk....k..',
+      '.ktk..ktk.',
+      '..kTkktk..',
+      '...kTTk...',
+      '..ktkkTk..',
+      '.ktk..ktk.',
+      '..k....kk.',
+    ]],
+  },
+  brokenPillar: {
+    palette: { k: 0x0a1412, s: 0x3a4e4c, S: 0x5e7674, d: 0x263634 },
+    frames: [[
+      '..k..kk...',
+      '.kSkkSsk..',
+      '.kSSSssk..',
+      '.kSsdsdk..',
+      '.kSsdsdk..',
+      '.kSsdsdkk.',
+      'kSSSssssdk',
+      'kkkkkkkkkk',
+    ]],
+  },
+  voidPool: {
+    palette: { k: 0x050a0c, v: 0x140a24, p: 0x5a2e90, w: 0xc8a0f0 },
+    frames: [[
+      '...pppp...',
+      '.ppkkkkpp.',
+      'pkkvwvvkkp',
+      'pkvvvvwvkp',
+      '.ppkkkkpp.',
+      '...pppp...',
+    ]],
+  },
   lavaCrack: {
     palette: { k: 0x0c0606, d: 0x8a1a0a, F: 0xff6a1a },
     frames: [[
@@ -950,9 +1055,10 @@ export const MAP_DECORATIONS: readonly (readonly string[])[] = [
   ['reeds', 'puddle', 'mushroom', 'rock'],
   ['crystal', 'skull', 'lavaCrack'],
   ['iceShard', 'iceCrack', 'snowDrift', 'rock'],
+  ['runeCrack', 'brokenPillar', 'voidPool', 'runeCrack'],
 ];
 
-export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a, 0xc8e4f0];
+export const GROUND_ACCENTS: readonly number[] = [0x6a2a14, 0x3a5a2a, 0x4a3a6a, 0xc8e4f0, 0x1e5a56];
 
 // ── The PYROS logo: pixel letters in a fire gradient, outlined ──
 

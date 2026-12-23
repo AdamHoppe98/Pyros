@@ -45,6 +45,8 @@ export const textureKeys = {
   bossShot: 'boss-shot',
   spitterShot: 'spitter-shot',
   tideOrb: 'tide-orb',
+  voidOrb: 'void-orb',
+  pylon: 'pylon',
   explosion: 'explosion',
   castFlash: 'cast-flash',
   fireImpact: 'fire-impact',
@@ -102,6 +104,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.monster('bloater'), pixel: { art: S.BLOATER, pixelSize: 2 }, anims: [loop('walk', [0, 1], 2)] },
   { key: textureKeys.monster('shardling'), pixel: { art: S.SHARDLING, pixelSize: 2 }, anims: [loop('walk', [0, 1], 3)] },
   { key: textureKeys.monster('shard'), pixel: { art: S.SHARD, pixelSize: 2 }, anims: [loop('walk', [0, 1], 8)] },
+  // Frame 3 is the flash while its fuse burns.
+  { key: textureKeys.monster('bombling'), pixel: { art: S.BOMBLING, pixelSize: 2 }, anims: [loop('walk', [0, 1], 10), loop('fuse', [2, 0], 12)] },
   ...MAPS.flatMap((map, m) =>
     map.bosses.map((boss, i) => ({
       key: textureKeys.boss(m, i),
@@ -126,6 +130,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.bossShot, pixel: { art: S.BOSS_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.tideOrb, pixel: { art: S.TIDE_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
+  { key: textureKeys.voidOrb, pixel: { art: S.VOID_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 12)] },
+  { key: textureKeys.pylon, pixel: { art: S.PYLON, pixelSize: 3 }, anims: [loop('fx', [0, 1], 4)] },
   { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },
   // Shown at 48 px (3×) so chests stand out (user, 2026-12-16).
   { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 3 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },

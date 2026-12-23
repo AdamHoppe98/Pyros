@@ -11,6 +11,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
   xp = 0;
   /** Spitters: when the next shot goes out (scene time, ms). */
   nextShotAt = 0;
+  /** Bomblings: when the lit fuse runs out (scene time, ms), or null while unlit. */
+  fuseEndsAt: number | null = null;
 
   spawn(type: MonsterType, x: number, y: number, stats: { hp: number; speed: number; contactDamage: number; radius: number; xp: number }): void {
     this.enableBody(true, x, y, true, true);
@@ -19,6 +21,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     this.speed = stats.speed;
     this.contactDamage = stats.contactDamage;
     this.xp = stats.xp;
+    this.fuseEndsAt = null;
     centerCircle(this, stats.radius);
     this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     playArt(this, 'walk');

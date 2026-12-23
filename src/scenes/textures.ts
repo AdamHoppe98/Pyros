@@ -9,6 +9,8 @@ export const Tex = {
   BossShot: textureKeys.bossShot,
   SpitterShot: textureKeys.spitterShot,
   TideOrb: textureKeys.tideOrb,
+  VoidOrb: textureKeys.voidOrb,
+  Pylon: textureKeys.pylon,
   Explosion: textureKeys.explosion,
   CastFlash: textureKeys.castFlash,
   FireImpact: textureKeys.fireImpact,

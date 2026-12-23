@@ -17,7 +17,8 @@ import { nextMapAfter, unlockAfterWin } from '../logic/maps';
 import { isInZone, placeZones, zoneProgress, type Zone } from '../logic/zones';
 import { isOnLine, lineProgress, placeLines, type IceLine } from '../logic/lines';
 import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
-import { hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type MonsterType } from '../logic/monsters';
+import { createGrid, isOnBeam, sparkPulse, type PylonGrid } from '../logic/pylons';
+import { bomblingFuse, hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave, writeTestMap } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
@@ -62,6 +63,11 @@ const CHEST_ARROW_MARGIN = 28;
 const CHEST_ARROW_REACH = 0.5;
 /** Monsters in one spawn appear this close together. */
 const PACK_SPREAD_PX = 40;
+/**
+ * Pylon Grid's look. Pylons stand over the monsters but under the boss and the mage; `baseY` is the
+ * part of the art that sits on the grid point. They rise in, and the beams fade after the flash.
+ */
+const PYLON_LOOK = { depth: 2, baseY: 0.6, riseSeconds: 0.35, beamFadeSeconds: 0.35, edge: 0x8a2be2, core: 0xf4e0ff, spark: 0xd08aff };
 /** Pause between the run ending and the results screen. */
 const END_DELAY_MS = 1500;
 
@@ -100,6 +106,12 @@ export class GameScene extends Phaser.Scene {
   private tides: { side: Side; fireAt: number; rules: TideRules }[] = [];
   /** Shatter Lines waiting to burst. */
   private lines: IceLine[] = [];
+  /** The Pylon Grid standing on the map (at most one), its pylon sprites, and when its beams fired. */
+  private pylons: PylonGrid | null = null;
+  private pylonPool!: Phaser.GameObjects.Group;
+  private beamGfx!: Phaser.GameObjects.Graphics;
+  /** The Void Orb growing in front of the boss while it's cast. */
+  private orbCharge!: Phaser.GameObjects.Sprite;
   private iceSparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
@@ -184,6 +196,7 @@ export class GameScene extends Phaser.Scene {
     this.zones = [];
     this.tides = [];
     this.lines = [];
+    this.pylons = null;
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.ended = false;
@@ -196,6 +209,11 @@ export class GameScene extends Phaser.Scene {
     this.telegraphs = this.add.graphics().setDepth(1);
     // Above monsters and bosses, below the HUD: the edge warning must be seen.
     this.tideWarnings = this.add.graphics().setDepth(50);
+
+    this.beamGfx = this.add.graphics().setDepth(PYLON_LOOK.depth);
+    this.pylonPool = this.add.group({ classType: Phaser.GameObjects.Sprite });
+    this.orbCharge = this.add.sprite(0, 0, Tex.VoidOrb).setDepth(12).setVisible(false);
+    playArt(this.orbCharge, 'fx');
 
     this.player = this.physics.add.sprite(width / 2, height / 2, Tex.Player).setDepth(10);
     playArt(this.player, 'idle');
@@ -250,7 +268,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
       this.burn(m as Monster);
-      this.touchAttack(m as Monster, (m as Monster).contactDamage);
+      if ((m as Monster).contactDamage > 0) this.touchAttack(m as Monster, (m as Monster).contactDamage);
     });
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
@@ -301,6 +319,8 @@ export class GameScene extends Phaser.Scene {
     this.updateZones(time);
     this.updateLines(time);
     this.updateTides(time);
+    this.updatePylons(time);
+    this.updateBomblings(time);
     this.spawnMonsters(dt);
     this.spawnTimedChest();
     this.autoFire(dt, time);
@@ -416,6 +436,8 @@ export class GameScene extends Phaser.Scene {
       if (m.type === 'spitter') {
         const v = spitterVelocity(m, this.player, TUNING.spitter.keepDistancePx, m.speed);
         m.setVelocity(v.x, v.y);
+      } else if (m.fuseEndsAt !== null) {
+        m.setVelocity(0, 0); // a lit Bombling stands still
       } else {
         this.physics.moveToObject(m, this.player, m.speed);
       }
@@ -437,15 +459,53 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
+   * Bomblings (SPEC.md §4.6): close to you they stop and light the fuse, shown as a danger circle,
+   * then blow up. The blast hurts you and other monsters. Shooting one first puts it out.
+   */
+  private updateBomblings(now: number): void {
+    const b = TUNING.bombling;
+    for (const m of this.activeMonsters()) {
+      if (m.type !== 'bombling' || !m.active) continue; // an earlier blast this frame may have killed it
+      const wasLit = m.fuseEndsAt !== null;
+      m.fuseEndsAt = bomblingFuse(m.fuseEndsAt, m, this.player, now, b);
+      if (m.fuseEndsAt === null) continue;
+      if (!wasLit) {
+        playArt(m, 'fuse');
+        this.events.emit(GameEvent.BomblingLit, m.x, m.y);
+      }
+      if (now < m.fuseEndsAt) {
+        this.drawDangerCircle(m, b.blastRadiusPx, 1 - (m.fuseEndsAt - now) / (b.fuseSeconds * 1000));
+        continue;
+      }
+      // It's gone without a kill, XP or heal: only shooting it earns those.
+      const at = { x: m.x, y: m.y };
+      m.kill();
+      this.explosion(at.x, at.y, b.blastRadiusPx);
+      this.sparks.explode(16, at.x, at.y);
+      this.events.emit(GameEvent.BomblingExploded, at.x, at.y);
+      for (const other of this.activeMonsters()) {
+        const reach = b.blastRadiusPx + (other.body as Phaser.Physics.Arcade.Body).halfWidth;
+        if (Phaser.Math.Distance.Between(at.x, at.y, other.x, other.y) <= reach) this.damageMonster(other, b.blastMonsterDamage);
+      }
+      const zone = { ...at, radius: b.blastRadiusPx, startAt: 0, detonateAt: now, damage: b.blastDamage };
+      if (isInZone(zone, this.player, TUNING.player.radius)) this.damagePlayer(b.blastDamage);
+    }
+  }
+
+  /** "A circle with a growing middle" always means: get out before it's full. */
+  private drawDangerCircle(at: { x: number; y: number }, radius: number, progress: number): void {
+    this.telegraphs.fillStyle(0xff2a2a, 0.12).fillCircle(at.x, at.y, radius);
+    this.telegraphs.lineStyle(2, 0xff2a2a, 0.9).strokeCircle(at.x, at.y, radius);
+    this.telegraphs.fillStyle(0xff5a00, 0.45).fillCircle(at.x, at.y, radius * progress);
+  }
+
+  /**
    * Danger circles: an inner circle grows to the edge, then the circle detonates and hurts
    * you if you're in it (dashing still dodges). Used by Eruption and by bloater bursts.
    */
   private updateZones(now: number): void {
     for (const z of this.zones) {
-      const progress = zoneProgress(z, now);
-      this.telegraphs.fillStyle(0xff2a2a, 0.12).fillCircle(z.x, z.y, z.radius);
-      this.telegraphs.lineStyle(2, 0xff2a2a, 0.9).strokeCircle(z.x, z.y, z.radius);
-      this.telegraphs.fillStyle(0xff5a00, 0.45).fillCircle(z.x, z.y, z.radius * progress);
+      this.drawDangerCircle(z, z.radius, zoneProgress(z, now));
       if (now < z.detonateAt) continue;
       this.explosion(z.x, z.y, z.radius);
       if (isInZone(z, this.player, TUNING.player.radius)) this.damagePlayer(z.damage);
@@ -538,6 +598,85 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.lines.some((l) => now >= l.detonateAt)) this.cameras.main.shake(120, 0.005);
     this.lines = this.lines.filter((l) => now < l.detonateAt);
+  }
+
+  /** Pylon Grid (SPEC.md §4.6): raise a pylon on every crossing of a new grid. */
+  private raisePylons(boss: Boss, now: number): void {
+    this.clearPylons();
+    this.pylons = createGrid(this.physics.world.bounds, boss.pylonRules(), now, Math.random);
+    for (const x of this.pylons.xs) for (const y of this.pylons.ys) {
+      const pylon = this.pylonPool.get(x, y, Tex.Pylon) as Phaser.GameObjects.Sprite;
+      pylon.setActive(true).setVisible(true).setOrigin(0.5, PYLON_LOOK.baseY).setDepth(PYLON_LOOK.depth).setAlpha(1);
+      playArt(pylon, 'fx');
+    }
+  }
+
+  private clearPylons(): void {
+    this.pylons = null;
+    this.beamGfx.clear();
+    for (const p of this.pylonPool.getChildren() as Phaser.GameObjects.Sprite[]) p.setActive(false).setVisible(false);
+  }
+
+  /**
+   * Sparks reach out from every pylon until the beams fire: one flash that kills you if you stand
+   * between two pylons (dashing and Fire Ward still save you). Then the grid fades away.
+   */
+  private updatePylons(now: number): void {
+    const grid = this.pylons;
+    if (!grid) return;
+    const g = this.beamGfx.clear();
+    const look = PYLON_LOOK;
+    const fade = 1 - (now - grid.fireAt) / (look.beamFadeSeconds * 1000);
+    if (fade <= 0) {
+      this.clearPylons();
+      return;
+    }
+    const rise = Math.min(1, (now - grid.startAt) / (look.riseSeconds * 1000));
+    for (const p of this.pylonPool.getChildren() as Phaser.GameObjects.Sprite[]) {
+      if (p.active) p.setScale(1, rise).setAlpha(Math.min(1, fade));
+    }
+
+    // Only what's on screen is drawn; the grid covers the whole map.
+    const view = this.playerView();
+    const { spacingPx } = grid;
+    const xs = grid.xs.filter((x) => x > view.x - spacingPx && x < view.x + view.width + spacingPx);
+    const ys = grid.ys.filter((y) => y > view.y - spacingPx && y < view.y + view.height + spacingPx);
+
+    if (now < grid.fireAt) {
+      const sparks = TUNING.bossAttacks.pylonSparks;
+      const pulse = sparkPulse(grid, now, sparks) * rise;
+      const reach = sparks.reachPx * pulse;
+      for (const x of xs) for (const y of ys) {
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          // No spark where no beam will come: past the outermost pylons.
+          const nx = dx === 0 || (dx > 0 ? x < grid.xs[grid.xs.length - 1]! : x > grid.xs[0]!);
+          const ny = dy === 0 || (dy > 0 ? y < grid.ys[grid.ys.length - 1]! : y > grid.ys[0]!);
+          if (!nx || !ny) continue;
+          g.lineStyle(10, look.edge, 0.35 * pulse).lineBetween(x, y, x + dx * reach, y + dy * reach);
+          g.lineStyle(4, look.spark, 0.95 * pulse).lineBetween(x, y, x + dx * reach, y + dy * reach);
+        }
+      }
+      return;
+    }
+
+    // The beams, as wide as the part that kills.
+    const beam = (width: number, color: number, alpha: number) => {
+      g.lineStyle(width, color, alpha * fade);
+      const [left, right] = [xs[0]!, xs[xs.length - 1]!];
+      const [top, bottom] = [ys[0]!, ys[ys.length - 1]!];
+      for (const x of xs) if (ys.length > 1) g.lineBetween(x, top, x, bottom);
+      for (const y of ys) if (xs.length > 1) g.lineBetween(left, y, right, y);
+    };
+    beam(grid.halfWidth * 2, look.edge, 0.55);
+    beam(grid.halfWidth, look.spark, 0.8);
+    beam(grid.halfWidth * 0.5, look.core, 1);
+
+    if (grid.damage > 0) {
+      this.cameras.main.shake(200, 0.008);
+      this.events.emit(GameEvent.PylonsFired);
+      if (isOnBeam(grid, this.player, TUNING.player.radius)) this.damagePlayer(grid.damage);
+      grid.damage = 0; // one flash: what's left is only the light fading
+    }
   }
 
   private addZone(x: number, y: number, radius: number, delaySeconds: number, damage: number): void {
@@ -673,8 +812,15 @@ export class GameScene extends Phaser.Scene {
   private updateBoss(dt: number, now: number): void {
     this.telegraphs.clear();
     const boss = this.activeBoss();
+    this.orbCharge.setVisible(false);
     if (!boss) return;
     const fire = boss.think(dt, this.player);
+    // The Void Orb grows in front of the boss; a white ring means it no longer follows you.
+    const orb = boss.orbCast(this.player);
+    if (orb) {
+      this.orbCharge.setVisible(true).setPosition(orb.x, orb.y).setScale(0.2 + 0.8 * orb.progress);
+      if (orb.locked) this.telegraphs.lineStyle(3, 0xffffff, 0.9).strokeCircle(orb.x, orb.y, boss.orbStats().radius + 6);
+    }
     boss.drawTelegraph(this.telegraphs);
     // Enraged: a pulsing pale ring around the boss.
     if (boss.isEnraged()) {
@@ -700,11 +846,13 @@ export class GameScene extends Phaser.Scene {
     if (fire.attack === 'tide') {
       this.tides.push({ side: pickSide(Math.random), fireAt: now + boss.tideRules().warningSeconds * 1000, rules: boss.tideRules() });
     }
+    if (fire.attack === 'pylons') this.raisePylons(boss, now);
+    const isOrb = fire.attack === 'orb';
     for (const angle of fire.angles) {
       const shot = this.enemyShots.get() as Projectile | null;
       if (!shot) break;
-      shot.setTexture(Tex.BossShot);
-      shot.launch(boss, angle, now, boss.projectileStats());
+      shot.setTexture(isOrb ? Tex.VoidOrb : Tex.BossShot).setDepth(isOrb ? 8 : 0);
+      shot.launch(isOrb ? boss.orbPoint(this.player) : boss, angle, now, isOrb ? boss.orbStats() : boss.projectileStats());
     }
     this.events.emit(GameEvent.BossAttack, fire.attack);
   }
@@ -735,6 +883,8 @@ export class GameScene extends Phaser.Scene {
     if (boss.hp <= 0) {
       boss.kill();
       this.telegraphs.clear();
+      this.clearPylons(); // the grid falls with its boss
+      this.orbCharge.setVisible(false);
       this.run = bossKilled(this.run);
       this.runXp += boss.def.xp;
       this.healOnKill(TUNING.cauterize.bossHeal);

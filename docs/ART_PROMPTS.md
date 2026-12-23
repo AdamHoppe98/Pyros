@@ -346,6 +346,15 @@ diamond shaped, pale blue (#d8f0ff / #8fc8e8) with a white glint. Frame 2: the g
 to the other side. 1px dark blue-black outline (#0e1a24), transparent background.
 ```
 
+**Bombling (14 × 14, 3 frames, map 5):** a walking bomb that runs at you and explodes.
+```
+Pixel art sprite sheet, 3 frames of 14x14 in one row: a small round bomb creature from a
+top-down 3/4 view, front facing. Violet shell (#a070e8 / #6a35b0 / #3e1c70), angry yellow
+eyes (#ffe060), a short fuse with an orange spark on top, two quick little legs. Frames 1
+and 2: running, legs swap. Frame 3: the same bomb flashing almost white just before it
+explodes. 1px dark outline (#120818), transparent background.
+```
+
 ---
 
 ## Bosses
@@ -381,6 +390,9 @@ Fill in `[NAME]`, `[DESCRIPTION]` and `[COLOUR]` from this list:
 | `boss-3-0` | Shattered Glacier | The Rime Hound | a lean, fast ice hound with frost on its back, white claws and pale blue glowing eyes, built to charge | ice blue #5a8ab0, white |
 | `boss-3-1` | Shattered Glacier | The Frost Witch | a tall witch in a white hooded robe with a staff of pale blue ice, frost swirling around her hands | white #e8f0f8, pale blue #9fe0ff |
 | `boss-3-2` | Shattered Glacier | The Frozen King | the final boss: a king in blue-black armour with a crown of jagged ice spikes, frost on his cape and pale blue glowing eyes | blue-black #1e2a44, pale blue #9fe0ff |
+| `boss-4-0` | Rift Sanctum | The Rift Stalker | a hulking horned beast from the void, dark violet hide, glowing purple eyes and claws, purple energy leaking from cracks in its body | dark violet #3e3158, purple #9a5ae0 |
+| `boss-4-1` | Rift Sanctum | The Pylon Keeper | a tall hooded temple guardian in teal robes with glowing purple eyes, small stone obelisks floating around the hands | teal #2a8a88, purple #b060ff |
+| `boss-4-2` | Rift Sanctum | The Void King | the final boss: a king in black-purple armour with a crown of floating crystal shards with glowing tips, a cape that fades into the void | black-purple #2a1a40, purple #b060ff |
 
 ---
 
@@ -400,6 +412,7 @@ on top of it. No large features, no objects, no lighting gradient. Hard pixels.
 | `ground-1` | Cinder Marsh | Dark swamp mud and moss, murky green-brown (#1e2418 / #252c1d), small wet patches |
 | `ground-2` | Obsidian Keep | Dark obsidian stone floor, purple-grey (#1f1a24 / #27202e), faint purple veins and fine cracks |
 | `ground-3` | Shattered Glacier | Pale cracked ice, light blue-grey (#8fa9ba / #9ab4c4), fine white cracks and a few frosty specks; muted so fire and monsters stand out |
+| `ground-4` | Rift Sanctum | Ruined temple floor of near-black blue-green stone (#14211f / #1a2b29), worn slabs, fine cracks with a faint teal glow (#1e5a56) |
 
 **Decorations** (single images, small, about 10 × 8 px; they're scattered on the ground and are
 not solid):
@@ -422,6 +435,9 @@ ground: [OBJECT]. Muted colours, 1px dark outline, transparent background.
 | `deco-iceShard` | 4 | a small cluster of pale blue ice shards pointing up |
 | `deco-iceCrack` | 4 | a thin bright crack in pale ice |
 | `deco-snowDrift` | 4 | a small low drift of white snow |
+| `deco-runeCrack` | 5 | a small crack in dark stone glowing teal, shaped like a broken rune |
+| `deco-brokenPillar` | 5 | the broken stump of a small grey-green stone pillar |
+| `deco-voidPool` | 5 | a tiny black hole in the ground with a purple rim and a star inside |
 
 ---
 
@@ -435,6 +451,8 @@ during a fight.
 | `boss-shot` | 7 × 7 | 2 | A round magic bolt, bright violet with a pink core and dark purple rim. Frame 2: core pulses. |
 | `spitter-shot` | 6 × 6 | 2 | A round glob of glowing green spit, pale mint core, dark green rim. Frame 2: core pulses. |
 | `tide-orb` | 12 × 12 | 2 | A round orb of fire for the Orb Tide (a wall of them sweeps the map): dark red rim, red and orange body, pale yellow hot core. Frame 2: the core flares bigger. |
+| `void-orb` | 22 × 22 | 2 | A big round ball of void energy: pale violet rim, deep purple body, bright white core. Frame 2: the core turns dark, as if it's collapsing inward. |
+| `pylon` | 16 × 16 | 2 | A dark blue-grey stone obelisk standing on a wide base, with a glowing violet crystal in its tip and middle. Frame 2: the glow is brighter. |
 | `explosion` | 16 × 16 | 4 | A fire explosion played once: 1) small white-hot flash, 2) round fireball, 3) ring of fire with an empty middle, 4) thin fading red ring. |
 | `chest` | 16 × 16 | 2 | A small wooden treasure chest with gold bands and a gold lock, front view. Frame 2: a gleam of light on the lock. |
 | `ember` | 2 × 2 | 1 | A single tiny pale-orange square (used for rising embers on the title screen). |
@@ -552,9 +570,10 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `monster-bloater` | 2 | 20 × 20 | 40 × 40 |
 | `monster-shardling` | 2 | 20 × 20 | 40 × 40 |
 | `monster-shard` | 2 | 8 × 8 | 16 × 16 |
-| `boss-0-1`, `boss-1-1`, `boss-2-1` | 2 | 32 × 32 | 64 × 64 |
+| `monster-bombling` | 3 | 14 × 14 | 28 × 28 |
+| `boss-0-1`, `boss-1-1`, `boss-2-1`, `boss-3-1`, `boss-4-1` | 2 | 32 × 32 | 64 × 64 |
 | other `boss-…` | 2 | 32 × 32 | 96 × 96 |
-| `ground-0/1/2/3` | 1 | any (tiling) | 2× |
+| `ground-0/1/2/3/4` | 1 | any (tiling) | 2× |
 | `deco-…` | 1 | any (about 10 × 8) | 2× |
 | `fireball` | 4 (flies right) | 12 × 12 | 24 × 24 |
 | `great-fireball` | 4 (flies right) | 24 × 24 | 48 × 48 |
@@ -567,6 +586,8 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
 | `tide-orb` | 2 | 12 × 12 | 24 × 24 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
+| `void-orb` | 2 | 22 × 22 | 44 × 44 |
+| `pylon` | 2 | 16 × 16 | 48 × 48 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |
 | `chest` | 2 | 16 × 16 | 48 × 48 |
 | `logo` | 1 | about 31 × 9 | 248 × 72 (title screen ×1.5) |

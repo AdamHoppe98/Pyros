@@ -64,6 +64,8 @@ export const TUNING = {
     shardling: { hp: 90, speed: 70, contactDamage: 15, radius: 16, xp: 4, color: 0x8fc8e8, packSize: 2 },
     /** Only from a dying Shardling, never spawned: quick, fragile (one fireball), a bit slower than you. */
     shard: { hp: 10, speed: 200, contactDamage: 4, radius: 8, xp: 1, color: 0xd8f0ff, packSize: 1 },
+    /** Map 5+: a walking bomb, faster than you. No touch damage: its blast is the danger (`bombling` below). */
+    bombling: { hp: 12, speed: 240, contactDamage: 0, radius: 12, xp: 2, color: 0x8a4ad0, packSize: 3 },
     /** Monster HP grows this much per minute of the run (bosses excluded). */
     hpGrowthPerMinute: 0.06,
   },
@@ -82,6 +84,15 @@ export const TUNING = {
     burstRadiusPx: 90,
     /** Doubled from 20 (user, 2026-12-18): it should punish. */
     burstDamage: 40,
+  },
+  bombling: {
+    /** This close to you it stops and lights its fuse. */
+    triggerPx: 60,
+    fuseSeconds: 0.6,
+    blastRadiusPx: 90,
+    blastDamage: 35,
+    /** The blast hurts other monsters too (not bosses), so you can lure bombs into a crowd. */
+    blastMonsterDamage: 120,
   },
   chests: {
     /** Twice as often since Cauterize was nerfed (user, 2026-12-16; was 0:30, then every 60 s, at most 3). */
@@ -111,6 +122,15 @@ export const TUNING = {
     lines: { count: 8, gapPx: 150, widthPx: 44, lengthPx: 1800, growSeconds: 1.2, damage: 50 },
     /** Orb Tide: rows of orbs across the whole map from one side; gaps of spacing − 2 × radius (96 px). */
     tide: { rows: 2, rowGapPx: 140, spacingPx: 120, speed: 150, damage: 30, warningSeconds: 1.2, orbRadius: 12 },
+    /**
+     * Void Orb (map 5+): one ball 3× a boss shot, more than twice as fast. It follows you through
+     * the cast and locks its aim for the last moment.
+     */
+    orb: { castSeconds: 1, aimLockSeconds: 0.25, speed: 600, damage: 50, radius: 22, lifetimeSeconds: 2.5 },
+    /** Pylon Grid (map 5+): lethal beams between neighbouring pylons after the warning. */
+    pylons: { spacingPx: 260, beamWidthPx: 40, warningSeconds: 5, damage: 9999 },
+    /** The pylons' sparks: how far they reach, and how often they pulse (faster at the end). */
+    pylonSparks: { reachPx: 60, everySeconds: 1, hurryEverySeconds: 0.4, hurrySeconds: 2 },
   },
   spawning: {
     /** Old Very high spawn frequency (×1.6) folded in: was 1.4 → 1.1 s. */

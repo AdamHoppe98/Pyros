@@ -21,6 +21,9 @@ export const GameEvent = {
   BossHit: 'boss_hit',
   BossKilled: 'boss_killed',
   BossEnraged: 'boss_enraged',
+  PylonsFired: 'pylons_fired',
+  BomblingLit: 'bombling_lit',
+  BomblingExploded: 'bombling_exploded',
   RunWon: 'run_won',
   RunLost: 'run_lost',
 } as const;

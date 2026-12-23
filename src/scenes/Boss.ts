@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
-import { behaviourAt, createBrain, isEnraged, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
+import { behaviourAt, createBrain, isEnraged, isOrbLocked, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 import { centerCircle, playArt } from './body';
 
@@ -85,9 +85,28 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       case 'nova':
       case 'zones':
       case 'lines': // the lines carry their own warning, like Eruption's circles
+      case 'pylons': // the pylons themselves are the warning
+      case 'orb': // the ball growing in front of the boss, drawn by the scene
       case 'tide': // its warning is at the screen edge, drawn by the scene
         break;
     }
+  }
+
+  /** The Void Orb being cast: where it hovers, how big it has grown (0–1), and whether its aim is locked. */
+  orbCast(player: Point): (Point & { progress: number; locked: boolean }) | null {
+    if (this.brain.phase !== 'windup' || this.brain.attack !== 'orb') return null;
+    const { castSeconds } = this.orbStats();
+    return {
+      ...this.orbPoint(player),
+      progress: Math.min(1, this.brain.phaseTime / castSeconds),
+      locked: isOrbLocked(this.brain.phaseTime, this.orbStats()),
+    };
+  }
+
+  /** Where the Void Orb hovers and leaves from: at the boss's edge, but never past a player standing close. */
+  orbPoint(player: Point): Point {
+    const reach = Math.min(this.def.radius, Math.hypot(player.x - this.x, player.y - this.y));
+    return { x: this.x + Math.cos(this.brain.aimAngle) * reach, y: this.y + Math.sin(this.brain.aimAngle) * reach };
   }
 
   isCharging(): boolean {
@@ -109,6 +128,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
       recoverSeconds: o.recoverSeconds ?? shared.recoverSeconds,
       volley: o.volley ?? shared.volley,
       nova: o.nova ?? shared.nova,
+      orb: this.orbStats(),
       charge: this.def.charge ?? NO_CHARGE,
     };
   }
@@ -121,6 +141,16 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   /** Settings for this boss's Shatter Lines. */
   lineStats() {
     return this.def.overrides?.lines ?? TUNING.bossAttacks.lines;
+  }
+
+  /** Settings for this boss's Void Orb. */
+  orbStats() {
+    return this.def.overrides?.orb ?? TUNING.bossAttacks.orb;
+  }
+
+  /** Settings for this boss's Pylon Grid. */
+  pylonRules() {
+    return this.def.overrides?.pylons ?? TUNING.bossAttacks.pylons;
   }
 
   /** Below its enrage HP share (SPEC.md §4.6), it attacks more often. */

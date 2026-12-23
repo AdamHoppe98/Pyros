@@ -7,6 +7,7 @@ const attacks: AttackRules = {
   charge: { speed: 600, durationSeconds: 0.5 },
   volley: { count: 5, spreadRadians: 0.8 },
   nova: { count: 12 },
+  orb: { castSeconds: 1, aimLockSeconds: 0.25 },
 };
 
 const charger: BossBehaviour = { speed: 70, preferredRange: 0, attackEverySeconds: 3, attacks: ['charge'] };
@@ -106,6 +107,36 @@ describe('orb tide attack', () => {
     const shot = run(tider, 2 + 0.8 + 0.05).outputs.find((o) => o.fire)!;
     expect(shot.fire!.attack).toBe('tide');
     expect(shot.fire!.angles).toEqual([]);
+  });
+});
+
+describe('void orb attack', () => {
+  const orber: BossBehaviour = { speed: 80, preferredRange: 300, attackEverySeconds: 2, attacks: ['orb'] };
+  const below = { x: 0, y: 1000 };
+  const casting = { phase: 'windup' as const, phaseTime: 0, attackIndex: 0, attack: 'orb' as const, aimAngle: 0 };
+
+  it('has its own cast time, then throws one ball', () => {
+    expect(run(orber, 2 + 0.9).outputs.some((o) => o.fire)).toBe(false);
+    const shot = run(orber, 2 + 1.1).outputs.find((o) => o.fire)!;
+    expect(shot.fire).toEqual({ attack: 'orb', angles: [0] });
+  });
+
+  it('follows the player during the cast', () => {
+    const out = stepBrain({ ...casting, phaseTime: 0.5 }, 0.05, boss, below, orber, attacks);
+    expect(out.brain.aimAngle).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('locks its aim just before the throw, so a late sidestep works', () => {
+    const out = stepBrain({ ...casting, phaseTime: 0.8 }, 0.05, boss, below, orber, attacks);
+    expect(out.brain.aimAngle).toBe(0);
+  });
+});
+
+describe('pylon grid attack', () => {
+  it('fires with no projectiles: the scene raises the pylons', () => {
+    const keeper: BossBehaviour = { speed: 80, preferredRange: 300, attackEverySeconds: 2, attacks: ['pylons'] };
+    const shot = run(keeper, 2 + 0.8 + 0.05).outputs.find((o) => o.fire)!;
+    expect(shot.fire).toEqual({ attack: 'pylons', angles: [] });
   });
 });
 

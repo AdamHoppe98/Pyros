@@ -18,26 +18,27 @@ kit below, so it should take one pass: design → spec → data → art prompt �
     model in new colours.
   - `main` colour (shades are made from it), optional `accent` (trim, claws, crown, orbs; default
     gold) and `glow` (eyes, magic; default yellow).
-  - `extras`: any of `BOSS_EXTRAS` (`flameCrown`, `eggSacs`), drawn over the model.
+  - `extras`: any of `BOSS_EXTRAS` (`flameCrown`, `eggSacs`, `iceCrown`, `voidCrown`), drawn over the model.
 - Behaviour: `preferredRange` (0 = walks right up), `attackEverySeconds`, `attacks` (used in order,
   then repeated).
 - Attacks (`AttackKind`): `charge` (needs `charge: { speed, durationSeconds, damage }`, damage 9999 =
-  lethal), `volley`, `nova`, `zones` (Eruption), `tide` (Orb Tide).
+  lethal), `volley`, `nova`, `zones` (Eruption), `tide` (Orb Tide), `lines` (Shatter Lines), and, **only on map 5
+  and later** (user's decision), `orb` (Void Orb) and `pylons` (Pylon Grid, lethal; at most once per cycle).
 - `overrides` remix the shared values in `TUNING.bossAttacks`: `windupSeconds`, `recoverSeconds`,
-  `volley`, `nova`, `projectileSpeed`, `zones`, `tide`. Spread a shared default and change one field:
+  `volley`, `nova`, `projectileSpeed`, `zones`, `tide`, `lines`, `orb`, `pylons`. Spread a shared default and change one field:
   `tide: { ...TIDE, rows: 3 }`.
 - Summons: `summonAtHpFractions` (e.g. `[0.66, 0.33]`), `summonType`, `summonCount`.
 
 **A map** (`MapDef`): `name`, `ground` colours (`base`, `alt`, `speck`), multipliers `monsterHp`,
 `spawnRate`, `bossHp`, `xp`, a monster `mix` (spawn weights from given run times; types are
-`ghoul`, `imp`, `brute`, `spitter`, `bloater`), and exactly 3 `bosses` (the third ends the run).
+`ghoul`, `imp`, `brute`, `spitter`, `bloater`, `shardling`, `bombling`), and exactly 3 `bosses` (the third ends the run).
 Map decorations are in `MAP_DECORATIONS` in `src/art/sprites.ts`; a new map needs an entry there
 (and a ground in the art list, which `src/config/art.ts` builds from `MAPS`).
 
 ## Design rules (don't break these)
 
 - Every attack is **telegraphed and dodgeable**. The dash always dodges. Lethal charges need a lane.
-- Orb Tide gaps stay at least three player widths (`tuning.test.ts` checks it).
+- Orb Tide gaps stay at least three player widths (`tuning.test.ts` checks it), and so do Shatter Lines gaps and Pylon Grid squares.
 - Bosses on later maps are tougher through the map multipliers first; keep base HP near the
   neighbours in the same slot (boss 1 / 2 / 3) on other maps.
 - Mix attacks so each boss asks something different of the player (chase, keep distance, weave, read circles).

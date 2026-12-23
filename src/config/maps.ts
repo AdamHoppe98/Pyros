@@ -1,4 +1,5 @@
 import type { AttackKind, Enrage } from '../logic/bossBrain';
+import type { PylonRules } from '../logic/pylons';
 import type { MixSchedule, MonsterType } from '../logic/monsters';
 import type { TideRules } from '../logic/tide';
 import { TUNING } from './tuning';
@@ -10,7 +11,7 @@ export const BOSS_MODELS = ['beast', 'caster', 'king'] as const;
 export type BossModel = (typeof BOSS_MODELS)[number];
 
 /** Optional parts drawn over a model. */
-export const BOSS_EXTRAS = ['flameCrown', 'eggSacs', 'iceCrown'] as const;
+export const BOSS_EXTRAS = ['flameCrown', 'eggSacs', 'iceCrown', 'voidCrown'] as const;
 export type BossExtra = (typeof BOSS_EXTRAS)[number];
 
 /** How a boss looks: a model, its colours, and any extras on top. */
@@ -53,6 +54,8 @@ export interface BossDef {
     zones?: { count: number; radiusPx: number; growSeconds: number; damage: number; spreadPx: number; aheadPx: number; behindPx: number };
     tide?: TideRules;
     lines?: { count: number; gapPx: number; widthPx: number; lengthPx: number; growSeconds: number; damage: number };
+    orb?: { castSeconds: number; aimLockSeconds: number; speed: number; damage: number; radius: number; lifetimeSeconds: number };
+    pylons?: PylonRules;
   };
   /** Attacks more often below a share of its HP (SPEC.md §4.6). */
   enrage?: Enrage;
@@ -224,6 +227,47 @@ export const MAPS: readonly MapDef[] = [
         overrides: {
           windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 18 }, projectileSpeed: 320,
           lines: { ...LINES, count: 9 },
+          zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 60, spreadPx: 300, aheadPx: 230, behindPx: 160 },
+        },
+        enrage: { belowHpFraction: 0.5, attackEverySeconds: 1.1 },
+      },
+    ],
+  },
+  {
+    name: 'Rift Sanctum',
+    ground: { base: 0x14211f, alt: 0x1a2b29, speck: 0x0c1615 },
+    monsterHp: 2.6,
+    // Only a little above map 4, whose crowd already gets close to the 300-monster cap.
+    spawnRate: 1.9,
+    bossHp: 3,
+    xp: 3,
+    mix: [
+      { fromSeconds: 0, weights: { ghoul: 3, imp: 2, bombling: 1, spitter: 1 } },
+      { fromSeconds: 30, weights: { ghoul: 5, imp: 4, bombling: 3, shardling: 2, spitter: 2, bloater: 1 } },
+      { fromSeconds: 90, weights: { ghoul: 6, imp: 5, bombling: 4, brute: 4, shardling: 3, spitter: 3, bloater: 3 } },
+      { fromSeconds: 240, weights: { ghoul: 5, imp: 6, bombling: 5, brute: 5, shardling: 4, spitter: 4, bloater: 4 } },
+    ],
+    bosses: [
+      {
+        name: 'The Rift Stalker', look: { model: 'beast', main: 0x3e3158, accent: 0x9a5ae0, glow: 0xd08aff }, xp: 200, hp: 1600, radius: 42, speed: 100, contactDamage: 30,
+        preferredRange: 0, attackEverySeconds: 1.6, attacks: ['charge', 'orb', 'charge'],
+        charge: { speed: 950, durationSeconds: 0.45, damage: 45 },
+        summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { windupSeconds: 0.65 },
+      },
+      {
+        name: 'The Pylon Keeper', look: { model: 'caster', main: 0x2a8a88, accent: 0xb060ff, glow: 0xd08aff }, xp: 400, hp: 2500, radius: 36, speed: 85, contactDamage: 30,
+        preferredRange: 380, attackEverySeconds: 1.9, attacks: ['pylons', 'orb', 'volley', 'orb', 'nova'],
+        charge: null, summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
+        overrides: { volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 20 }, projectileSpeed: 320 },
+      },
+      {
+        name: 'The Void King', look: { model: 'king', main: 0x2a1a40, accent: 0xb060ff, glow: 0xe0a0ff, extras: ['voidCrown'] }, xp: 800, hp: 3400, radius: 52, speed: 95, contactDamage: 35,
+        preferredRange: 220, attackEverySeconds: 1.8, attacks: ['pylons', 'orb', 'charge', 'zones', 'orb'],
+        charge: { speed: 800, durationSeconds: 0.5, damage: 50 },
+        summonAtHpFractions: [0.66, 0.33], summonType: 'bombling', summonCount: 6,
+        overrides: {
+          windupSeconds: 0.65,
           zones: { count: 6, radiusPx: 80, growSeconds: 1.0, damage: 60, spreadPx: 300, aheadPx: 230, behindPx: 160 },
         },
         enrage: { belowHpFraction: 0.5, attackEverySeconds: 1.1 },

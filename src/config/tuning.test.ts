@@ -78,6 +78,30 @@ describe('tuning', () => {
     }
   });
 
+  it('Pylon Grid leaves safe squares of at least three player widths', () => {
+    for (const map of MAPS) for (const boss of map.bosses) {
+      const p = boss.overrides?.pylons ?? TUNING.bossAttacks.pylons;
+      expect(p.spacingPx - p.beamWidthPx).toBeGreaterThanOrEqual(3 * 2 * TUNING.player.radius);
+    }
+  });
+
+  it('a boss never raises a second Pylon Grid while one is still standing', () => {
+    for (const map of MAPS) for (const boss of map.bosses) {
+      if (!boss.attacks.includes('pylons')) continue;
+      expect(boss.attacks.filter((a) => a === 'pylons')).toHaveLength(1);
+      const every = boss.enrage?.attackEverySeconds ?? boss.attackEverySeconds;
+      const warning = (boss.overrides?.pylons ?? TUNING.bossAttacks.pylons).warningSeconds;
+      expect(boss.attacks.length * every).toBeGreaterThan(warning);
+    }
+  });
+
+  it('you can walk out of a Bombling blast before the fuse runs out', () => {
+    const { triggerPx, fuseSeconds, blastRadiusPx } = TUNING.bombling;
+    // From where the fuse is lit to fully outside the blast, with a third of the fuse to spare.
+    const seconds = (blastRadiusPx + TUNING.player.radius - triggerPx) / TUNING.player.speed;
+    expect(seconds).toBeLessThan(fuseSeconds * (2 / 3));
+  });
+
   it('every boss gives XP', () => {
     for (const map of MAPS) for (const boss of map.bosses) expect(boss.xp).toBeGreaterThan(0);
   });

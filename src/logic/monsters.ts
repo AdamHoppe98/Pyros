@@ -1,7 +1,7 @@
 // Which monster spawns when, and how monsters toughen over a run (SPEC.md §4.2).
 
 /** `shard` never spawns on its own: Shardlings shatter into them (SPEC.md §4.6). */
-export type MonsterType = 'ghoul' | 'imp' | 'brute' | 'spitter' | 'bloater' | 'shardling' | 'shard';
+export type MonsterType = 'ghoul' | 'imp' | 'brute' | 'spitter' | 'bloater' | 'shardling' | 'shard' | 'bombling';
 
 /** Types left out never spawn. */
 export type MixWeights = Partial<Record<MonsterType, number>>;
@@ -9,7 +9,7 @@ export type MixWeights = Partial<Record<MonsterType, number>>;
 /** Sorted by `fromSeconds`. Each entry holds from its start until the next one. */
 export type MixSchedule = readonly { fromSeconds: number; weights: MixWeights }[];
 
-const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute', 'spitter', 'bloater', 'shardling', 'shard'];
+const TYPES: MonsterType[] = ['ghoul', 'imp', 'brute', 'spitter', 'bloater', 'shardling', 'shard', 'bombling'];
 
 export function mixAt(elapsedSeconds: number, schedule: MixSchedule): MixWeights {
   let current = schedule[0]!.weights;
@@ -38,6 +38,19 @@ export function shatterPoints(at: { x: number; y: number }, count: number, sprea
     const a = start + (Math.PI * 2 * i) / count;
     return { x: at.x + Math.cos(a) * spreadPx, y: at.y + Math.sin(a) * spreadPx };
   });
+}
+
+/**
+ * Bomblings run at you and light their fuse once you're within `triggerPx`. A lit fuse never goes
+ * out: `fuseEndsAt` (ms) is kept as it is, however far away you get.
+ */
+export function bomblingFuse(
+  fuseEndsAt: number | null, monster: { x: number; y: number }, player: { x: number; y: number },
+  now: number, rules: { triggerPx: number; fuseSeconds: number },
+): number | null {
+  if (fuseEndsAt !== null) return fuseEndsAt;
+  const close = Math.hypot(player.x - monster.x, player.y - monster.y) <= rules.triggerPx;
+  return close ? now + rules.fuseSeconds * 1000 : null;
 }
 
 /** Monster HP multiplier: 1 at the start, growing by `growthPerMinute` each minute. */

@@ -68,6 +68,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
   }
 
   kill(): void {
+    this.setDepth(0); // pooled: a Void Orb flies above the monsters, the next shot shouldn't
     this.disableBody(true, true);
   }
 }

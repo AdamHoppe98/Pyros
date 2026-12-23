@@ -3,8 +3,8 @@ import { MAPS } from './maps';
 
 // Rules from SPEC.md §4.6 that the map data must keep.
 describe('maps', () => {
-  it('has 4 maps with 3 bosses each', () => {
-    expect(MAPS).toHaveLength(4);
+  it('has 5 maps with 3 bosses each', () => {
+    expect(MAPS).toHaveLength(5);
     for (const map of MAPS) expect(map.bosses).toHaveLength(3);
   });
 
@@ -26,6 +26,19 @@ describe('maps', () => {
     expect(has(2, 'spitter') && has(2, 'bloater')).toBe(true);
     expect(has(2, 'shardling')).toBe(false);
     expect(has(3, 'spitter') && has(3, 'bloater') && has(3, 'shardling')).toBe(true);
+  });
+
+  it('introduces Bomblings on map 5, next to all the older monsters', () => {
+    const has = (mapIndex: number, type: string) => MAPS[mapIndex]!.mix.some((e) => (e.weights as Record<string, number>)[type]);
+    for (const m of [0, 1, 2, 3]) expect(has(m, 'bombling')).toBe(false);
+    for (const type of ['bombling', 'spitter', 'bloater', 'shardling']) expect(has(4, type)).toBe(true);
+  });
+
+  it('keeps Void Orb and Pylon Grid for map 5 and onwards (user, 2026-12-23)', () => {
+    MAPS.forEach((map, m) => map.bosses.forEach((b) => {
+      if (m < 4) expect(b.attacks.includes('orb') || b.attacks.includes('pylons')).toBe(false);
+    }));
+    expect(MAPS[4]!.bosses.every((b) => b.attacks.includes('orb'))).toBe(true);
   });
 
   it('never spawns Shards on their own: only a dying Shardling makes them', () => {
