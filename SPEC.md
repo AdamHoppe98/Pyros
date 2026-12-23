@@ -209,12 +209,17 @@ unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so
   slowly fills the screen with Shards, so area damage (Blast Wave, Scorched Earth, Meteor) pays off.
   Joins the mix at 0:30.
 - **Bombling** (map 5+, user 2026-12-23) [P]: a small walking bomb, 12 HP, speed 240 (a bit faster than
-  you), in packs of 3. Touching it does nothing. Within **60 px** of you it stops and lights its fuse
-  for **0.6 s**, shown as the usual danger circle while it flashes; then it explodes for **35** within
-  **90 px**. A lit fuse never goes out, but you can walk clear in time, or dash.
-  - **Shooting it first** kills it without an explosion, lit or not, and counts as a normal kill.
-  - **The blast also hurts other monsters** (120 damage, not bosses), so you can lure bombs into a
-    crowd. Those kills count as yours (XP, Cauterize). The bomb that blows itself up doesn't.
+  you), in packs of 3. Touching it does nothing. Within **60 px** of you it lights its fuse for
+  **0.6 s**, shown as the usual danger circle while it flashes; then it explodes for **50** (35 at
+  first; user, 2026-12-23) within **90 px**.
+  - **Once the circle shows, nothing can kill it** but its own explosion (user, 2026-12-23: killing it
+    then made the blast harmless). It keeps chasing you, **20% slower** (192, you run 220). Your spells
+    don't aim at it, and shots fly past it to other enemies [P].
+  - So **kill it before it reaches you, or dash away and keep running**. Walking alone doesn't get you out of the circle
+    in time. Fire Ward works too.
+  - Killed before it's lit, it doesn't explode and counts as a normal kill.
+  - **The blast also hurts other monsters** (120 damage, not bosses or lit Bomblings), so you can lure
+    bombs into a crowd. Those kills count as yours (XP, Cauterize). The bomb that blows itself up doesn't.
   - On the map from the start of the run.
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)

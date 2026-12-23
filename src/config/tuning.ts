@@ -86,11 +86,14 @@ export const TUNING = {
     burstDamage: 40,
   },
   bombling: {
-    /** This close to you it stops and lights its fuse. */
+    /** This close to you it lights its fuse. From then on it can't be killed. */
     triggerPx: 60,
     fuseSeconds: 0.6,
+    /** It keeps chasing you while lit, 20% slower (user, 2026-12-23). */
+    litSpeedFactor: 0.8,
     blastRadiusPx: 90,
-    blastDamage: 35,
+    /** 35 → 50 (user, 2026-12-23). */
+    blastDamage: 50,
     /** The blast hurts other monsters too (not bosses), so you can lure bombs into a crowd. */
     blastMonsterDamage: 120,
   },

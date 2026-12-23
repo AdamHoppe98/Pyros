@@ -27,6 +27,11 @@ export class Monster extends Phaser.Physics.Arcade.Sprite {
     playArt(this, 'walk');
   }
 
+  /** A Bombling whose fuse burns: nothing can kill it but its own explosion. */
+  get isLit(): boolean {
+    return this.fuseEndsAt !== null;
+  }
+
   /** Art faces right; flip when walking left. */
   faceVelocity(): void {
     const vx = this.body?.velocity.x ?? 0;

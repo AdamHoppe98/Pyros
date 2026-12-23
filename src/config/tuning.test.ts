@@ -113,11 +113,14 @@ describe('tuning', () => {
     }
   });
 
-  it('you can walk out of a Bombling blast before the fuse runs out', () => {
-    const { triggerPx, fuseSeconds, blastRadiusPx } = TUNING.bombling;
-    // From where the fuse is lit to fully outside the blast, with a third of the fuse to spare.
-    const seconds = (blastRadiusPx + TUNING.player.radius - triggerPx) / TUNING.player.speed;
-    expect(seconds).toBeLessThan(fuseSeconds * (2 / 3));
+  it('one dash away from a lit Bombling clears its blast, and you outrun it while it is lit', () => {
+    const { triggerPx, fuseSeconds, blastRadiusPx, litSpeedFactor } = TUNING.bombling;
+    const litSpeed = TUNING.monsters.bombling.speed * litSpeedFactor;
+    expect(litSpeed).toBeLessThan(TUNING.player.speed);
+    // Dash straight away and keep running; it chases for the whole fuse.
+    const gap = triggerPx + TUNING.dash.speed * TUNING.dash.durationSeconds - litSpeed * fuseSeconds;
+    const gapRunning = gap + TUNING.player.speed * (fuseSeconds - TUNING.dash.durationSeconds);
+    expect(gapRunning).toBeGreaterThan(blastRadiusPx + TUNING.player.radius);
   });
 
   it('every boss gives XP', () => {

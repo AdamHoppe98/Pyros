@@ -252,7 +252,7 @@ export class GameScene extends Phaser.Scene {
       this.fireballs,
       this.monsters,
       (f, m) => this.onFireballHitMonster(f as Projectile, m as Monster),
-      (f) => !(f as Projectile).piercesMonsters,
+      (f, m) => !(f as Projectile).piercesMonsters && !(m as Monster).isLit,
     );
     this.physics.add.overlap(this.fireballs, this.bosses, (f, b) => this.onFireballHitBoss(f as Projectile, b as Boss));
     // Great Fireballs fly through everything and hit each target once.
@@ -260,7 +260,7 @@ export class GameScene extends Phaser.Scene {
       if (!(g as Projectile).firstHit(m)) return;
       this.greatFireballImpact(g as Projectile, (m as Monster).x, (m as Monster).y);
       this.damageMonster(m as Monster, (g as Projectile).hitDamage());
-    });
+    }, (_g, m) => !(m as Monster).isLit);
     this.physics.add.overlap(this.greatFireballs, this.bosses, (g, b) => {
       if (!(g as Projectile).firstHit(b)) return;
       this.greatFireballImpact(g as Projectile, (g as Projectile).x, (g as Projectile).y);
@@ -436,10 +436,9 @@ export class GameScene extends Phaser.Scene {
       if (m.type === 'spitter') {
         const v = spitterVelocity(m, this.player, TUNING.spitter.keepDistancePx, m.speed);
         m.setVelocity(v.x, v.y);
-      } else if (m.fuseEndsAt !== null) {
-        m.setVelocity(0, 0); // a lit Bombling stands still
       } else {
-        this.physics.moveToObject(m, this.player, m.speed);
+        // A lit Bombling keeps coming, a bit slower.
+        this.physics.moveToObject(m, this.player, m.isLit ? m.speed * TUNING.bombling.litSpeedFactor : m.speed);
       }
       m.faceVelocity();
     }
@@ -459,8 +458,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Bomblings (SPEC.md §4.6): close to you they stop and light the fuse, shown as a danger circle,
-   * then blow up. The blast hurts you and other monsters. Shooting one first puts it out.
+   * Bomblings (SPEC.md §4.6): close to you they light the fuse and keep chasing, a bit slower, in a
+   * danger circle; then they blow up. The blast hurts you and other monsters. A lit one can't be killed.
    */
   private updateBomblings(now: number): void {
     const b = TUNING.bombling;
@@ -477,7 +476,7 @@ export class GameScene extends Phaser.Scene {
         this.drawDangerCircle(m, b.blastRadiusPx, 1 - (m.fuseEndsAt - now) / (b.fuseSeconds * 1000));
         continue;
       }
-      // It's gone without a kill, XP or heal: only shooting it earns those.
+      // It's gone without a kill, XP or heal: only killing it before it's lit earns those.
       const at = { x: m.x, y: m.y };
       m.kill();
       this.explosion(at.x, at.y, b.blastRadiusPx);
@@ -753,7 +752,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private damageMonster(monster: Monster, amount: number): void {
-    if (!monster.active) return;
+    if (!monster.active || monster.isLit) return; // a lit Bombling dies only to its own explosion
     monster.hp -= amount;
     if (monster.hp <= 0) {
       monster.kill();
@@ -973,7 +972,7 @@ export class GameScene extends Phaser.Scene {
     if (this.fireTimer < intervalSeconds) return;
 
     const boss = this.activeBoss();
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), boss, rangePx);
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.hittableMonsters(), boss, rangePx);
     if (!target) return;
     this.launchFireball(target, now);
     // Twin Flame: a second shot at the nearest enemy that isn't the main target.
@@ -1017,7 +1016,7 @@ export class GameScene extends Phaser.Scene {
   private releaseGreatFireball(): void {
     if (this.ended) return;
     const { rangePx } = TUNING.fireball;
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx);
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.hittableMonsters(), this.activeBoss(), rangePx);
     if (target) this.faceTowards(target.x - this.player.x);
     else this.faceTowards(this.facing.x);
     // From his hand (after turning), with a big flash.
@@ -1044,7 +1043,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Is any enemy (boss or monster) within this range of the player? Greys out Q and E in the HUD. */
   private hasTargetWithin(rangePx: number): boolean {
-    return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), rangePx) !== null;
+    return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.hittableMonsters(), this.activeBoss(), rangePx) !== null;
   }
 
   /**
@@ -1148,7 +1147,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private releasePyroblast(now: number): void {
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.activeMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.hittableMonsters(), this.activeBoss(), TUNING.fireball.rangePx);
     if (!target) {
       // Nothing left in range: the flame fizzles and the cooldown is kept.
       this.actionUntil = 0;
@@ -1385,10 +1384,10 @@ export class GameScene extends Phaser.Scene {
     else this.damageMonster(enemy as Monster, amount);
   }
 
-  /** Active monsters plus the boss, within `range` of the player. */
+  /** Hittable monsters plus the boss, within `range` of the player. */
   private enemiesInRange(range: number): Phaser.Physics.Arcade.Sprite[] {
     const boss = this.activeBoss();
-    const all: Phaser.Physics.Arcade.Sprite[] = boss ? [...this.activeMonsters(), boss] : this.activeMonsters();
+    const all: Phaser.Physics.Arcade.Sprite[] = boss ? [...this.hittableMonsters(), boss] : this.hittableMonsters();
     if (range === Infinity) return all;
     return all.filter((e) => Phaser.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) <= range);
   }
@@ -1651,6 +1650,11 @@ export class GameScene extends Phaser.Scene {
   /** What the player sees, worked out from their position (the camera's own view lags on the first frame). */
   private playerView() {
     return viewAround(this.player, this.scale.gameSize);
+  }
+
+  /** Monsters you can aim at and hurt: all but lit Bomblings, so no shot is wasted on them. */
+  private hittableMonsters(): Monster[] {
+    return this.activeMonsters().filter((m) => !m.isLit);
   }
 
   private activeMonsters(): Monster[] {
