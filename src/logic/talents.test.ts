@@ -7,12 +7,12 @@ import {
 } from './talents';
 
 const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
-/** Rows 1–7 maxed except Pyroblast: row 8 is open. */
-const openTo8: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 7 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
+/** Rows 1–6 maxed except Pyroblast: row 7 is open. */
+const openTo7: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 6 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 44 points in 8 rows, as SPEC.md §6.2 says (5 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(44);
+  it('holds 40 points in 8 rows, as SPEC.md §6.2 says (1 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(40);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -93,15 +93,15 @@ describe('spend', () => {
 
 describe('talents that need another talent (user, 2026-12-20)', () => {
   it('Fire Ward needs Pyroblast, even with its row open', () => {
-    expect(isRowUnlocked(openTo8, 7)).toBe(true);
-    expect(canSpend(40, openTo8, 'fireWard')).toBe(false);
-    expect(canSpend(40, { ...openTo8, pyroblast: 1 }, 'fireWard')).toBe(true);
-    expect(isTalentOpen(openTo8, 'fireWard')).toBe(false);
-    expect(isTalentOpen({ ...openTo8, pyroblast: 1 }, 'fireWard')).toBe(true);
+    expect(isRowUnlocked(openTo7, 6)).toBe(true);
+    expect(canSpend(40, openTo7, 'fireWard')).toBe(false);
+    expect(canSpend(40, { ...openTo7, pyroblast: 1 }, 'fireWard')).toBe(true);
+    expect(isTalentOpen(openTo7, 'fireWard')).toBe(false);
+    expect(isTalentOpen({ ...openTo7, pyroblast: 1 }, 'fireWard')).toBe(true);
   });
 
   it('Pyroblast can not be refunded while Fire Ward has its point', () => {
-    const build = { ...openTo8, pyroblast: 1, fireWard: 1 };
+    const build = { ...openTo7, pyroblast: 1, fireWard: 1 };
     expect(canRefund(build, 'pyroblast')).toBe(false);
     expect(canRefund(refund(build, 'fireWard'), 'pyroblast')).toBe(true);
   });
@@ -154,15 +154,13 @@ describe('sanitizeTalents', () => {
     expect(sanitizeTalents({ blastWave: 1 }, 10)).toEqual({});
   });
 
-  it('lowers a talent to its max, so a talent made smaller keeps its point (Cauterize 3 → 1, 2026-12-20)', () => {
+  it('lowers a talent to its max, so a talent made smaller keeps its point', () => {
     expect(sanitizeTalents({ toughened: 9 }, 30)).toEqual({ toughened: 3 });
-    const old = { ...fullRow1, biggerBang: 3, hotterFlames: 3, cauterize: 3 };
-    expect(sanitizeTalents(old, 30)).toEqual({ ...old, cauterize: 1 });
   });
 
   it('starts over if Fire Ward has a point without Pyroblast', () => {
-    expect(sanitizeTalents({ ...openTo8, fireWard: 1 }, 40)).toEqual({});
-    expect(sanitizeTalents({ ...openTo8, pyroblast: 1, fireWard: 1 }, 40)).toEqual({ ...openTo8, pyroblast: 1, fireWard: 1 });
+    expect(sanitizeTalents({ ...openTo7, fireWard: 1 }, 40)).toEqual({});
+    expect(sanitizeTalents({ ...openTo7, pyroblast: 1, fireWard: 1 }, 40)).toEqual({ ...openTo7, pyroblast: 1, fireWard: 1 });
   });
 });
 
@@ -176,40 +174,37 @@ describe('talentEffects', () => {
     expect(e.blastWave).toBe(false);
     expect(e.quickWave).toBe(false);
     expect(e.twinFlame).toBe(false);
-    expect(e.cauterizeHealPerKill).toBe(0);
-    expect(e.cauterizeBossHeal).toBe(0);
     expect(e.burningSkinDamage).toBe(0);
     expect(e.dashShield).toBe(0);
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, cauterize: 1, burningSkin: 3 });
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, burningSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
-    expect(e.cauterizeHealPerKill).toBe(1);
     expect(e.burningSkinDamage).toBe(48);
   });
 
-  it('heals a flat 50 on a boss kill with any point in Cauterize (user, 2026-12-20)', () => {
-    expect(talentEffects({ cauterize: 1 }).cauterizeBossHeal).toBe(50);
+  it('Cauterize and Steady Hands are not in the tree: Cauterize is built in (user, 2026-12-23)', () => {
+    expect(TALENTS.map((t) => t.name)).not.toContain('Cauterize');
+    expect(TALENTS.map((t) => t.name)).not.toContain('Steady Hands');
+    expect(TUNING.cauterize).toEqual({ healPerKill: 1, bossHeal: 50 });
   });
 
   it('applies the talents added on 2026-12-17', () => {
     const none = talentEffects({});
     expect(none.autoAttackIntervalSeconds).toBe(TUNING.fireball.intervalSeconds);
     expect(none.blastWaveRadiusPx).toBe(TUNING.blastWave.radiusPx);
-    expect(none.pyroblastCastSeconds).toBe(TUNING.pyroblast.castSeconds);
     expect(none.ricochetBounces).toBe(0);
     expect([none.scorchedEarth, none.twinOrbs, none.meteor, none.meteorShower]).toEqual([false, false, false, false]);
     expect(none.combustionChance).toBe(0);
 
-    const e = talentEffects({ rapidFire: 3, wideWave: 3, steadyHands: 3, ricochet: 2, scorchedEarth: 1, twinOrbs: 1, meteor: 1, meteorShower: 1, combustion: 3 });
+    const e = talentEffects({ rapidFire: 3, wideWave: 3, ricochet: 2, scorchedEarth: 1, twinOrbs: 1, meteor: 1, meteorShower: 1, combustion: 3 });
     expect(e.autoAttackIntervalSeconds).toBeCloseTo(0.456); // 0.6 × 0.76
     expect(e.blastWaveRadiusPx).toBe(240);
-    expect(e.pyroblastCastSeconds).toBeCloseTo(0.4);
     expect(e.ricochetBounces).toBe(2);
     expect([e.scorchedEarth, e.twinOrbs, e.meteor, e.meteorShower]).toEqual([true, true, true, true]);
     expect(e.combustionChance).toBeCloseTo(0.3);
@@ -224,11 +219,11 @@ describe('talentEffects', () => {
     expect(at('meteorShower')).toEqual([7, 1, 'meteor']);
   });
 
-  it('Fire Ward: 1 point in row 8 makes you immune while casting Pyroblast (user, 2026-12-20)', () => {
+  it('Fire Ward: 1 point in row 7 makes you immune while casting Pyroblast (user, 2026-12-20, moved up 2026-12-23)', () => {
     expect(talentEffects({}).fireWard).toBe(false);
     expect(talentEffects({ fireWard: 1 }).fireWard).toBe(true);
     const def = TALENTS.find((t) => t.id === 'fireWard')!;
-    expect([def.row, def.maxPoints]).toEqual([7, 1]);
+    expect([def.row, def.maxPoints]).toEqual([6, 1]);
   });
 
   it('turns on 1-point talents', () => {

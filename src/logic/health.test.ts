@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addShield, applyDamage, healBy, isDead, shieldCap } from './health';
+import { addShield, applyDamage, healBy, isDead, shieldBarRatio, shieldCap } from './health';
 
 describe('applyDamage', () => {
   it('takes damage from HP when there is no shield', () => {
@@ -27,6 +27,15 @@ describe('isDead', () => {
   it('is true at zero HP', () => {
     expect(isDead({ hp: 0, maxHp: 100, shield: 0 })).toBe(true);
     expect(isDead({ hp: 1, maxHp: 100, shield: 0 })).toBe(false);
+  });
+});
+
+describe('shield bar (user, 2026-12-23)', () => {
+  it('is full at 50 shield, whatever the max HP', () => {
+    expect(shieldBarRatio({ hp: 100, maxHp: 100, shield: 50 })).toBe(1);
+    expect(shieldBarRatio({ hp: 130, maxHp: 130, shield: 50 })).toBe(1);
+    expect(shieldBarRatio({ hp: 130, maxHp: 130, shield: 65 })).toBe(1);
+    expect(shieldBarRatio({ hp: 100, maxHp: 100, shield: 25 })).toBe(0.5);
   });
 });
 

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import '@fontsource/nunito/700.css';
 import { ArtGallery } from './scenes/ArtGallery';
 import { BootScene } from './scenes/BootScene';
+import { CharacterScene } from './scenes/CharacterScene';
 import { ControlsScene } from './scenes/ControlsScene';
 import { DifficultyScene } from './scenes/DifficultyScene';
 import { GameScene } from './scenes/GameScene';
@@ -28,7 +29,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, ArtGallery, MenuScene, TalentScene, DifficultyScene, ControlsScene, GameScene, PauseScene, ResultsScene],
+  scene: [BootScene, ArtGallery, MenuScene, TalentScene, CharacterScene, DifficultyScene, ControlsScene, GameScene, PauseScene, ResultsScene],
 });
 
 // Dev only: lets browser scripts and the console reach the running game.

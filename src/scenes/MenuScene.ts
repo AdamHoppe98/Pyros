@@ -16,7 +16,7 @@ import { MenuList } from './ui/MenuList';
 import { drawBar, drawPanel } from './ui/Panel';
 import { COLOR, FILL, textStyle } from './ui/theme';
 
-const PANEL = { x: 560, y: 190, w: 560, h: 430 };
+const PANEL = { x: 560, y: 176, w: 560, h: 456 };
 /** The mage on the title screen at 3× his game size (144 px tall, with or without room around him in the art). */
 const MAGE = { x: 300, y: 430, scale: 3 };
 /**
@@ -98,11 +98,12 @@ export class MenuScene extends Phaser.Scene {
         { label: () => 'Start Run', onSelect: () => this.scene.start('Game') },
         { label: mapName, tag: () => `Map ${mapIndex + 1}`, onAdjust: open.length > 1 ? pickMap : undefined },
         { label: () => (freePoints > 0 ? `Talents  (${freePoints} to spend)` : 'Talents'), onSelect: () => this.scene.start('Talents') },
+        { label: () => 'Character', onSelect: () => this.scene.start('Character') },
         { label: () => 'Difficulty', onSelect: () => this.scene.start('Difficulty') },
         { label: () => 'Controls', onSelect: () => this.scene.start('Controls') },
         { label: () => 'Reset Progress', onSelect: () => this.scene.restart({ confirmReset: true }) },
       ],
-      { x: cx, y: PANEL.y + 54, spacing: 47, fontSize: 26, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
+      { x: cx, y: PANEL.y + 46, spacing: 45, fontSize: 26, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
     );
 
     // Level and XP in the panel's footer.

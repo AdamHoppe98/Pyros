@@ -73,12 +73,8 @@ function withOneLess(points: TalentPoints, id: TalentId): TalentPoints {
   return next;
 }
 
-/**
- * Cleans talents read from a save: drops unknown talents and bad values, lowers a talent to its
- * max (a talent can get smaller, like Cauterize going from 3 points to 1), and starts over if the
- * result spends more than the level allows or leaves points in a locked talent.
- */
-export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
+/** Drops unknown talents and bad values, and lowers a talent to its max (a talent can get smaller). */
+function knownTalents(raw: unknown): TalentPoints {
   if (typeof raw !== 'object' || raw === null) return {};
   const points: TalentPoints = {};
   for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
@@ -86,8 +82,30 @@ export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
     if (!def || !Number.isInteger(value) || (value as number) <= 0) continue;
     points[def.id] = Math.min(value as number, def.maxPoints);
   }
-  if (pointsAvailable(level, points) < 0 || !isValid(points)) return {};
   return points;
+}
+
+/**
+ * Cleans talents read from a save, and starts over if the result spends more than the level
+ * allows or leaves points in a locked talent.
+ */
+export function sanitizeTalents(raw: unknown, level: number): TalentPoints {
+  const points = knownTalents(raw);
+  return pointsAvailable(level, points) < 0 || !isValid(points) ? {} : points;
+}
+
+/**
+ * For builds from an older tree: refunds only the talents that are no longer open (a removed
+ * talent's points may have held their row open) and keeps the rest.
+ */
+export function keepOpenTalents(raw: unknown, level: number): TalentPoints {
+  const points = knownTalents(raw);
+  const kept: TalentPoints = {};
+  // From the top row down, so each talent is checked against what stays above it.
+  for (const t of [...TALENTS].sort((a, b) => a.row - b.row)) {
+    if (points[t.id] && isTalentOpen(kept, t.id)) kept[t.id] = points[t.id];
+  }
+  return sanitizeTalents(kept, level);
 }
 
 /** Quick Wave: seconds off Blast Wave's cooldown once its ring has hit `hits` enemies. */
@@ -111,16 +129,12 @@ export interface TalentEffects {
   blastWaveRadiusPx: number;
   /** Scorched Earth: the dash, Blast Wave and Pyroblast leave burning ground. */
   scorchedEarth: boolean;
-  pyroblastCastSeconds: number;
   ricochetBounces: number;
   twinOrbs: boolean;
   meteor: boolean;
   /** Combustion: the chance (0–1) that a dying monster explodes. */
   combustionChance: number;
   meteorShower: boolean;
-  cauterizeHealPerKill: number;
-  /** What a boss kill heals (0 without Cauterize). */
-  cauterizeBossHeal: number;
   burningSkinDamage: number;
   /** Immune to all damage while casting Pyroblast. */
   fireWard: boolean;
@@ -144,14 +158,11 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     autoAttackIntervalSeconds: TUNING.fireball.intervalSeconds * (1 - t.rapidFireIntervalPerPoint * p('rapidFire')),
     blastWaveRadiusPx: TUNING.blastWave.radiusPx + t.wideWaveRadiusPerPoint * p('wideWave'),
     scorchedEarth: p('scorchedEarth') > 0,
-    pyroblastCastSeconds: TUNING.pyroblast.castSeconds - t.steadyHandsSecondsPerPoint * p('steadyHands'),
     ricochetBounces: p('ricochet'),
     twinOrbs: p('twinOrbs') > 0,
     meteor: p('meteor') > 0,
     combustionChance: TUNING.combustion.chancePerPoint * p('combustion'),
     meteorShower: p('meteorShower') > 0,
-    cauterizeHealPerKill: p('cauterize') > 0 ? t.cauterizeHealPerKill : 0,
-    cauterizeBossHeal: p('cauterize') > 0 ? t.cauterizeBossHeal : 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
     fireWard: p('fireWard') > 0,
   };

@@ -6,12 +6,12 @@ import { TUNING } from './tuning';
 export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
-  | 'twinFlame' | 'quickWave' | 'cauterize'
+  | 'twinFlame' | 'quickWave'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
   | 'overcharge' | 'ricochet'
   | 'pyroblast' | 'scorchedEarth' | 'meteor'
-  | 'steadyHands' | 'twinOrbs'
-  | 'fireWard' | 'combustion' | 'meteorShower';
+  | 'fireWard' | 'twinOrbs'
+  | 'combustion' | 'meteorShower';
 
 export interface TalentDef {
   id: TalentId;
@@ -50,8 +50,6 @@ export const TALENTS: readonly TalentDef[] = [
     description: 'Auto-attack fires a second shot at a different enemy.' },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
-  { id: 'cauterize', icon: 'cauterize', name: 'Cauterize', row: 2, col: 2, maxPoints: 1,
-    description: `A kill heals ${T.cauterizeHealPerKill} HP. A boss kill heals ${T.cauterizeBossHeal} HP.` },
 
   { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },
@@ -72,13 +70,11 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 5, col: 2, maxPoints: 1,
     description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
 
-  { id: 'steadyHands', icon: 'steady-hands', name: 'Steady Hands', row: 6, col: 0, maxPoints: 3,
-    description: `Pyroblast casts ${T.steadyHandsSecondsPerPoint} s faster per point.` },
+  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 6, col: 0, maxPoints: 1, requires: 'pyroblast',
+    description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
   { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
-  { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 7, col: 0, maxPoints: 1, requires: 'pyroblast',
-    description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
   { id: 'combustion', icon: 'combustion', name: 'Combustion', row: 7, col: 1, maxPoints: 3,
     description: `A monster that dies has a ${pct(TUNING.combustion.chancePerPoint)} chance per point to explode: ${TUNING.combustion.damage} damage within ${TUNING.combustion.radiusPx} px. Explosions can set off more.` },
   { id: 'meteorShower', icon: 'meteor-shower', name: 'Meteor Shower', row: 7, col: 2, maxPoints: 1, requires: 'meteor',

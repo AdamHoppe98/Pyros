@@ -135,6 +135,7 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
   halfway between you and the screen edge, in the chest's direction (moved in from the edge on
   2026-12-16: at the edge it was easy to miss). Each boss drops a chest where it dies.
 - **Shield** absorbs damage before HP and shows as a blue bar just above the HP bar.
+  The bar is **full at 50 shield**, whatever your max HP (user, 2026-12-23).
   It doesn't decay and is capped at **50% of max HP** (changed 2026-12-15, so chests plus
   Flame Guard can't make you near-immortal).
 
@@ -297,6 +298,8 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   - You start with two abilities:
     - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball (550 px range). It exists so a level-1 player can clear a path and win a run.
+  - You also start with **Cauterize**, which is always on: a kill heals 1 HP, a boss kill 50 HP
+    (user, 2026-12-23; was a talent, but too strong to go without).
   - Talent abilities: **Pyroblast on E**, **Blast Wave on F**, **Meteor on R** (§6.2).
     (Fireblast, which was on E, was removed by the user on 2026-12-17.)
   - The keys above are the defaults; players can rebind them (§8, Controls).
@@ -353,7 +356,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst). A sheet with fewer frames still works: missing
   animations show the idle frame.
-- **Healing:** no built-in regen. HP only comes back from **chests** and from the **Cauterize** talent (heal on every kill, 50 HP on a boss kill, §6.2).
+- **Healing:** no built-in regen. HP only comes back from **chests** and from **Cauterize**, which is built in (heal on every kill, 50 HP on a boss kill, §6.2).
 - **Pause:** Esc (fixed, not rebindable).
 
 ## 6. Progression (persistent, across runs)
@@ -390,15 +393,15 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - A talent can also **need another talent** first, on top of its row lock: **Fire Ward needs
   Pyroblast** (user, 2026-12-20). It stays locked until Pyroblast has its point, and Pyroblast
   can't be refunded while Fire Ward has its point.
-- A save that holds more points in a talent than it now allows (Cauterize had 3, now 1) keeps
+- A save that holds more points in a talent than it now allows keeps
   the talent at its new max; the extra points come back to spend.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **44 points** (43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+- The tree holds **40 points** (since 2026-12-23, when Steady Hands and Cauterize left; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
   Cauterize going to 1 point, 2026-12-20; −3 for the burning-ground merge, +1 Scorched Earth, +3
-  Combustion, +1 Meteor Shower, 2026-12-22); level 30 gives 39 (10 at the start + 29). So at max
-  level you leave 5 points out. A level-1 player (10 points) can open
+  Combustion, +1 Meteor Shower, 2026-12-22). Level 30 gives 39 (10 at the start + 29). So at max
+  level you leave 1 point out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -415,14 +418,14 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Cauterize** (1, was 3 until 2026-12-20): a kill heals 1 HP; a boss kill heals 50 HP |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
-| 7 | **Steady Hands** *new* (3): Pyroblast casts 0.2 s faster per point (1 → 0.4 s) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
-| 8 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20) | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
+| 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
+| 8 | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it | |
 
-Points per row: 9, 7, 3, 9, 4, 3, 4, 5 = 44. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 2, 9, 4, 3, 2, 4 = 40. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
@@ -431,6 +434,9 @@ Bomb, Twin Orbs and Meteor added; **Fleet Foot and Phoenix removed.**
 **Third batch (user, 2026-12-22):** Fire Trail, Ember Field and Living Bomb, the three talents that
 made burning ground, become **one talent, Scorched Earth**, in row 6. **Combustion** and **Meteor
 Shower** fill row 8; Meteor moves up to row 6 and Ricochet to row 5 to make room.
+
+**Removed on 2026-12-23 (user):** **Steady Hands** (Pyroblast's cast time, not fun to put points in);
+Fire Ward takes its place in row 7. **Cauterize** is no longer a talent: everyone has it from the start.
 
 **Removed on 2026-12-17 (user):** Fireblast and the talents that only upgraded it, Concussive Blast
 and Chain Blast. Their E key goes to Pyroblast.
@@ -454,13 +460,12 @@ and Chain Blast. Their E key goes to Pyroblast.
   keeps the imps in check.
 - **Rapid Fire:** the auto-attack interval shrinks 8% per point: 0.6 → 0.47 s at 3 points [P].
 - **Overcharge:** the first enemy each Great Fireball hits takes double damage (handy on a boss).
-- **Cauterize** (1 point): every monster kill heals **1 HP**, up to max HP, with **no cooldown**.
+- **Cauterize** (built in since 2026-12-23, no points needed): every monster kill heals **1 HP**, up to max HP, with **no cooldown**.
   A **boss kill heals 50 HP** (user, 2026-12-20: the 1 s cooldown removed, the boss heal added,
   and the talent cut from 3 points at 1 HP each to a single point; the cooldown came from a
   2026-12-16 nerf, when a Blast Wave into a crowd healed for every kill). This is the only
   healing outside chests.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
-- **Steady Hands:** Pyroblast's cast time −0.2 s per point [P].
 - **Burning Skin:** a monster touching you takes 16 damage per point, at most once every
   **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
@@ -505,7 +510,7 @@ and Chain Blast. Their E key goes to Pyroblast.
   has a **10% chance per point** (30% at 3) to explode **0.15 s [P]** later: **32 damage [P]** to
   every enemy within **60 px [P]**, bosses too. A monster an explosion kills rolls again, so
   explosions can chain through a crowd. They never hurt you.
-- **Fire Ward** (user, 2026-12-20; row 8, 1 point, **needs Pyroblast**): while you cast Pyroblast, **no damage of any
+- **Fire Ward** (user, 2026-12-20; row 7, 1 point, **needs Pyroblast**): while you cast Pyroblast, **no damage of any
   kind** reaches you: touch attacks, projectiles, Eruption circles, Shatter Lines, and even a
   boss's charge. Enemy shots that reach you are absorbed (gone, no damage). A gold ring around
   the mage shows it [P]. It lasts exactly as long as the cast; moving or dashing cancels both.
@@ -513,7 +518,7 @@ and Chain Blast. Their E key goes to Pyroblast.
 The first batch was built on 2026-12-17; the talent cards got shorter (56 px) so 8 rows fit above
 the buttons.
 
-**More talents:** rows 6 and 8 still have free slots.
+**More talents:** rows 3, 5, 7 and 8 have free slots.
 
 ## 7. Battlefield
 
@@ -526,7 +531,7 @@ the buttons.
 
 ## 8. Screens
 
-1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
+1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Character, Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** the tree as rows of cards, each row centred (§6.2). Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. **A talent's description shows as a tooltip** next to its card when the mouse hovers it (user, 2026-12-16, replacing the panel at the bottom). With the keyboard, the tooltip follows the selected card. It says what the talent does, its points, and why it's locked if it is. Saved on every change.
 3. **Controls screen** (new 2026-12-16, user's request): one row per action (move up, down, left,
    right, Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor) with its key. Pick a row, press a key
@@ -540,6 +545,10 @@ the buttons.
 4. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns with icons, player HP/shield).
 5. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 6. **Results** screen.
+7. **Character screen** (user, 2026-12-23): opened from the start screen. The mage with his level,
+   max HP and max shield on the left, and three cards that explain what he can do from the start:
+   how the **auto-attack** picks its target, how the **Great Fireball** does, and how **Cauterize**
+   heals. The numbers follow your talents (the test build in test mode).
 
 **Look of all screens (M6c, decided with the user 2026-12-15):**
 - **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
@@ -615,6 +624,9 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   becomes **1 point in Scorched Earth**; any other points in them are refunded. If row 6 isn't open
   with the points left, the Scorched Earth point is refunded instead, so the rest of the build is
   kept. Then talents are checked as usual.
+- **Version 9 (Cauterize built in, 2026-12-23):** points in Cauterize and Steady Hands come back to
+  spend. If a row they helped open is now locked, only the talents in it are refunded; the rest of
+  the build is kept (test builds get the same treatment).
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
@@ -664,9 +676,9 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor) and the 22
-  talents. Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
-  there are 24 icons (Fire Ward added 2026-12-20).
+  icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor), the 20
+  talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
+  there are 23 icons.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).
   The Fireblast, Concussive Blast and Chain Blast icons go when those talents are removed (2026-12-17).
@@ -711,7 +723,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 44 points, level 30 gives 39 (2026-12-22). Fine as is,
+5. **Tree vs max level:** the tree holds 40 points, level 30 gives 39 (2026-12-23). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new

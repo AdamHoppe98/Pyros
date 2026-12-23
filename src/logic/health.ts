@@ -26,6 +26,11 @@ export function shieldCap(v: Vitals): number {
   return v.maxHp * TUNING.player.shieldCapFraction;
 }
 
+/** How full the shield bar is, 0–1. */
+export function shieldBarRatio(v: Vitals): number {
+  return Math.min(1, v.shield / TUNING.player.shieldBarFull);
+}
+
 export function addShield(v: Vitals, amount: number): Vitals {
   return { ...v, shield: Math.min(shieldCap(v), v.shield + Math.max(0, amount)) };
 }

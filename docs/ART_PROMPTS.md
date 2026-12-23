@@ -465,17 +465,16 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-quick-wave` | Quick Wave (Blast Wave cooldown per enemy hit) | The Blast Wave ring with a white clock badge. |
 | `icon-rapid-fire` | Rapid Fire (auto-attack fires faster) | The tall single flame with a white clock badge. |
 | `icon-wide-wave` | Wide Wave (Blast Wave reaches further) | A thin ring of fire seen from above that reaches the very edge of the frame, with a dark middle. |
-| `icon-steady-hands` | Steady Hands (Pyroblast casts faster) | The Pyroblast sun with a white clock badge. |
 | `icon-ricochet` | Ricochet (a killing fireball bounces on) | The tall single flame with a gold bent-arrow badge. |
 | `icon-scorched-earth` | Scorched Earth (the dash, Blast Wave and Pyroblast leave burning ground) | A row of small flames standing on a strip of cracked, glowing red ground. |
 | `icon-combustion` | Combustion (dying monsters may explode) | A white-hot burst in the middle with short orange rays shooting out in every direction. |
 | `icon-meteor-shower` | Meteor Shower (Meteor brings smaller ones) | The Meteor rock with a small badge of three tiny falling rocks. |
 | `icon-fire-ward` | Fire Ward (no damage while casting Pyroblast) | The Pyroblast sun with a small gold shield badge. |
 | `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
-| `icon-hotter-flames` | Hotter Flames (auto-attack damage) | A tall single flame, white-hot at the bottom, with a gold plus badge. |
+| `icon-hotter-flames` | Hotter Flames (auto-attack damage), and the auto-attack on the Character screen | A tall single flame, white-hot at the bottom, with a gold plus badge. |
 | `icon-twin-flame` | Twin Flame (a second auto-attack shot) | Two identical small flames side by side. |
 | `icon-toughened` | Toughened (max HP) | A big red heart with a pink highlight at the top left. |
-| `icon-cauterize` | Cauterize (heal on kill) | The red heart with a small flame badge. |
+| `icon-cauterize` | Cauterize (built in: heal on kill; shown on the Character screen) | The red heart with a small flame badge. |
 | `icon-flame-guard` | Flame Guard (shield on dash) | A pointed kite shield in light blue (#7fd8ff) with a pale highlight on the left edge. |
 | `icon-burning-skin` | Burning Skin (monsters touching you burn) | The mage's hooded silhouette (dark grey-brown robe, two glowing yellow eyes) with small orange flames all around its outline. |
 

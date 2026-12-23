@@ -6,7 +6,7 @@ import { GameEvent } from '../events';
 import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
-import { addShield, applyDamage, healBy, isDead, type Vitals } from '../logic/health';
+import { addShield, applyDamage, healBy, isDead, shieldBarRatio, type Vitals } from '../logic/health';
 import { addPatch, expirePatches, groundDamageAt, type GroundPatch } from '../logic/burningGround';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
@@ -615,7 +615,7 @@ export class GameScene extends Phaser.Scene {
       }
       this.kills++;
       this.runXp += monster.xp;
-      this.healOnKill(this.talents.cauterizeHealPerKill);
+      this.healOnKill(TUNING.cauterize.healPerKill);
       if (Math.random() < this.talents.combustionChance) this.combust(monster.x, monster.y);
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
@@ -727,7 +727,7 @@ export class GameScene extends Phaser.Scene {
       this.telegraphs.clear();
       this.run = bossKilled(this.run);
       this.runXp += boss.def.xp;
-      this.healOnKill(this.talents.cauterizeBossHeal);
+      this.healOnKill(TUNING.cauterize.bossHeal);
       this.spawnChest(boss.x, boss.y);
       this.events.emit(GameEvent.BossKilled, this.run.bossesKilled);
       if (this.run.outcome === 'running') {
@@ -962,7 +962,7 @@ export class GameScene extends Phaser.Scene {
    * Pressed while moving, the press waits a moment for you to stand still (pressSpell).
    */
   private castPyroblast(now: number): void {
-    const castSeconds = this.talents.pyroblastCastSeconds; // Steady Hands
+    const castSeconds = TUNING.pyroblast.castSeconds;
     this.cast = startCast(now / 1000, castSeconds);
     this.playAction('castHold');
     this.actionUntil = now + castSeconds * 1000; // hold the swell until the throw
@@ -1187,7 +1187,6 @@ export class GameScene extends Phaser.Scene {
 
   /** Cauterize: every kill heals a little (no cooldown), a boss kill heals a lot. */
   private healOnKill(amount: number): void {
-    if (amount <= 0) return;
     this.vitals = healBy(this.vitals, amount);
   }
 
@@ -1400,11 +1399,10 @@ export class GameScene extends Phaser.Scene {
     this.hpBar.clear();
     this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 1, width + 2, height + 2);
     this.hpBar.fillStyle(ratio > 0.3 ? 0x4ccf4c : 0xe0402a).fillRect(x, y, width * ratio, height);
-    // Shield: a blue bar just above the HP bar, on the same scale.
+    // Shield: a blue bar just above the HP bar, full at 50 shield.
     if (this.vitals.shield > 0) {
-      const shieldRatio = Math.min(1, this.vitals.shield / this.vitals.maxHp);
       this.hpBar.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 6, width + 2, 5);
-      this.hpBar.fillStyle(0x7fd8ff).fillRect(x, y - 5, width * shieldRatio, 3);
+      this.hpBar.fillStyle(0x7fd8ff).fillRect(x, y - 5, width * shieldBarRatio(this.vitals), 3);
     }
   }
 

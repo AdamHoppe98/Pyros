@@ -913,7 +913,7 @@ export const ICON_NAMES = [
   'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
-  'rapid-fire', 'wide-wave', 'steady-hands', 'scorched-earth', 'combustion', 'meteor-shower',
+  'rapid-fire', 'wide-wave', 'scorched-earth', 'combustion', 'meteor-shower',
   'meteor', 'ricochet', 'twin-orbs', 'fire-ward',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
@@ -1132,7 +1132,6 @@ export const ICONS: Record<IconName, PixelArt> = {
   'quick-wave': icon(GLYPH.blastWave, BADGE.clock),
   'rapid-fire': icon(GLYPH.flame, BADGE.clock),
   'wide-wave': icon(GLYPH.wideWave),
-  'steady-hands': icon(GLYPH.pyroblast, BADGE.clock),
   meteor: icon(GLYPH.meteor),
   ricochet: icon(GLYPH.flame, BADGE.bounce),
   'scorched-earth': icon(GLYPH.scorchedEarth),

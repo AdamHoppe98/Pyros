@@ -13,12 +13,16 @@ export const TUNING = {
     handOffset: { x: 16, y: -4 },
     /** Shield can't go above this share of max HP (SPEC.md §4.4). */
     shieldCapFraction: 0.5,
+    /** The shield bar is full at this much shield, whatever your max HP (user, 2026-12-23). */
+    shieldBarFull: 50,
     /**
      * How often one monster or boss can attack you by touch, in seconds. Each enemy has its own
      * cooldown; there is no shared invulnerability after a hit (SPEC.md §4.2).
      */
     touchAttackCooldownSeconds: 0.5,
   },
+  /** Built in since 2026-12-23 (user; was a talent): every kill heals, with no cooldown. */
+  cauterize: { healPerKill: 1, bossHeal: 50 },
   dash: {
     speed: 900,
     durationSeconds: 0.15,
@@ -143,10 +147,6 @@ export const TUNING = {
     flameGuardShieldPerPoint: 2,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
-    /** Every monster kill heals this; no cooldown, and 1 point instead of 3, since 2026-12-20 (user). */
-    cauterizeHealPerKill: 1,
-    /** A boss kill heals this much instead, with any point in Cauterize (user, 2026-12-20). */
-    cauterizeBossHeal: 50,
     burningSkinDamagePerPoint: 16,
     burningSkinIntervalSeconds: 0.5,
     overchargeMultiplier: 2,
@@ -154,8 +154,6 @@ export const TUNING = {
     rapidFireIntervalPerPoint: 0.08,
     /** Wide Wave: Blast Wave reach per point; the ring still takes the same time to get there. */
     wideWaveRadiusPerPoint: 20,
-    /** Steady Hands: Pyroblast cast time off per point. */
-    steadyHandsSecondsPerPoint: 0.2,
   },
   /** Burning ground (SPEC.md §6.2): enemies in any patch take its damage once per tick. */
   burningGround: { tickSeconds: 0.5 },

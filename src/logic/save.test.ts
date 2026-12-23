@@ -92,6 +92,23 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v7) }))).toEqual(sample);
   });
 
+  it('upgrades a version 8 save: Cauterize and Steady Hands points come back, the rest is kept', () => {
+    const v8 = { ...sample, version: 8, talents: { ...sample.talents, cauterize: 1 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v8) }))).toEqual(sample);
+    const late = { ...maxAllTalents(), twinOrbs: 0, combustion: 0, meteorShower: 0, ricochet: 0, cauterize: 1, steadyHands: 1 };
+    const talents = loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify({ ...sample, version: 8, totalXp: 1e6, talents: late }) })).talents;
+    expect(talents).toMatchObject({ pyroblast: 1, fireWard: 1, burningSkin: 3 });
+    expect(talents).not.toHaveProperty('cauterize');
+    expect(talents).not.toHaveProperty('steadyHands');
+  });
+
+  it('refunds only what a removed talent held open in a version 8 build', () => {
+    // 8 points + Cauterize opened row 4 (needs 9); without it only Rapid Fire comes back.
+    const above = { quickFuse: 3, toughened: 3, biggerBang: 2 };
+    const v8 = { ...sample, version: 8, talents: { ...above, cauterize: 1, rapidFire: 2 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v8) })).talents).toEqual(above);
+  });
+
   it('resets only the keys when they are broken', () => {
     const raw = JSON.stringify({ ...sample, keys: { ...sample.keys, dash: 'ESC' } });
     expect(loadSave(memoryStore({ [SAVE_KEY]: raw }))).toEqual({ ...sample, keys: DEFAULT_BINDINGS });

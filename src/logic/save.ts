@@ -4,7 +4,7 @@ import { TALENTS } from '../config/talentTree';
 import { addAction, DEFAULT_BINDINGS, sanitizeBindings, type KeyBindings } from './keybinds';
 import { levelInfo } from './progression';
 import { TUNING } from '../config/tuning';
-import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
+import { keepOpenTalents, sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 
 // Persistent progress (SPEC.md §10). Stored as versioned JSON; bump SAVE_VERSION
 // and add a migration in `loadSave` whenever the shape changes.
@@ -17,9 +17,10 @@ import { sanitizeTalents, TREE_POINTS, type TalentPoints } from './talents';
 // v6: talent rework: talents refunded, the `fireblast` key becomes `pyroblast`
 // v7: + the `meteor` key (R, or the first free letter)
 // v8: Fire Trail, Ember Field and Living Bomb become one talent, Scorched Earth (1 point)
+// v9: Cauterize (now built in) and Steady Hands leave the tree, Fire Ward moves up a row
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface SaveData {
   version: number;
@@ -62,7 +63,7 @@ export function loadSave(store: KeyValueStore): SaveData {
     const difficulty = version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
     // v6 reshaped the tree, so older builds are refunded.
     const level = levelInfo(d.totalXp).level;
-    const talents = version < 6 ? {} : version <= 7 ? migrateV8Talents(d.talents, level) : sanitizeTalents(d.talents, level);
+    const talents = version < 6 ? {} : version <= 8 ? keepOpenTalents(version <= 7 ? mergeBurningGround(d.talents) : d.talents, level) : sanitizeTalents(d.talents, level);
     const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
     const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
     let rawKeys = version >= 5 ? d.keys : undefined;
@@ -97,18 +98,6 @@ export function mergeBurningGround(talents: unknown): unknown {
   return had ? { ...rest, scorchedEarth: 1 } : rest;
 }
 
-/**
- * v7 → v8 talents: merge the burning-ground talents. If Scorched Earth's row (6) isn't open with
- * the points left, its point is refunded instead of clearing the whole build.
- */
-function migrateV8Talents(talents: unknown, level: number): TalentPoints {
-  const merged = mergeBurningGround(talents);
-  const kept = sanitizeTalents(merged, level);
-  if (Object.keys(kept).length > 0 || typeof merged !== 'object' || merged === null) return kept;
-  const { scorchedEarth: _, ...rest } = merged as Record<string, unknown>;
-  return sanitizeTalents(rest, level);
-}
-
 /** v5 → v6: Fireblast's key goes to Pyroblast, which took its place on E. */
 function renameFireblastKey(keys: unknown): unknown {
   if (typeof keys !== 'object' || keys === null) return keys;
@@ -133,7 +122,7 @@ export const TEST_TALENTS_KEY = 'pyros.testTalents';
 export function loadTestTalents(store: KeyValueStore): TalentPoints {
   try {
     const raw = store.getItem(TEST_TALENTS_KEY);
-    return raw ? sanitizeTalents(mergeBurningGround(JSON.parse(raw)), TEST_BUILD_LEVEL) : maxAllTalents();
+    return raw ? keepOpenTalents(mergeBurningGround(JSON.parse(raw)), TEST_BUILD_LEVEL) : maxAllTalents();
   } catch {
     return maxAllTalents();
   }

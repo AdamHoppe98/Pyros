@@ -34,13 +34,14 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 ## Layout
 
 - `src/main.ts`: Phaser game config and the scene list
-- `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Talents / Difficulty / Controls, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
+- `src/scenes/`: Phaser scenes (Boot → Menu ⇄ Talents / Character / Difficulty / Controls, Menu → Game ⇄ Pause → Results), pooled game objects (`Monster`, `Boss`, `Projectile`), HUD and placeholder textures
 - `src/scenes/ui/`: the shared screen kit: `theme.ts` (font Nunito bold, colours, `textStyle`; sizes go through `textStyle`/`fontPx`), `Panel.ts` (framed panels and bars), `Backdrop.ts` (the living background), `MenuList.ts` (keyboard-and-mouse menu with a highlight bar). New screens use these instead of their own styles.
 - `src/scenes/storage.ts`: safe access to `localStorage` (save logic itself is in `src/logic/save.ts`)
 - `src/events.ts`: named gameplay events
 - `src/logic/`: pure game rules, no Phaser imports, with `*.test.ts` next to each module
 - `src/config/maps.ts`: the maps (scaling, monster mix, each map's 3 bosses: look, attacks and overrides). To make or change a boss or map, use the `pyros-content` skill (`.claude/skills/pyros-content/`)
 - `src/config/talentTree.ts`: talent layout and texts
+- `src/config/character.ts`: texts for the Character screen (auto-attack, Great Fireball, Cauterize); update them when those rules change
 - `src/config/tuning.ts`: every other balance number.
 - `src/config/art.ts`: the art list. Every sprite's interim pixel art and its animations
 - `assets/sprites/`: real art. A PNG named after an art key (e.g. `player.png`) replaces that sprite automatically (`src/art/assetFiles.ts`, `files.ts`, `bake.ts`). `docs/ART_PROMPTS.md` lists every name, frame count and size; keep it in sync when sprites change
