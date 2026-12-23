@@ -21,8 +21,8 @@ kit below, so it should take one pass: design → spec → data → art prompt �
   - `extras`: any of `BOSS_EXTRAS` (`flameCrown`, `eggSacs`, `iceCrown`, `voidCrown`), drawn over the model.
 - Behaviour: `preferredRange` (0 = walks right up), `attackEverySeconds`, `attacks` (used in order,
   then repeated).
-- Attacks (`AttackKind`): `charge` (needs `charge: { speed, durationSeconds, damage }`, damage 9999 =
-  lethal), `volley`, `nova`, `zones` (Eruption), `tide` (Orb Tide), `lines` (Shatter Lines), and, **only on map 5
+- Attacks (`AttackKind`): `charge` (needs `charge: { speed, durationSeconds }`; every charge
+  kills, user's decision), `volley`, `nova`, `zones` (Eruption), `tide` (Orb Tide), `lines` (Shatter Lines), and, **only on map 5
   and later** (user's decision), `orb` (Void Orb) and `pylons` (Pylon Grid, lethal; at most once per cycle).
 - `overrides` remix the shared values in `TUNING.bossAttacks`: `windupSeconds`, `recoverSeconds`,
   `volley`, `nova`, `projectileSpeed`, `zones`, `tide`, `lines`, `orb`, `pylons`. Spread a shared default and change one field:
@@ -37,7 +37,7 @@ Map decorations are in `MAP_DECORATIONS` in `src/art/sprites.ts`; a new map need
 
 ## Design rules (don't break these)
 
-- Every attack is **telegraphed and dodgeable**. The dash always dodges. Lethal charges need a lane.
+- Every attack is **telegraphed and dodgeable**. The dash always dodges. Charges always kill, so they need a readable lane.
 - Orb Tide gaps stay at least three player widths (`tuning.test.ts` checks it), and so do Shatter Lines gaps and Pylon Grid squares.
 - Bosses on later maps are tougher through the map multipliers first; keep base HP near the
   neighbours in the same slot (boss 1 / 2 / 3) on other maps.

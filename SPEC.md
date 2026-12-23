@@ -83,7 +83,8 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
   attack you by touch at most once every **0.5 s**. The cooldown belongs to that enemy alone:
   two monsters touching you both hit, and a projectile, Eruption circle or Shatter Line hits
   even right after a touch. There is **no shared invulnerability** after taking a hit. Only the
-  dash makes you untouchable. A boss's charge ignores its own cooldown and always lands.
+  dash makes you untouchable. A boss's charge ignores the touch cooldown,
+  but **each charge hits only once** (user, 2026-12-23; before, it hit again on every frame it touched you).
 - While you move, 30% of spawns land just off-screen **ahead of you** (within ±40° of your
   direction), so running away leads into new monsters. The rest spawn anywhere off-screen.
 - Why: in playtests with a bot, monsters that were all slower than the player plus
@@ -118,7 +119,10 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
   - **Volley and nova have no tell** (user's choice on 2026-12-15, "let's try without"). The boss
     still stands still for its windup, and the projectiles are slow enough to dodge on sight.
 - **[PROPOSAL]** for the first three:
-  - **Boss 1, the Charger:** big brute that winds up and charges in a straight line. The charge is fast, and **getting hit by it kills you outright**, whatever your HP or shield. Dash through it or get out of the lane.
+  - **Every boss charge kills (user, 2026-12-23):** **999 damage**, more than any HP and shield you can have,
+    whichever boss it is. Dash through it or get out of the lane; Fire Ward works too. (Until then only the
+    Charger's and the Juggernaut's were lethal, the rest dealt 30–50.)
+  - **Boss 1, the Charger:** big brute that winds up and charges in a straight line, fast.
   - **Boss 2, the Caster:** keeps its distance and throws volleys and spreads of projectiles.
   - **Boss 3, the Warlord:** combines charges and projectiles, and summons adds when its HP drops low.
 
@@ -227,9 +231,9 @@ unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so
 
 | | Map 1 (today) | Map 2 [P] | Map 3 [P] | Map 4 [P] | Map 5 [P] |
 |---|---|---|---|---|---|
-| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row (40 damage, not lethal), then **Shatter Lines** | **The Rift Stalker**: fast; charge (45 damage), **Void Orb**, charge |
-| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row (not lethal, heavy damage), quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 50 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% | **The Pylon Keeper**: keeps away; **Pylon Grid**, Void Orb, 7-shot volley, Void Orb, 20-shot nova |
-| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 60 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% | **The Void King**: **Pylon Grid**, Void Orb, charge (50 damage), Eruption, Void Orb; **enrages below 50% HP** (every 1.1 s instead of 1.8 s); summons 6 Bomblings at 66% and 33% |
+| Boss 1 | **The Charger**: lethal charge | **The Brood Mother**: slow, novas, summons imp packs at 66% and 33% HP | **The Juggernaut**: lethal charge, faster windup, summons brutes at 50% | **The Rime Hound**: fast; two charges in a row, then **Shatter Lines** | **The Rift Stalker**: fast; charge, **Void Orb**, charge |
+| Boss 2 | **The Caster**: volleys and novas from range | **The Hunter**: two charges in a row, quick windup, then an **Eruption** | **The Sorcerer**: wide 7-shot volleys, 20-shot novas, faster projectiles, and a bigger **Eruption** (7 circles, 50 damage) | **The Frost Witch**: keeps away; volleys, **Shatter Lines**, a 3-row Orb Tide, novas; summons Shardlings at 50% | **The Pylon Keeper**: keeps away; **Pylon Grid**, Void Orb, 7-shot volley, Void Orb, 20-shot nova |
+| Boss 3 | **The Warlord**: charge, volley, nova, summons ghouls | **The Storm Caller**: wide volleys, **Eruption** and big novas, summons spitters at 50% | **The Pyre King**: charge, **Eruption** (6 larger circles, 60 damage), volley, nova; fast; summons at 66% and 33% | **The Frozen King**: charge, **Shatter Lines**, Eruption, volley, nova; **enrages below 50% HP**; summons Shardlings at 66% and 33% | **The Void King**: **Pylon Grid**, Void Orb, charge, Eruption, Void Orb; **enrages below 50% HP** (every 1.1 s instead of 1.8 s); summons 6 Bomblings at 66% and 33% |
 
 Map 4's bosses [P]: the Rime Hound is the `beast` in ice blue with white claws and pale blue
 eyes; the Frost Witch the `caster` in white with a pale blue glow; the Frozen King the `king` in
@@ -282,8 +286,8 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
 - **Boss hits punish (user, 2026-12-18):** "these should all feel punishing to be hit by." Volley and
   nova projectiles, Orb Tide orbs, Shatter Lines, Eruption and the Bloater burst all deal **double**
   what they used to: projectiles and orbs 30 (was 15), Eruption 40 by default (Sorcerer 50, Pyre
-  King and Frozen King 60), Shatter Lines 50, Bloater burst 40. Contact and charge damage are
-  unchanged.
+  King and Frozen King 60), Shatter Lines 50, Bloater burst 40. Contact damage is
+  unchanged (charges are lethal since 2026-12-23, §4.3).
 - The **Bloater burst** uses the same danger circle (growing middle, then boom), so "a circle
   with a growing middle" always means "get out".
 - Every boss keeps the rule that each attack is telegraphed and dodgeable. To remix them,

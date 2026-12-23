@@ -273,8 +273,9 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
       this.burn(boss);
-      // A charge always lands, even right after this boss touched you. Dashing still dodges it.
-      this.touchAttack(boss, boss.touchDamage(), { ignoreCooldown: boss.isCharging() });
+      if (!boss.isCharging()) this.touchAttack(boss, boss.def.contactDamage);
+      // A charge lands even right after this boss touched you, but only once. Dashing still dodges it.
+      else if (!boss.chargeHasHit) boss.chargeHasHit = this.touchAttack(boss, TUNING.bossAttacks.chargeDamage, { ignoreCooldown: true });
     });
     this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
     this.physics.add.overlap(this.player, this.chests, (_p, c) => this.onChestOpened(c as Phaser.Physics.Arcade.Sprite));
@@ -399,17 +400,19 @@ export class GameScene extends Phaser.Scene {
   /**
    * A monster or boss touching you attacks at most once per touch-attack cooldown. The cooldown
    * belongs to that enemy alone: other enemies and other attacks can still hit you meanwhile.
+   * Returns whether it landed.
    */
-  private touchAttack(enemy: Monster | Boss, amount: number, opts: { ignoreCooldown?: boolean } = {}): void {
+  private touchAttack(enemy: Monster | Boss, amount: number, opts: { ignoreCooldown?: boolean } = {}): boolean {
     const now = this.time.now;
-    if (this.ended || this.isUntouchable(now)) return;
+    if (this.ended || this.isUntouchable(now)) return false;
     const last = this.touchedAt.get(enemy) ?? -Infinity;
     const ready = isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds);
-    if (!opts.ignoreCooldown && !ready) return;
-    // Hot Feet: being hit by touch brings the dash back sooner, once per attack also during a charge.
+    if (!opts.ignoreCooldown && !ready) return false;
+    // Hot Feet: being hit by touch brings the dash back sooner.
     if (ready) this.lastDashAt -= this.talents.dashCutPerTouchSeconds * 1000;
     this.touchedAt.set(enemy, now);
     this.damagePlayer(amount);
+    return true;
   }
 
   /** Every hit lands unless you're dashing or warded (Fire Ward). There is no shared invulnerability window. */

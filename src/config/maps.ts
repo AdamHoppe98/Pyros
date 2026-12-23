@@ -39,8 +39,8 @@ export interface BossDef {
   attackEverySeconds: number;
   /** Used in order, then repeated. */
   attacks: readonly AttackKind[];
-  /** Charge settings for bosses that charge. 9999 damage = lethal. */
-  charge: { speed: number; durationSeconds: number; damage: number } | null;
+  /** Charge settings for bosses that charge. Every charge kills (`TUNING.bossAttacks.chargeDamage`). */
+  charge: { speed: number; durationSeconds: number } | null;
   summonAtHpFractions: readonly number[];
   summonType: MonsterType;
   summonCount: number;
@@ -74,7 +74,6 @@ export interface MapDef {
   bosses: readonly [BossDef, BossDef, BossDef];
 }
 
-const LETHAL = 9999;
 const TIDE = TUNING.bossAttacks.tide;
 const LINES = TUNING.bossAttacks.lines;
 
@@ -97,7 +96,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Charger', look: { model: 'beast', main: 0x8a3b2e }, xp: 50, hp: 1000, radius: 40, speed: 70, contactDamage: 25,
         preferredRange: 0, attackEverySeconds: 3, attacks: ['charge'],
-        charge: { speed: 1000, durationSeconds: 0.45, damage: LETHAL },
+        charge: { speed: 1000, durationSeconds: 0.45 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
       },
       {
@@ -110,7 +109,7 @@ export const MAPS: readonly MapDef[] = [
         // Level-1 bots ran out of time with 10–200 HP left at 1400 (2026-12-14).
         name: 'The Warlord', look: { model: 'king', main: 0x2e2e2e }, xp: 200, hp: 2600, radius: 48, speed: 85, contactDamage: 30,
         preferredRange: 150, attackEverySeconds: 2.2, attacks: ['charge', 'volley', 'nova'],
-        charge: { speed: 650, durationSeconds: 0.55, damage: 30 },
+        charge: { speed: 650, durationSeconds: 0.55 },
         summonAtHpFractions: [0.5, 0.25], summonType: 'ghoul', summonCount: 8,
       },
     ],
@@ -138,7 +137,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Hunter', look: { model: 'beast', main: 0x3a6b3a, accent: 0xc8d890, glow: 0xd8ff60 }, xp: 160, hp: 2000, radius: 34, speed: 95, contactDamage: 25,
         preferredRange: 0, attackEverySeconds: 1.4, attacks: ['charge', 'charge', 'zones'],
-        charge: { speed: 900, durationSeconds: 0.4, damage: 40 },
+        charge: { speed: 900, durationSeconds: 0.4 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { windupSeconds: 0.55, recoverSeconds: 0.35 },
       },
@@ -167,7 +166,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Juggernaut', look: { model: 'beast', main: 0x4a2e2e, accent: 0x6a6070 }, xp: 120, hp: 1400, radius: 50, speed: 80, contactDamage: 30,
         preferredRange: 0, attackEverySeconds: 2.4, attacks: ['charge'],
-        charge: { speed: 1100, durationSeconds: 0.45, damage: LETHAL },
+        charge: { speed: 1100, durationSeconds: 0.45 },
         summonAtHpFractions: [0.5], summonType: 'brute', summonCount: 3,
         overrides: { windupSeconds: 0.6 },
       },
@@ -183,7 +182,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Pyre King', look: { model: 'king', main: 0x8a1a1a, accent: 0xff8a1a, glow: 0xffb040, extras: ['flameCrown'] }, xp: 480, hp: 3000, radius: 52, speed: 95, contactDamage: 35,
         preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'zones', 'volley', 'tide', 'nova'],
-        charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
+        charge: { speed: 800, durationSeconds: 0.5 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'imp', summonCount: 9,
         overrides: {
           windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 16 }, projectileSpeed: 300, tide: { ...TIDE, rows: 3 },
@@ -209,7 +208,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Rime Hound', look: { model: 'beast', main: 0x5a8ab0, accent: 0xf0f8ff, glow: 0xa8e4ff }, xp: 160, hp: 1500, radius: 40, speed: 100, contactDamage: 25,
         preferredRange: 0, attackEverySeconds: 1.6, attacks: ['charge', 'charge', 'lines'],
-        charge: { speed: 950, durationSeconds: 0.4, damage: 40 },
+        charge: { speed: 950, durationSeconds: 0.4 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { windupSeconds: 0.7, lines: LINES },
       },
@@ -222,7 +221,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Frozen King', look: { model: 'king', main: 0x1e2a44, accent: 0x9fe0ff, glow: 0xa8e4ff, extras: ['iceCrown'] }, xp: 640, hp: 3200, radius: 52, speed: 95, contactDamage: 35,
         preferredRange: 180, attackEverySeconds: 1.8, attacks: ['charge', 'lines', 'zones', 'volley', 'nova'],
-        charge: { speed: 800, durationSeconds: 0.5, damage: 45 },
+        charge: { speed: 800, durationSeconds: 0.5 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'shardling', summonCount: 4,
         overrides: {
           windupSeconds: 0.65, volley: { count: 7, spreadRadians: 1.1 }, nova: { count: 18 }, projectileSpeed: 320,
@@ -252,7 +251,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Rift Stalker', look: { model: 'beast', main: 0x3e3158, accent: 0x9a5ae0, glow: 0xd08aff }, xp: 200, hp: 1600, radius: 42, speed: 100, contactDamage: 30,
         preferredRange: 0, attackEverySeconds: 1.6, attacks: ['charge', 'orb', 'charge'],
-        charge: { speed: 950, durationSeconds: 0.45, damage: 45 },
+        charge: { speed: 950, durationSeconds: 0.45 },
         summonAtHpFractions: [], summonType: 'ghoul', summonCount: 0,
         overrides: { windupSeconds: 0.65 },
       },
@@ -265,7 +264,7 @@ export const MAPS: readonly MapDef[] = [
       {
         name: 'The Void King', look: { model: 'king', main: 0x2a1a40, accent: 0xb060ff, glow: 0xe0a0ff, extras: ['voidCrown'] }, xp: 800, hp: 3400, radius: 52, speed: 95, contactDamage: 35,
         preferredRange: 220, attackEverySeconds: 1.8, attacks: ['pylons', 'orb', 'charge', 'zones', 'orb'],
-        charge: { speed: 800, durationSeconds: 0.5, damage: 50 },
+        charge: { speed: 800, durationSeconds: 0.5 },
         summonAtHpFractions: [0.66, 0.33], summonType: 'bombling', summonCount: 6,
         overrides: {
           windupSeconds: 0.65,

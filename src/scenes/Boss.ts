@@ -20,6 +20,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   /** Starting HP: the boss's base HP times the map's and the difficulty's HP multipliers. */
   maxHp = 0;
   private brain: BrainState = createBrain();
+  /** This charge has hit the player already: each one hits at most once. */
+  chargeHasHit = false;
 
   spawn(x: number, y: number, def: BossDef, textureKey: string, hpMultiplier: number): void {
     this.setTexture(textureKey);
@@ -40,6 +42,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     let rules = this.attackRules();
     if (pylonsUp) ({ behaviour, rules } = rushed(behaviour, rules, TUNING.bossAttacks.pylonRush));
     const out = stepBrain(this.brain, dt, this, player, behaviour, rules);
+    if (out.brain.phase === 'charge' && this.brain.phase !== 'charge') this.chargeHasHit = false;
     this.brain = out.brain;
     this.setVelocity(out.velocity.x, out.velocity.y);
     return out.fire;
@@ -116,12 +119,6 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     return this.brain.phase === 'charge';
   }
 
-  /** Damage for touching the player: the charge hits harder than plain contact. */
-  touchDamage(): number {
-    return this.isCharging() && this.def.charge ? this.def.charge.damage : this.def.contactDamage;
-  }
-
-  /** Shared attack rules plus this boss's own charge. */
   /** Shared attack rules, this boss's charge, and its remix overrides (SPEC.md §4.6). */
   private attackRules(): AttackRules {
     const shared = TUNING.bossAttacks;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from './maps';
 import { behaviourAt, createBrain, rushed, stepBrain } from '../logic/bossBrain';
+import { maxAllTalents } from '../logic/save';
+import { talentEffects } from '../logic/talents';
 import { mixAt } from '../logic/monsters';
 import { spawnIntervalAt } from '../logic/spawning';
 import { TUNING } from './tuning';
@@ -134,6 +136,11 @@ describe('tuning', () => {
     const gap = triggerPx + TUNING.dash.speed * TUNING.dash.durationSeconds - litSpeed * fuseSeconds;
     const gapRunning = gap + TUNING.player.speed * (fuseSeconds - TUNING.dash.durationSeconds);
     expect(gapRunning).toBeGreaterThan(blastRadiusPx + TUNING.player.radius);
+  });
+
+  it('a boss charge kills even with every HP talent and a full shield (user, 2026-12-23)', () => {
+    const maxHp = talentEffects(maxAllTalents()).maxHp;
+    expect(TUNING.bossAttacks.chargeDamage).toBeGreaterThan(maxHp * (1 + TUNING.player.shieldCapFraction));
   });
 
   it('every boss gives XP', () => {

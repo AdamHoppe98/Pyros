@@ -115,6 +115,8 @@ export const TUNING = {
   bossAttacks: {
     windupSeconds: 0.8,
     recoverSeconds: 0.7,
+    /** Every boss charge hits once and kills, whatever your HP and shield (user, 2026-12-23). */
+    chargeDamage: 999,
     volley: { count: 5, spreadRadians: 0.9 },
     nova: { count: 14 },
     /** Boss hit damage below doubled (user, 2026-12-18): getting hit should punish. */
