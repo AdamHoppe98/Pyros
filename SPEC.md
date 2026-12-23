@@ -146,6 +146,8 @@ and any levels gained. Then you go back to the start screen, play the same map a
 starts a run on the next map right away and makes it the chosen map on the start screen. It's
 there only after a win and only when a next map exists (not after map 3). In test mode every
 map is open, so it's there after any win but the last map's.
+**After a win the next map is already the chosen one on the start screen**, however you get there
+(user, 2026-12-23). "Play again" replays the map you just played and makes it the chosen map again.
 
 ### 4.6 Maps
 
@@ -559,7 +561,9 @@ the buttons.
 - **Results screen:** less text. A big title, three stat chips (time, kills, bosses), "+N XP" in
   large type (no breakdown of map or difficulty bonuses; only "50% kept on a loss" after a loss), then an **animated XP bar**: it starts where you were, fills with what you gained,
   and on each level-up the level number pops in and the bar starts over, until it stops at your
-  new progress. A newly unlocked map gets its own banner (in the XP panel). **Next map** (after a win, §4.5) /
+  new progress. After a level-up, a line under the bar says how many **new talent points** the run
+  gave, and how many you can spend in total if you had some saved (user, 2026-12-23; not in test
+  mode, which has its own build). A newly unlocked map gets its own banner (in the XP panel). **Next map** (after a win, §4.5) /
   Play again / Menu as buttons; Next map comes first and is selected when it's there.
 
 ## 9. Difficulty settings (start screen)

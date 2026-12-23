@@ -3,7 +3,8 @@ import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
 import { loadSave, writeSave, writeTestMap } from '../logic/save';
-import { levelInfo, levelSegments, type LevelSegment } from '../logic/progression';
+import { levelInfo, levelSegments, talentPointsGained, type LevelSegment } from '../logic/progression';
+import { pointsAvailable } from '../logic/talents';
 import { formatTime } from './format';
 import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
@@ -44,7 +45,7 @@ const TITLES = {
 };
 
 const XP_PANEL = { x: 260, y: 290, w: 760, h: 220 };
-const BAR = { x: XP_PANEL.x + 40, y: XP_PANEL.y + 160, w: XP_PANEL.w - 80, h: 18 };
+const BAR = { x: XP_PANEL.x + 40, y: XP_PANEL.y + 146, w: XP_PANEL.w - 80, h: 18 };
 
 /**
  * End of a run (SPEC.md §4.5, §8): title, three stat chips, the XP gained in large type,
@@ -95,9 +96,10 @@ export class ResultsScene extends Phaser.Scene {
       duration: Math.min(1200, 300 + summary.xpKept * 4),
       onUpdate: (t) => gained.setText(`+${Math.round(t.getValue() ?? 0)} XP`),
     });
-    this.animateBar(levelSegments(summary.totalXpBefore, summary.totalXpAfter), summary.totalXpAfter);
+    this.animateBar(levelSegments(summary.totalXpBefore, summary.totalXpAfter), summary.totalXpAfter, () => this.showTalentPoints(summary));
 
-    const again = () => this.scene.start('Game');
+    // The run already chose the next map after a win, so go back to the one just played.
+    const again = () => this.startMap(summary.mapIndex);
     const menu = () => this.scene.start('Menu');
     const next = summary.nextMapIndex;
     const items = [
@@ -111,7 +113,7 @@ export class ResultsScene extends Phaser.Scene {
     this.input.keyboard!.once('keydown-ESC', menu);
   }
 
-  /** Next map: it becomes the chosen map on the start screen, and a run starts on it. */
+  /** Start a run on a map, which also becomes the chosen map on the start screen. */
   private startMap(mapIndex: number): void {
     const store = browserStore();
     if (TEST_MODE) writeTestMap(store, mapIndex);
@@ -136,20 +138,34 @@ export class ResultsScene extends Phaser.Scene {
     return s.outcome === 'lost' ? `${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss` : '';
   }
 
+  /** After a level-up: the new talent points, and all that are free if some were saved up before. */
+  private showTalentPoints(s: RunSummary): void {
+    const gained = talentPointsGained(s.totalXpBefore, s.totalXpAfter);
+    // Test mode plays its own talent build, so the real save's points can't be spent there.
+    if (gained === 0 || TEST_MODE) return;
+    const free = pointsAvailable(levelInfo(s.totalXpAfter).level, loadSave(browserStore()).talents);
+    const points = `${gained} new talent point${gained === 1 ? '' : 's'}`;
+    const text = free > gained ? `${points}  ·  ${free} to spend` : `${points} to spend`;
+    const label = this.add.text(this.scale.width / 2, BAR.y + 42, text, textStyle(22, COLOR.gold)).setOrigin(0.5).setAlpha(0);
+    this.tweens.add({ targets: label, alpha: 1, duration: 250 });
+  }
+
   /** Fill the bar piece by piece; each full piece is a level-up that pops in. */
-  private animateBar(segments: LevelSegment[], totalAfter: number): void {
+  private animateBar(segments: LevelSegment[], totalAfter: number, onDone: () => void): void {
     const draw = (seg: LevelSegment, fill: number) => {
       this.bar.clear();
       drawBar(this.bar, BAR.x, BAR.y, BAR.w, BAR.h, fill, FILL.xp);
       this.levelText.setText(`Level ${seg.level}`);
     };
     const finalInfo = levelInfo(totalAfter);
-    const showFinalProgress = () =>
+    const finish = () => {
       this.progressText.setText(finalInfo.xpForNext === null ? 'MAX LEVEL' : `${finalInfo.xpIntoLevel} / ${finalInfo.xpForNext} XP`);
+      onDone();
+    };
 
     const play = (i: number) => {
       const seg = segments[i];
-      if (!seg) return showFinalProgress();
+      if (!seg) return finish();
       draw(seg, seg.from);
       this.tweens.addCounter({
         from: seg.from,

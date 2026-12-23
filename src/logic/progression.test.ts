@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelInfo, levelSegments, xpKept, xpToNextLevel } from './progression';
+import { levelInfo, levelSegments, talentPointsGained, xpKept, xpToNextLevel } from './progression';
 
 describe('xpToNextLevel', () => {
   it('matches the table in SPEC.md §6.1', () => {
@@ -47,6 +47,18 @@ describe('xpKept', () => {
 
   it('keeps half on a loss, rounded down', () => {
     expect(xpKept(121, 'lost')).toBe(60);
+  });
+});
+
+describe('talentPointsGained', () => {
+  it('is one point per level gained', () => {
+    expect(talentPointsGained(10, 30)).toBe(0);
+    expect(talentPointsGained(40, 50)).toBe(1);
+    expect(talentPointsGained(40, 50 + 152 + 20)).toBe(2);
+  });
+
+  it('stops at max level', () => {
+    expect(talentPointsGained(10_000_000, 20_000_000)).toBe(0);
   });
 });
 

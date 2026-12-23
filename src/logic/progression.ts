@@ -32,6 +32,11 @@ export function xpKept(earned: number, outcome: 'won' | 'lost'): number {
   return outcome === 'won' ? earned : Math.floor(earned * TUNING.progression.xpKeptOnLoss);
 }
 
+/** Talent points a run brought in: one per level gained (SPEC.md §6.1). */
+export function talentPointsGained(beforeXp: number, afterXp: number): number {
+  return Math.max(0, levelInfo(afterXp).level - levelInfo(beforeXp).level);
+}
+
 export interface LevelSegment {
   level: number;
   /** Bar fill at the start and end of this piece, 0–1. */

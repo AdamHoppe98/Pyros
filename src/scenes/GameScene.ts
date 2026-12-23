@@ -19,7 +19,7 @@ import { isOnLine, lineProgress, placeLines, type IceLine } from '../logic/lines
 import { pickSide, tideOrbs, type Side, type TideRules } from '../logic/tide';
 import { hpScaleAt, pickMonsterType, shatterPoints, spitterVelocity, type MonsterType } from '../logic/monsters';
 import { levelInfo, xpKept } from '../logic/progression';
-import { loadSave, loadTestMap, loadTestTalents, writeSave } from '../logic/save';
+import { loadSave, loadTestMap, loadTestTalents, writeSave, writeTestMap } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, judgePress, pressExpired, startCast, stepCast, type Cast, type PressChecks } from '../logic/cast';
 import { densestSpot, findNearest, moreSpots, pickTarget } from '../logic/targeting';
@@ -1363,7 +1363,11 @@ export class GameScene extends Phaser.Scene {
     const kept = xpKept(earned, outcome);
     // A win opens the next map. Test mode can play any map, so it doesn't unlock real ones.
     const unlockedMap = won && !TEST_MODE ? unlockAfterWin(save.unlockedMap, this.mapIndex, MAPS.length) : save.unlockedMap;
-    writeSave(store, { ...save, totalXp: save.totalXp + kept, unlockedMap });
+    // After a win the start screen has the next map chosen (SPEC.md §4.5).
+    const nextMapIndex = nextMapAfter(outcome, this.mapIndex, MAPS.length);
+    const selectedMap = !TEST_MODE && nextMapIndex !== null ? nextMapIndex : save.selectedMap;
+    if (TEST_MODE && nextMapIndex !== null) writeTestMap(store, nextMapIndex);
+    writeSave(store, { ...save, totalXp: save.totalXp + kept, unlockedMap, selectedMap });
 
     const summary: RunSummary = {
       outcome,
@@ -1376,7 +1380,7 @@ export class GameScene extends Phaser.Scene {
       xpMultiplier,
       mapName: this.map.name,
       newMapName: unlockedMap > save.unlockedMap ? MAPS[unlockedMap]!.name : null,
-      nextMapIndex: nextMapAfter(outcome, this.mapIndex, MAPS.length),
+      nextMapIndex,
       xpEarned: earned,
       xpKept: kept,
       mapIndex: this.mapIndex,
