@@ -49,6 +49,60 @@ export function flameSpots(area: { x: number; y: number; radius: number }, spaci
   return spots;
 }
 
+/** A horizontal strip of scorched ground, `strength` 0–1 (it fades as the fire goes out). */
+export interface ScorchStrip {
+  x: number;
+  y: number;
+  width: number;
+  strength: number;
+}
+
+/**
+ * The scorched ground under the flames: all patches merged into one shape, as strips one
+ * `pixel` high that never overlap, so see-through patches don't add up where they cross.
+ * Edges are ragged, up to `raggedPx` inside the real one, and sit still on the map.
+ */
+export function scorchStrips(patches: readonly GroundPatch[], now: number, look: { pixel: number; raggedPx: number; fadeSeconds: number }): ScorchStrip[] {
+  const { pixel, raggedPx, fadeSeconds } = look;
+  const snap = (v: number) => Math.round(v / pixel) * pixel;
+  const rows = new Map<number, { from: number; to: number; strength: number }[]>();
+  for (const p of patches) {
+    const strength = Math.min(1, (p.until - now) / fadeSeconds);
+    if (strength <= 0) continue;
+    const ragged = Math.min(raggedPx, p.radius / 4);
+    for (let row = Math.floor((p.y - p.radius) / pixel); row * pixel < p.y + p.radius; row++) {
+      const dy = (row + 0.5) * pixel - p.y;
+      if (Math.abs(dy) >= p.radius) continue;
+      const half = Math.sqrt(p.radius ** 2 - dy ** 2);
+      // Bites a few pixels big, not a new one on every row, which would look like a comb.
+      const bite = (x: number) => ragged * cellNoise(Math.floor(x / (pixel * 4)), Math.floor(row / 3), 3);
+      const from = snap(p.x - half + bite(p.x - half));
+      const to = snap(p.x + half - bite(p.x + half));
+      if (to <= from) continue;
+      const spans = rows.get(row);
+      if (spans) spans.push({ from, to, strength });
+      else rows.set(row, [{ from, to, strength }]);
+    }
+  }
+
+  const strips: ScorchStrip[] = [];
+  for (const [row, spans] of rows) {
+    // Cut the row at every patch edge; each piece takes its strongest patch.
+    const cuts = [...new Set(spans.flatMap((s) => [s.from, s.to]))].sort((a, b) => a - b);
+    let last: ScorchStrip | null = null;
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const x = cuts[i]!;
+      const width = cuts[i + 1]! - x;
+      let strength = 0;
+      for (const s of spans) if (s.from <= x && s.to > x) strength = Math.max(strength, s.strength);
+      if (strength === 0) continue;
+      if (last && last.strength === strength && last.x + last.width === x) last.width += width;
+      else strips.push((last = { x, y: row * pixel, width, strength }));
+    }
+  }
+  return strips;
+}
+
 /** Damage per tick for an enemy (of `bodyRadius`) at x, y: the strongest patch it touches, or 0. */
 export function groundDamageAt(patches: readonly GroundPatch[], x: number, y: number, bodyRadius = 0): number {
   let damage = 0;

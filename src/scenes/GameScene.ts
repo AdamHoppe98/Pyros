@@ -7,7 +7,7 @@ import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
 import { addShield, applyDamage, healBy, isDead, shieldBarRatio, type Vitals } from '../logic/health';
-import { addPatch, expirePatches, flameSpots, groundDamageAt, type GroundPatch } from '../logic/burningGround';
+import { addPatch, expirePatches, flameSpots, groundDamageAt, scorchStrips, type GroundPatch } from '../logic/burningGround';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
@@ -49,10 +49,10 @@ type Keys = Record<'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | Action
  * room around him for throws and the dash, so the frame's edge isn't where his feet are).
  */
 /**
- * Burning ground's look: small flames scattered over a dim tint. Both lie under the monsters
+ * Burning ground's look: small flames scattered over dark, scorched ground. Both lie under the monsters
  * and the boss warnings, so neither gets hidden. `baseY` is where the flame touches the ground.
  */
-const GROUND_FIRE = { spacingPx: 36, flameAlpha: 0.85, tintAlpha: 0.2, fadeSeconds: 0.4, tintDepth: -2, flameDepth: -1, mapDepth: -3, baseY: 0.75, embers: 0.06 };
+const GROUND_FIRE = { spacingPx: 36, flameAlpha: 0.85, fadeSeconds: 0.4, scorchColor: 0x2a0e04, scorchAlpha: 0.38, pixel: 4, raggedPx: 10, scorchDepth: -2, flameDepth: -1, mapDepth: -3, baseY: 0.75, embers: 0.06 };
 const HP_BAR = { width: 40, height: 5, offsetY: 27 };
 /** Decorations scattered on each map's ground. */
 const DECORATION_COUNT = 260;
@@ -277,7 +277,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
-    this.groundGfx = this.add.graphics().setDepth(GROUND_FIRE.tintDepth);
+    this.groundGfx = this.add.graphics().setDepth(GROUND_FIRE.scorchDepth);
     this.flamePool = this.add.group({ classType: Phaser.GameObjects.Sprite });
     this.flames.clear();
     this.createFireEffects();
@@ -1172,9 +1172,10 @@ export class GameScene extends Phaser.Scene {
     this.updateFlames(sec);
     if (this.ground.length === 0) return;
 
+    for (const s of scorchStrips(this.ground, sec, GROUND_FIRE)) {
+      this.groundGfx.fillStyle(GROUND_FIRE.scorchColor, GROUND_FIRE.scorchAlpha * s.strength).fillRect(s.x, s.y, s.width, GROUND_FIRE.pixel);
+    }
     for (const p of this.ground) {
-      const life = Math.min(1, (p.until - sec) / GROUND_FIRE.fadeSeconds); // fade out at the end
-      this.groundGfx.fillStyle(0xd0381a, GROUND_FIRE.tintAlpha * life).fillCircle(p.x, p.y, p.radius);
       // A few embers, in proportion to the patch's area; the flames carry the look.
       const embers = (p.radius / 22) ** 2 * GROUND_FIRE.embers;
       for (let i = 0; i < Math.floor(embers) + (Math.random() < embers % 1 ? 1 : 0); i++) {

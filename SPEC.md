@@ -487,10 +487,12 @@ and Chain Blast. Their E key goes to Pyroblast.
   there to the nearest other enemy within **300 px [P]**, with the same damage. 1 bounce per
   point; a bounce that kills can bounce again while bounces are left. Hitting without a kill ends it.
 - **How burning ground looks:** small animated flames (the user's art, 2026-12-23) scattered
-  about **36 px [P]** apart over a dim, flat red-orange circle that shows exactly what burns, with
+  about **36 px [P]** apart over dark, scorched ground that shows what burns, with
   a few embers rising. It all fades out over the last 0.4 s. It lies under the monsters and the boss
-  warnings, so it never hides them. Scorched Earth and Meteor look the same. No brighter inner
-  circle (removed by the user, 2026-12-17).
+  warnings, so it never hides them. Scorched Earth and Meteor look the same. The
+  scorched ground is **one merged shape with a ragged pixel edge**, so the dash's and Pyroblast's
+  many patches don't show as stacked circles (user, 2026-12-23; was a red circle per patch). The
+  edge is up to 10 px inside the real one. No brighter inner circle (removed by the user, 2026-12-17).
 - **Twin Orbs:** Q throws **two** Great Fireballs: the first aimed as usual (boss first), the
   second at the nearest *other* enemy in range. With only one enemy in range, one orb flies [P].
   Bigger Bang and Overcharge apply to both.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPatch, expirePatches, flameSpots, groundDamageAt, type GroundPatch } from './burningGround';
+import { addPatch, expirePatches, flameSpots, groundDamageAt, scorchStrips, type GroundPatch } from './burningGround';
 
 describe('flameSpots (how burning ground looks)', () => {
   const area = { x: 500, y: 700, radius: 144 };
@@ -20,6 +20,42 @@ describe('flameSpots (how burning ground looks)', () => {
     const places = new Set(all.map((s) => `${s.x},${s.y}`));
     expect(places.size).toBe(new Set(all.map((s) => s.key)).size);
     expect(places.size).toBeLessThan(all.length * 0.65);
+  });
+});
+
+describe('scorchStrips (the ground under the flames)', () => {
+  const look = { pixel: 4, raggedPx: 10, fadeSeconds: 0.4 };
+  const patch = (x: number, until = 10): GroundPatch => ({ x, y: 300, until, radius: 80, damage: 1 });
+
+  it('merges overlapping patches: no spot is covered twice', () => {
+    const strips = scorchStrips([patch(300), patch(340), patch(380, 5.1)], 5, look);
+    for (const a of strips) {
+      for (const b of strips) {
+        if (a !== b && a.y === b.y) expect(a.x + a.width <= b.x || b.x + b.width <= a.x).toBe(true);
+      }
+    }
+  });
+
+  it('leaves no seam where patches burning equally cross', () => {
+    const strips = scorchStrips([patch(300), patch(340)], 5, look);
+    const starts = new Set(strips.map((s) => `${s.x},${s.y}`));
+    for (const s of strips) expect(starts.has(`${s.x + s.width},${s.y}`)).toBe(false);
+  });
+
+  it('stays inside the patch and covers most of it', () => {
+    const strips = scorchStrips([patch(300)], 5, look);
+    for (const s of strips) {
+      expect(s.x).toBeGreaterThanOrEqual(300 - 80 - 4);
+      expect(s.x + s.width).toBeLessThanOrEqual(300 + 80 + 4);
+    }
+    const area = strips.reduce((sum, s) => sum + s.width * 4, 0);
+    expect(area).toBeGreaterThan(Math.PI * 80 ** 2 * 0.85);
+  });
+
+  it('fades at the end, and an overlap keeps the stronger patch', () => {
+    expect(scorchStrips([patch(300, 5.2)], 5, look)[0]!.strength).toBeCloseTo(0.5);
+    expect(scorchStrips([patch(300, 5)], 5, look)).toEqual([]);
+    expect(scorchStrips([patch(300, 5.2), patch(300)], 5, look).every((s) => s.strength === 1)).toBe(true);
   });
 });
 
