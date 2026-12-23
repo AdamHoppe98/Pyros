@@ -38,6 +38,7 @@ export class Hud {
   private clock: Phaser.GameObjects.Text;
   private stats: Phaser.GameObjects.Text;
   private bossName: Phaser.GameObjects.Text;
+  private bossesLeft: Phaser.GameObjects.Text;
   private bars: Phaser.GameObjects.Graphics;
   private banner: Phaser.GameObjects.Text;
   private abilityLabels: Phaser.GameObjects.Text[] = [];
@@ -57,6 +58,7 @@ export class Hud {
     this.clock = fixed(scene.add.text(width / 2, 10, '', textStyle(50, COLOR.text)).setOrigin(0.5, 0));
     this.stats = fixed(scene.add.text(STATS.x + 16, STATS.y + 12, '', textStyle(17, COLOR.text, { lineSpacing: 3 })));
     this.bossName = fixed(scene.add.text(width / 2, BOSS_BAR.y - 6, '', textStyle(18, '#ff8a7a')).setOrigin(0.5, 1));
+    this.bossesLeft = fixed(scene.add.text(width / 2, BOSS_BAR.y + BOSS_BAR.height + 8, '', textStyle(18, COLOR.gold)).setOrigin(0.5, 0));
     this.bars = fixed(scene.add.graphics());
     this.shades = scene.add.graphics().setScrollFactor(0).setDepth(101);
     this.banner = fixed(scene.add.text(width / 2, 210, '', textStyle(42, COLOR.accent, { align: 'center' })).setOrigin(0.5).setAlpha(0));
@@ -87,6 +89,8 @@ export class Hud {
     this.stats.setText(
       `${state.mapName}\nLevel ${state.level}   +${state.runXp} XP\nKills ${state.kills}\nBosses ${state.bossesKilled}/${state.bossCount}\nMonsters ${state.monstersAlive}`,
     );
+
+    this.bossesLeft.setText(`${state.bossCount - state.bossesKilled}/${state.bossCount} bosses remain`);
 
     this.bars.clear();
     this.shades.clear();

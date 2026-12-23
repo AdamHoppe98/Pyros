@@ -609,7 +609,7 @@ screen. The Character screen lists both, dimmed until their level. Test mode has
    Backspace. The HUD shows the bound key on each ability, and the line of keys at the bottom of
    the start screen follows the bindings (talent texts no longer name keys). Bindings are a setting,
    so test mode uses the real ones. Saved on every change.
-4. **Game:** world plus HUD (countdown clock, boss HP bar, ability cooldowns with icons, player HP/shield).
+4. **Game:** world plus HUD (countdown clock, boss HP bar, "3/3 bosses remain" under it (user, 2026-12-23; the boss you're fighting counts until it dies), ability cooldowns with icons, player HP/shield).
 5. **Pause** overlay (Esc): Resume, or Quit run. **Quitting counts as a loss** (50% XP kept).
 6. **Results** screen.
 7. **Character screen** (user, 2026-12-23): opened from the start screen. The mage with his level,
