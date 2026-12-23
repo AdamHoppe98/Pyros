@@ -11,8 +11,8 @@ const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 const openTo7: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 6 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 40 points in 8 rows, as SPEC.md §6.2 says (1 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(40);
+  it('holds 41 points in 8 rows, as SPEC.md §6.2 says (2 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(41);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -224,6 +224,13 @@ describe('talentEffects', () => {
     expect(talentEffects({ fireWard: 1 }).fireWard).toBe(true);
     const def = TALENTS.find((t) => t.id === 'fireWard')!;
     expect([def.row, def.maxPoints]).toEqual([6, 1]);
+  });
+
+  it('Long Dash: 1 point in row 3 makes the dash 50% longer (user, 2026-12-23)', () => {
+    expect(talentEffects({}).dashSeconds).toBe(TUNING.dash.durationSeconds);
+    expect(talentEffects({ longDash: 1 }).dashSeconds).toBeCloseTo(TUNING.dash.durationSeconds * 1.5);
+    const def = TALENTS.find((t) => t.id === 'longDash')!;
+    expect([def.row, def.maxPoints]).toEqual([2, 1]);
   });
 
   it('turns on 1-point talents', () => {

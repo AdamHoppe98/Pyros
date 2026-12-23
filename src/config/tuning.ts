@@ -170,6 +170,8 @@ export const TUNING = {
     quickWaveMaxSeconds: 10,
     toughenedHpPerPoint: 10,
     flameGuardShieldPerPoint: 2,
+    /** Long Dash: the dash lasts this much longer at the same speed, so it goes that much further. */
+    longDashBonus: 0.5,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
     burningSkinDamagePerPoint: 16,

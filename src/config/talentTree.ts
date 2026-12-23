@@ -6,7 +6,7 @@ import { TUNING } from './tuning';
 export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
-  | 'twinFlame' | 'quickWave'
+  | 'twinFlame' | 'quickWave' | 'longDash'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
   | 'overcharge' | 'ricochet'
   | 'pyroblast' | 'scorchedEarth' | 'meteor'
@@ -50,6 +50,8 @@ export const TALENTS: readonly TalentDef[] = [
     description: 'Auto-attack fires a second shot at a different enemy.' },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
+  { id: 'longDash', icon: 'long-dash', name: 'Long Dash', row: 2, col: 2, maxPoints: 1,
+    description: `Flame Dash goes ${pct(T.longDashBonus)} further, and nothing can hurt you the whole way.` },
 
   { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },

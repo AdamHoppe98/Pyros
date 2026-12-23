@@ -362,12 +362,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private tryDash(now: number): void {
-    const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
+    const { speed, cooldownSeconds } = TUNING.dash;
     if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
     this.cancelCast(); // the dash always works, so you can dodge out of a cast
     this.queuedPress = null; // and it drops a waiting spell press
     this.lastDashAt = now;
-    this.dashUntil = now + durationSeconds * 1000;
+    this.dashUntil = now + this.talents.dashSeconds * 1000; // Long Dash
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
     this.leaveAfterimage();
     // Lean then stretch out: the animation plays as the dash moves, with no delay before it.
