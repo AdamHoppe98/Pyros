@@ -362,12 +362,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private tryDash(now: number): void {
-    const { speed, cooldownSeconds } = TUNING.dash;
+    const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
     if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
     this.cancelCast(); // the dash always works, so you can dodge out of a cast
     this.queuedPress = null; // and it drops a waiting spell press
     this.lastDashAt = now;
-    this.dashUntil = now + this.talents.dashSeconds * 1000; // Long Dash
+    this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
     this.leaveAfterimage();
     // Lean then stretch out: the animation plays as the dash moves, with no delay before it.
@@ -404,7 +404,10 @@ export class GameScene extends Phaser.Scene {
     const now = this.time.now;
     if (this.ended || this.isUntouchable(now)) return;
     const last = this.touchedAt.get(enemy) ?? -Infinity;
-    if (!opts.ignoreCooldown && !isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds)) return;
+    const ready = isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds);
+    if (!opts.ignoreCooldown && !ready) return;
+    // Hot Feet: being hit by touch brings the dash back sooner, once per attack also during a charge.
+    if (ready) this.lastDashAt -= this.talents.dashCutPerTouchSeconds * 1000;
     this.touchedAt.set(enemy, now);
     this.damagePlayer(amount);
   }

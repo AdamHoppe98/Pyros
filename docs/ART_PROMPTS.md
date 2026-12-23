@@ -516,7 +516,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-toughened` | Toughened (max HP) | A big red heart with a pink highlight at the top left. |
 | `icon-cauterize` | Cauterize (built in: heal on kill; shown on the Character screen) | The red heart with a small flame badge. |
 | `icon-flame-guard` | Flame Guard (shield on dash) | A pointed kite shield in light blue (#7fd8ff) with a pale highlight on the left edge. |
-| `icon-long-dash` | Long Dash (the dash goes further) | The Flame Dash arrow with a gold plus badge. |
+| `icon-hot-feet` | Hot Feet (touch hits shorten the dash cooldown) | The Flame Dash arrow with a white clock badge. |
 | `icon-burning-skin` | Burning Skin (monsters touching you burn) | The mage's hooded silhouette (dark grey-brown robe, two glowing yellow eyes) with small orange flames all around its outline. |
 
 ---

@@ -102,6 +102,14 @@ describe('save data', () => {
     expect(talents).not.toHaveProperty('steadyHands');
   });
 
+  it('upgrades a version 9 save: a point in Long Dash becomes Hot Feet, the rest is kept', () => {
+    // Row 4 is open on exactly 9 points, one of them in Long Dash.
+    const talents = { quickFuse: 3, toughened: 3, blastWave: 1, quickWave: 1, rapidFire: 1 };
+    const v9 = { ...sample, version: 9, totalXp: 1e6, talents: { ...talents, longDash: 1 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v9) })).talents).toEqual({ ...talents, hotFeet: 1 });
+    expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: JSON.stringify(v9.talents) }))).toEqual({ ...talents, hotFeet: 1 });
+  });
+
   it('refunds only what a removed talent held open in a version 8 build', () => {
     // 8 points + Cauterize opened row 4 (needs 9); without it only Rapid Fire comes back.
     const above = { quickFuse: 3, toughened: 3, biggerBang: 2 };

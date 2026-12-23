@@ -226,10 +226,10 @@ describe('talentEffects', () => {
     expect([def.row, def.maxPoints]).toEqual([6, 1]);
   });
 
-  it('Long Dash: 1 point in row 3 makes the dash 50% longer (user, 2026-12-23)', () => {
-    expect(talentEffects({}).dashSeconds).toBe(TUNING.dash.durationSeconds);
-    expect(talentEffects({ longDash: 1 }).dashSeconds).toBeCloseTo(TUNING.dash.durationSeconds * 1.5);
-    const def = TALENTS.find((t) => t.id === 'longDash')!;
+  it('Hot Feet: 1 point in row 3 takes 0.5 s off the dash cooldown per touch hit (user, 2026-12-23)', () => {
+    expect(talentEffects({}).dashCutPerTouchSeconds).toBe(0);
+    expect(talentEffects({ hotFeet: 1 }).dashCutPerTouchSeconds).toBe(0.5);
+    const def = TALENTS.find((t) => t.id === 'hotFeet')!;
     expect([def.row, def.maxPoints]).toEqual([2, 1]);
   });
 

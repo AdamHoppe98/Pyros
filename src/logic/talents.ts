@@ -120,7 +120,8 @@ export interface TalentEffects {
   greatFireballDamageMult: number;
   overcharge: boolean;
   dashShield: number;
-  dashSeconds: number;
+  /** Hot Feet: seconds off the dash cooldown per touch attack that hits you. */
+  dashCutPerTouchSeconds: number;
   autoAttackDamageMult: number;
   twinFlame: boolean;
   blastWave: boolean;
@@ -151,7 +152,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     greatFireballDamageMult: 1 + t.biggerBangDamagePerPoint * p('biggerBang'),
     overcharge: p('overcharge') > 0,
     dashShield: t.flameGuardShieldPerPoint * p('flameGuard'),
-    dashSeconds: TUNING.dash.durationSeconds * (1 + t.longDashBonus * p('longDash')),
+    dashCutPerTouchSeconds: t.hotFeetSecondsPerHit * p('hotFeet'),
     autoAttackDamageMult: 1 + t.hotterFlamesDamagePerPoint * p('hotterFlames'),
     twinFlame: p('twinFlame') > 0,
     blastWave: p('blastWave') > 0,

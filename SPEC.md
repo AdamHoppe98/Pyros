@@ -439,7 +439,7 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **41 points** (since 2026-12-23: Steady Hands and Cauterize left, Long Dash came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+- The tree holds **41 points** (since 2026-12-23: Steady Hands and Cauterize left, Hot Feet came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
   Cauterize going to 1 point, 2026-12-20; −3 for the burning-ground merge, +1 Scorched Earth, +3
   Combustion, +1 Meteor Shower, 2026-12-22). Level 30 gives 39 (10 at the start + 29). So at max
   level you leave 2 points out. A level-1 player (10 points) can open
@@ -459,7 +459,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Long Dash** (1, user, 2026-12-23): Flame Dash goes 50% further (135 → about 200 px). Same speed, so it lasts 50% longer and so does its protection |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count, nor does touch you dash through |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
@@ -674,6 +674,8 @@ difficulty screen itself, not in the start menu or on the results screen (user's
 - **Version 9 (Cauterize built in, 2026-12-23):** points in Cauterize and Steady Hands come back to
   spend. If a row they helped open is now locked, only the talents in it are refunded; the rest of
   the build is kept (test builds get the same treatment).
+- **Version 10 (Hot Feet, 2026-12-23):** a point in Long Dash becomes a point in Hot Feet, which took its
+  place (test builds too).
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
