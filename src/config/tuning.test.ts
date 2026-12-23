@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from './maps';
 import { behaviourAt, createBrain, rushed, stepBrain } from '../logic/bossBrain';
+import { mixAt } from '../logic/monsters';
+import { spawnIntervalAt } from '../logic/spawning';
 import { TUNING } from './tuning';
 
 // Design rules from SPEC.md that the numbers must keep obeying while we tune.
@@ -110,6 +112,17 @@ describe('tuning', () => {
       }
       expect(attacks.length, boss.name).toBeGreaterThanOrEqual(3);
       expect(attacks, boss.name).not.toContain('pylons');
+    }
+  });
+
+  it('a Bombling pack comes every 4.5 to 5.5 s on map 5, on Normal (user, 2026-12-23)', () => {
+    const map = MAPS[4]!;
+    for (let t = 0; t <= 600; t += 10) {
+      const weights = mixAt(t, map.mix);
+      const total = Object.values(weights).reduce((sum, w) => sum + w, 0);
+      const seconds = (spawnIntervalAt(t, TUNING.spawning) / map.spawnRate) * (total / weights.bombling!);
+      expect(seconds, `at ${t} s`).toBeGreaterThanOrEqual(4.5);
+      expect(seconds, `at ${t} s`).toBeLessThanOrEqual(5.5);
     }
   });
 

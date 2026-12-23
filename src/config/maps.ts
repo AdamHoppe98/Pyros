@@ -241,11 +241,12 @@ export const MAPS: readonly MapDef[] = [
     spawnRate: 1.9,
     bossHp: 3,
     xp: 3,
+    // Bombling weights give a pack about every 5 s on Normal (user, 2026-12-23; tuning.test.ts checks it).
     mix: [
-      { fromSeconds: 0, weights: { ghoul: 3, imp: 2, bombling: 1, spitter: 1 } },
-      { fromSeconds: 30, weights: { ghoul: 5, imp: 4, bombling: 3, shardling: 2, spitter: 2, bloater: 1 } },
-      { fromSeconds: 90, weights: { ghoul: 6, imp: 5, bombling: 4, brute: 4, shardling: 3, spitter: 3, bloater: 3 } },
-      { fromSeconds: 240, weights: { ghoul: 5, imp: 6, bombling: 5, brute: 5, shardling: 4, spitter: 4, bloater: 4 } },
+      { fromSeconds: 0, weights: { ghoul: 3, imp: 2, bombling: 0.6, spitter: 1 } },
+      { fromSeconds: 30, weights: { ghoul: 5, imp: 4, bombling: 1.4, shardling: 2, spitter: 2, bloater: 1 } },
+      { fromSeconds: 90, weights: { ghoul: 6, imp: 5, bombling: 2.3, brute: 4, shardling: 3, spitter: 3, bloater: 3 } },
+      { fromSeconds: 240, weights: { ghoul: 5, imp: 6, bombling: 2.4, brute: 5, shardling: 4, spitter: 4, bloater: 4 } },
     ],
     bosses: [
       {

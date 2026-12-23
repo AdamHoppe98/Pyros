@@ -220,7 +220,8 @@ unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so
   - Killed before it's lit, it doesn't explode and counts as a normal kill.
   - **The blast also hurts other monsters** (120 damage, not bosses or lit Bomblings), so you can lure
     bombs into a crowd. Those kills count as yours (XP, Cauterize). The bomb that blows itself up doesn't.
-  - On the map from the start of the run.
+  - On the map from the start of the run; on Normal a pack comes every **4.5 to 5.5 s** on average (about
+    every 3 s at first; user, 2026-12-23).
 
 **Bosses** (remixed from the existing attacks: charge, volley, nova, summons. Each map has its own 3)
 
