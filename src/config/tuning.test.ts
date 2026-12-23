@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from './maps';
+import { behaviourAt, createBrain, rushed, stepBrain } from '../logic/bossBrain';
 import { TUNING } from './tuning';
 
 // Design rules from SPEC.md that the numbers must keep obeying while we tune.
@@ -85,13 +86,30 @@ describe('tuning', () => {
     }
   });
 
-  it('a boss never raises a second Pylon Grid while one is still standing', () => {
-    for (const map of MAPS) for (const boss of map.bosses) {
+  it('a boss lands about 3 attacks during the pylon warning, and never raises a second grid', () => {
+    const shared = TUNING.bossAttacks;
+    for (const map of MAPS) for (const boss of map.bosses) for (const hp of [1, 0.1]) {
       if (!boss.attacks.includes('pylons')) continue;
-      expect(boss.attacks.filter((a) => a === 'pylons')).toHaveLength(1);
-      const every = boss.enrage?.attackEverySeconds ?? boss.attackEverySeconds;
-      const warning = (boss.overrides?.pylons ?? TUNING.bossAttacks.pylons).warningSeconds;
-      expect(boss.attacks.length * every).toBeGreaterThan(warning);
+      const o = boss.overrides ?? {};
+      const rules = {
+        windupSeconds: o.windupSeconds ?? shared.windupSeconds, recoverSeconds: o.recoverSeconds ?? shared.recoverSeconds,
+        volley: o.volley ?? shared.volley, nova: o.nova ?? shared.nova, orb: o.orb ?? shared.orb,
+        charge: boss.charge ?? { speed: 0, durationSeconds: 0 },
+      };
+      const rush = rushed(behaviourAt(boss, hp), rules, shared.pylonRush);
+      const warning = (o.pylons ?? shared.pylons).warningSeconds;
+      // From the moment the pylons rise: recovering, with the attack after 'pylons' up next.
+      let brain = { ...createBrain(), phase: 'recover' as const, attackIndex: boss.attacks.indexOf('pylons') + 1 } as ReturnType<typeof createBrain>;
+      const attacks: string[] = [];
+      for (let t = 0; t < warning; t += 1 / 60) {
+        const before = brain.phase;
+        const out = stepBrain(brain, 1 / 60, { x: 0, y: 0 }, { x: 300, y: 0 }, rush.behaviour, rush.rules);
+        brain = out.brain;
+        if (out.fire) attacks.push(out.fire.attack);
+        else if (brain.phase === 'charge' && before !== 'charge') attacks.push('charge');
+      }
+      expect(attacks.length, boss.name).toBeGreaterThanOrEqual(3);
+      expect(attacks, boss.name).not.toContain('pylons');
     }
   });
 

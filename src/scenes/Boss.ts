@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
-import { behaviourAt, createBrain, isEnraged, isOrbLocked, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
+import { behaviourAt, createBrain, isEnraged, isOrbLocked, rushed, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 import { centerCircle, playArt } from './body';
 
@@ -35,8 +35,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   }
 
   /** Runs the brain for one frame and applies its velocity. Returns what the boss wants to fire. */
-  think(dt: number, player: Point): BrainOutput['fire'] {
-    const out = stepBrain(this.brain, dt, this, player, behaviourAt(this.def, this.hp / this.maxHp), this.attackRules());
+  think(dt: number, player: Point, pylonsUp: boolean): BrainOutput['fire'] {
+    let behaviour = behaviourAt(this.def, this.hp / this.maxHp);
+    let rules = this.attackRules();
+    if (pylonsUp) ({ behaviour, rules } = rushed(behaviour, rules, TUNING.bossAttacks.pylonRush));
+    const out = stepBrain(this.brain, dt, this, player, behaviour, rules);
     this.brain = out.brain;
     this.setVelocity(out.velocity.x, out.velocity.y);
     return out.fire;

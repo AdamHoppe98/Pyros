@@ -603,7 +603,7 @@ export class GameScene extends Phaser.Scene {
   /** Pylon Grid (SPEC.md §4.6): raise a pylon on every crossing of a new grid. */
   private raisePylons(boss: Boss, now: number): void {
     this.clearPylons();
-    this.pylons = createGrid(this.physics.world.bounds, boss.pylonRules(), now, Math.random);
+    this.pylons = createGrid(this.physics.world.bounds, boss.pylonRules(), now);
     for (const x of this.pylons.xs) for (const y of this.pylons.ys) {
       const pylon = this.pylonPool.get(x, y, Tex.Pylon) as Phaser.GameObjects.Sprite;
       pylon.setActive(true).setVisible(true).setOrigin(0.5, PYLON_LOOK.baseY).setDepth(PYLON_LOOK.depth).setAlpha(1);
@@ -814,7 +814,7 @@ export class GameScene extends Phaser.Scene {
     const boss = this.activeBoss();
     this.orbCharge.setVisible(false);
     if (!boss) return;
-    const fire = boss.think(dt, this.player);
+    const fire = boss.think(dt, this.player, this.pylons !== null && now < this.pylons.fireAt);
     // The Void Orb grows in front of the boss; a white ring means it no longer follows you.
     const orb = boss.orbCast(this.player);
     if (orb) {

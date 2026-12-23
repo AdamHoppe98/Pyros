@@ -48,6 +48,14 @@ export interface AttackRules {
   orb: { castSeconds: number; aimLockSeconds: number };
 }
 
+/** While a Pylon Grid stands, its boss attacks much faster (SPEC.md §4.6). Never slower than it already is. */
+export function rushed<B extends BossBehaviour>(behaviour: B, rules: AttackRules, rush: { attackEverySeconds: number; recoverSeconds: number }) {
+  return {
+    behaviour: { ...behaviour, attackEverySeconds: Math.min(behaviour.attackEverySeconds, rush.attackEverySeconds) },
+    rules: { ...rules, recoverSeconds: Math.min(rules.recoverSeconds, rush.recoverSeconds) },
+  };
+}
+
 export interface BrainState {
   phase: 'move' | 'windup' | 'charge' | 'recover';
   phaseTime: number;

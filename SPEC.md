@@ -240,14 +240,16 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
   **0.25 s** [P] (a white ring shows it), so you sidestep late. The ball is 3× a boss shot (22 px
   radius), flies at **600 px/s** [P] (boss shots: 260) and hits for **50**.
 - **Pylon Grid** (new attack, user 2026-12-23; **only on map 5 and later maps**): pylons rise in a square
-  grid over the **whole map**, 260 px apart [P], shifted at random each time. For **5 s** they pulse
+  grid over the **whole map**, about 260 px apart [P]. The outer pylons stand on the map edges, so you
+  can't hide there (user, 2026-12-23). For **5 s** they pulse
   short sparks (60 px [P]) north, south, east and west, faster in the last 2 s [P]. Then beams join every
   pylon to its neighbours for one flash: **standing between two pylons kills you**, whatever your HP
-  or shield. The squares between the beams (220 px of open ground) are safe.
+  or shield. The squares between the beams (about 225 px of open ground) are safe.
   - A well-timed dash or Fire Ward saves you. Beams don't hurt monsters or the boss [P]. Pylons
     aren't solid and can't be shot [P].
-  - The boss keeps attacking during the 5 s. Its attack cycle is always longer than the warning, so there's only one grid at
-    a time. **Killing the boss removes the pylons** [P].
+  - **The boss rushes during the 5 s** (user, 2026-12-23): it goes on with its attack cycle but pauses only
+    0.4 s between attacks and recovers in 0.3 s [P], which gives 3 attacks before the beams fire. After
+    that it's back to its normal pace. There's only ever one grid at a time. **Killing the boss removes the pylons** [P].
 
 - **Shatter Lines** (new attack, map 4, 2026-12-17) [P]: after the boss's windup, **8 long
   parallel lines** (4 until 2026-12-18; the Frozen King has 9) cross the ground around you at a random angle, one of them right through you.

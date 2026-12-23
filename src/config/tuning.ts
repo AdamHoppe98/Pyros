@@ -129,6 +129,8 @@ export const TUNING = {
     orb: { castSeconds: 1, aimLockSeconds: 0.25, speed: 600, damage: 50, radius: 22, lifetimeSeconds: 2.5 },
     /** Pylon Grid (map 5+): lethal beams between neighbouring pylons after the warning. */
     pylons: { spacingPx: 260, beamWidthPx: 40, warningSeconds: 5, damage: 9999 },
+    /** While the pylons stand the boss rushes: about 3 attacks before the beams fire (user, 2026-12-23). */
+    pylonRush: { attackEverySeconds: 0.4, recoverSeconds: 0.3 },
     /** The pylons' sparks: how far they reach, and how often they pulse (faster at the end). */
     pylonSparks: { reachPx: 60, everySeconds: 1, hurryEverySeconds: 0.4, hurrySeconds: 2 },
   },

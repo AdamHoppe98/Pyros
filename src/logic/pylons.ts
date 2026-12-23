@@ -5,7 +5,7 @@ import type { Point, Rect } from './geometry';
 // flash. Standing on a beam kills you; the open squares between them are safe.
 
 export interface PylonRules {
-  /** Between neighbouring pylons, centre to centre. */
+  /** Between neighbouring pylons, centre to centre. Stretched a little so the grid fits the map exactly. */
   spacingPx: number;
   beamWidthPx: number;
   /** From the pylons rising to the beams. */
@@ -25,12 +25,11 @@ export interface PylonGrid {
   damage: number;
 }
 
-/** A grid over the whole map, shifted at random so the safe squares are never in the same place. */
-export function createGrid(world: Rect, rules: PylonRules, now: number, rng: () => number): PylonGrid {
+/** A grid from map edge to map edge: the outer pylons stand on the edges, so you can't hide there. */
+export function createGrid(world: Rect, rules: PylonRules, now: number): PylonGrid {
   const line = (from: number, length: number) => {
-    const first = from + rng() * rules.spacingPx;
-    const count = Math.floor((from + length - first) / rules.spacingPx) + 1;
-    return Array.from({ length: count }, (_, i) => first + i * rules.spacingPx);
+    const steps = Math.max(1, Math.round(length / rules.spacingPx));
+    return Array.from({ length: steps + 1 }, (_, i) => from + (i * length) / steps);
   };
   return {
     xs: line(world.x, world.width),
@@ -43,12 +42,11 @@ export function createGrid(world: Rect, rules: PylonRules, now: number, rng: () 
   };
 }
 
-/** Is any part of the player on a beam? Beams run between pylons only, so not past the outermost ones. */
+/** Is any part of the player on a beam? The beams along the map edges count too. */
 export function isOnBeam(grid: PylonGrid, p: Point, radius: number): boolean {
   const reach = grid.halfWidth + radius;
   const near = (lines: number[], v: number) => lines.some((l) => Math.abs(l - v) <= reach);
-  const between = (lines: number[], v: number) => v >= lines[0]! - reach && v <= lines[lines.length - 1]! + reach;
-  return (near(grid.xs, p.x) && between(grid.ys, p.y)) || (near(grid.ys, p.y) && between(grid.xs, p.x));
+  return near(grid.xs, p.x) || near(grid.ys, p.y);
 }
 
 /** How far the sparks reach right now (0–1): they shoot out and fade, faster in the last stretch. */
