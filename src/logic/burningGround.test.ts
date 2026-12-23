@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { addPatch, expirePatches, groundDamageAt, type GroundPatch } from './burningGround';
+import { addPatch, expirePatches, flameSpots, groundDamageAt, type GroundPatch } from './burningGround';
+
+describe('flameSpots (how burning ground looks)', () => {
+  const area = { x: 500, y: 700, radius: 144 };
+
+  it('puts every flame inside the circle that burns', () => {
+    const spots = flameSpots(area, 36);
+    for (const s of spots) expect(Math.hypot(s.x - area.x, s.y - area.y)).toBeLessThanOrEqual(area.radius);
+  });
+
+  it('grows with the area: about one flame per spacing²', () => {
+    const expected = (Math.PI * area.radius ** 2) / 36 ** 2; // about 50
+    expect(flameSpots(area, 36).length).toBeGreaterThan(expected * 0.8);
+    expect(flameSpots(area, 36).length).toBeLessThan(expected * 1.2);
+  });
+
+  it('gives overlapping patches the same spots, so flames never pile up', () => {
+    const all = [...flameSpots(area, 36), ...flameSpots({ ...area, x: area.x + 10 }, 36)];
+    const places = new Set(all.map((s) => `${s.x},${s.y}`));
+    expect(places.size).toBe(new Set(all.map((s) => s.key)).size);
+    expect(places.size).toBeLessThan(all.length * 0.65);
+  });
+});
 
 describe('burning ground (SPEC.md §6.2)', () => {
   const trail = (x: number, now: number): GroundPatch => ({ x, y: 0, until: now + 2, radius: 22, damage: 16 });

@@ -239,6 +239,28 @@ npm run sprite -- cast-flash --center --size 12 "assets/source/<cast flash image
 
 ---
 
+## Burning ground: one small flame
+
+The fire that Scorched Earth and Meteor leave on the ground. It's **one small flame**; the game
+scatters copies of it over the burning area, so it stays sharp at any size.
+
+```
+Pixel art sprite sheet, 4 frames side by side in one row, 16x16 pixels per frame. A small low
+flame burning on the ground, seen slightly from above, for a dark fantasy action game. Deep red
+(#d0381a) at the edges, orange (#ff8a1a) inside, a small pale yellow (#fff0a0) core at the
+bottom. Each frame the flame flickers and changes shape a little, and the frames loop. The base
+of the flame stays in the same spot in every frame. Wide and low, not a tall torch flame. No
+character, no ground, no smoke. Transparent background.
+```
+
+This built the current one (no `--center`: the flame is lined up by its base):
+
+```
+npm run sprite -- burning-ground --size 8 --frame 16 "assets/source/Pixel-Art Flame Animation Sprite Sheet.png:4"
+```
+
+---
+
 ## Blast Wave: the ring of fire (post in the mage chat too)
 
 The ring that bursts out from the mage when he presses F. Drawn **at full size, seen from
@@ -541,6 +563,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `great-explosion` | 6 | 32 × 32 | 96 × 96 |
 | `fizzle` | 4 | 12 × 12 | 24 × 24 |
 | `blast-wave` | 4 (loops) | 120 × 120 | grows from 0 to 360 × 360 |
+| `burning-ground` | 4 (loops) | 8 tall in 16 × 16 frames, base on row 12 | 32 × 32 |
 | `spitter-shot` | 2 | 6 × 6 | 12 × 12 |
 | `tide-orb` | 2 | 12 × 12 | 24 × 24 |
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |

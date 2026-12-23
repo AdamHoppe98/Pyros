@@ -51,6 +51,7 @@ export const textureKeys = {
   greatExplosion: 'great-explosion',
   fizzle: 'fizzle',
   blastWave: 'blast-wave',
+  burningGround: 'burning-ground',
   chest: 'chest',
   logo: 'logo',
   ember: 'ember',
@@ -120,6 +121,8 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.fizzle, pixel: { art: S.FIZZLE, pixelSize: 2 }, anims: [once('fx', [0, 1, 2, 3], 14)] },
   // Full size = the Blast Wave's reach (180 px radius); the game scales it up from the mage.
   { key: textureKeys.blastWave, pixel: { art: S.FIRE_RING, pixelSize: 3 }, fileSize: 360, anims: [loop('fx', [0, 1, 2, 3], 14)] },
+  // One small flame; the game scatters copies over burning ground.
+  { key: textureKeys.burningGround, pixel: { art: S.GROUND_FLAME, pixelSize: 2 }, anims: [loop('fx', [0, 1, 2, 3], 8)] },
   { key: textureKeys.bossShot, pixel: { art: S.BOSS_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.spitterShot, pixel: { art: S.SPITTER_SHOT, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.tideOrb, pixel: { art: S.TIDE_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },

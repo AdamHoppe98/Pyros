@@ -7,7 +7,7 @@ import { edgeIndicator, openChest, pickChestPoint } from '../logic/chests';
 import { cooldownProgress, isReady, spellBoxProgress } from '../logic/cooldown';
 import { resolveDifficulty, type ResolvedDifficulty } from '../logic/difficulty';
 import { addShield, applyDamage, healBy, isDead, shieldBarRatio, type Vitals } from '../logic/health';
-import { addPatch, expirePatches, groundDamageAt, type GroundPatch } from '../logic/burningGround';
+import { addPatch, expirePatches, flameSpots, groundDamageAt, type GroundPatch } from '../logic/burningGround';
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
@@ -48,6 +48,11 @@ type Keys = Record<'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | Action
  * Just below the mage's feet. He's 48 px tall and centred on his hitbox (art files have empty
  * room around him for throws and the dash, so the frame's edge isn't where his feet are).
  */
+/**
+ * Burning ground's look: small flames scattered over a dim tint. Both lie under the monsters
+ * and the boss warnings, so neither gets hidden. `baseY` is where the flame touches the ground.
+ */
+const GROUND_FIRE = { spacingPx: 36, flameAlpha: 0.85, tintAlpha: 0.2, fadeSeconds: 0.4, tintDepth: -2, flameDepth: -1, mapDepth: -3, baseY: 0.75, embers: 0.06 };
 const HP_BAR = { width: 40, height: 5, offsetY: 27 };
 /** Decorations scattered on each map's ground. */
 const DECORATION_COUNT = 260;
@@ -109,6 +114,9 @@ export class GameScene extends Phaser.Scene {
   private ground: GroundPatch[] = [];
   private groundBurnedAt = new WeakMap<object, number>();
   private groundGfx!: Phaser.GameObjects.Graphics;
+  /** Flame sprites on burning ground, reused; the ones burning now are in `flames` by grid cell. */
+  private flamePool!: Phaser.GameObjects.Group;
+  private flames = new Map<string, { sprite: Phaser.GameObjects.Sprite; until: number }>();
   private lastMeteorAt = 0;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
@@ -182,7 +190,7 @@ export class GameScene extends Phaser.Scene {
 
     const { width, height } = TUNING.world;
     this.physics.world.setBounds(0, 0, width, height);
-    this.add.tileSprite(0, 0, width, height, groundTexture(this.mapIndex)).setOrigin(0);
+    this.add.tileSprite(0, 0, width, height, groundTexture(this.mapIndex)).setOrigin(0).setDepth(GROUND_FIRE.mapDepth);
     this.scatterDecorations();
     this.add.graphics().lineStyle(6, 0xff5a00, 0.8).strokeRect(0, 0, width, height);
     this.telegraphs = this.add.graphics().setDepth(1);
@@ -269,7 +277,9 @@ export class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('quit-run', this.quitRun, this));
 
     this.hpBar = this.add.graphics().setDepth(11);
-    this.groundGfx = this.add.graphics().setDepth(1);
+    this.groundGfx = this.add.graphics().setDepth(GROUND_FIRE.tintDepth);
+    this.flamePool = this.add.group({ classType: Phaser.GameObjects.Sprite });
+    this.flames.clear();
     this.createFireEffects();
     this.hud = new Hud(this);
   }
@@ -1159,13 +1169,14 @@ export class GameScene extends Phaser.Scene {
     }
     this.ground = expirePatches(this.ground, sec);
     this.groundGfx.clear();
+    this.updateFlames(sec);
     if (this.ground.length === 0) return;
 
     for (const p of this.ground) {
-      const life = Math.min(1, (p.until - sec) / 0.4); // fade out over the last 0.4 s
-      this.groundGfx.fillStyle(0xd0381a, 0.35 * life).fillCircle(p.x, p.y, p.radius);
-      // Embers in proportion to the patch's area.
-      const embers = (p.radius / 22) ** 2 * 0.25;
+      const life = Math.min(1, (p.until - sec) / GROUND_FIRE.fadeSeconds); // fade out at the end
+      this.groundGfx.fillStyle(0xd0381a, GROUND_FIRE.tintAlpha * life).fillCircle(p.x, p.y, p.radius);
+      // A few embers, in proportion to the patch's area; the flames carry the look.
+      const embers = (p.radius / 22) ** 2 * GROUND_FIRE.embers;
       for (let i = 0; i < Math.floor(embers) + (Math.random() < embers % 1 ? 1 : 0); i++) {
         const a = Math.random() * Math.PI * 2;
         const r = Math.sqrt(Math.random()) * p.radius;
@@ -1182,7 +1193,35 @@ export class GameScene extends Phaser.Scene {
   }
 
   private addGround(x: number, y: number, radius: number, damage: number, lifetimeSeconds: number): void {
-    this.ground = addPatch(this.ground, { x, y, radius, damage, until: this.time.now / 1000 + lifetimeSeconds });
+    const until = this.time.now / 1000 + lifetimeSeconds;
+    this.ground = addPatch(this.ground, { x, y, radius, damage, until });
+    for (const spot of flameSpots({ x, y, radius }, GROUND_FIRE.spacingPx)) {
+      const burning = this.flames.get(spot.key);
+      if (burning) burning.until = Math.max(burning.until, until);
+      else this.flames.set(spot.key, { sprite: this.lightFlame(spot.x, spot.y), until });
+    }
+  }
+
+  private lightFlame(x: number, y: number): Phaser.GameObjects.Sprite {
+    const flame = this.flamePool.get(x, y, Tex.BurningGround) as Phaser.GameObjects.Sprite;
+    flame.setActive(true).setVisible(true).setOrigin(0.5, GROUND_FIRE.baseY).setDepth(GROUND_FIRE.flameDepth).setAlpha(GROUND_FIRE.flameAlpha);
+    flame.setFlipX(Math.random() < 0.5);
+    playArt(flame, 'fx');
+    flame.anims.setProgress(Math.random()); // so they don't all flicker in step
+    return flame;
+  }
+
+  /** Flames fade out with their ground, then go back to the pool. */
+  private updateFlames(sec: number): void {
+    for (const [key, { sprite, until }] of this.flames) {
+      if (sec < until) {
+        sprite.setAlpha(GROUND_FIRE.flameAlpha * Math.min(1, (until - sec) / GROUND_FIRE.fadeSeconds));
+        continue;
+      }
+      sprite.anims.stop();
+      this.flamePool.killAndHide(sprite);
+      this.flames.delete(key);
+    }
   }
 
   /** Cauterize: every kill heals a little (no cooldown), a boss kill heals a lot. */

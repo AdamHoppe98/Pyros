@@ -486,9 +486,11 @@ and Chain Blast. Their E key goes to Pyroblast.
 - **Ricochet:** a fireball (auto-attack and Twin Flame) that **kills** its target flies on from
   there to the nearest other enemy within **300 px [P]**, with the same damage. 1 bounce per
   point; a bounce that kills can bounce again while bounces are left. Hitting without a kill ends it.
-- **How burning ground looks:** each patch is one flat, see-through red-orange circle with
-  embers rising from it, fading out over its last 0.4 s. No brighter inner circle (removed by
-  the user, 2026-12-17).
+- **How burning ground looks:** small animated flames (the user's art, 2026-12-23) scattered
+  about **36 px [P]** apart over a dim, flat red-orange circle that shows exactly what burns, with
+  a few embers rising. It all fades out over the last 0.4 s. It lies under the monsters and the boss
+  warnings, so it never hides them. Scorched Earth and Meteor look the same. No brighter inner
+  circle (removed by the user, 2026-12-17).
 - **Twin Orbs:** Q throws **two** Great Fireballs: the first aimed as usual (boss first), the
   second at the nearest *other* enemy in range. With only one enemy in range, one orb flies [P].
   Bigger Bang and Overcharge apply to both.
