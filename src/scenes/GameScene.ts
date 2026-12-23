@@ -140,7 +140,7 @@ export class GameScene extends Phaser.Scene {
   private dash!: DashState;
   /** Dash pressed during a dash (Double Dash): the next one starts when this one ends. */
   private dashQueued = false;
-  /** Perks from levels 10, 20 and 30. Test mode has them all. */
+  /** Perks from levels 10 and 20. Test mode has them all. */
   private milestones!: MilestoneEffects;
   private lastPotionAt = 0;
   private dashUntil = 0;
@@ -208,7 +208,7 @@ export class GameScene extends Phaser.Scene {
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
     this.milestones = milestoneEffects(TEST_MODE ? TUNING.progression.maxLevel : this.level);
-    this.dash = fullDash(this.milestones.dashCharges);
+    this.dash = fullDash(TUNING.dash.charges);
     this.ended = false;
 
     const { width, height } = TUNING.world;
@@ -363,7 +363,7 @@ export class GameScene extends Phaser.Scene {
     if (input.lengthSq() > 0) this.facing = input.clone();
     this.moving = input.lengthSq() > 0;
 
-    this.dash = rechargeDash(this.dash, now / 1000, this.milestones.dashCharges, TUNING.dash.cooldownSeconds);
+    this.dash = rechargeDash(this.dash, now / 1000, TUNING.dash.charges, TUNING.dash.cooldownSeconds);
     if (this.isDashing(now)) return; // dash velocity holds until it ends
     if (this.dashQueued) {
       this.tryDash(now);
@@ -379,8 +379,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private tryDash(now: number): void {
-    const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
-    const max = this.milestones.dashCharges;
+    const { speed, durationSeconds, cooldownSeconds, charges: max } = TUNING.dash;
     this.dash = rechargeDash(this.dash, now / 1000, max, cooldownSeconds);
     if (this.isDashing(now)) {
       this.dashQueued = this.dash.charges > 0; // don't cut this dash short, go on right after it
@@ -1645,7 +1644,7 @@ export class GameScene extends Phaser.Scene {
 
   /** The dash's HUD box: a plain cooldown, or with Double Dash the stored dashes and the next one coming back. */
   private dashBox(now: number) {
-    const max = this.milestones.dashCharges;
+    const max: number = TUNING.dash.charges;
     const recharge = dashProgress(this.dash, now / 1000, max, TUNING.dash.cooldownSeconds);
     const box = { key: keyLabel(this.bindings.dash), icon: textureKeys.icon('flame-dash'), ready: this.dash.charges > 0 ? 1 : recharge };
     return max > 1 ? { ...box, charges: this.dash.charges, recharge } : box;

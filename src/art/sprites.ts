@@ -1100,7 +1100,7 @@ export const ICON_NAMES = [
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
   'rapid-fire', 'wide-wave', 'scorched-earth', 'combustion', 'meteor-shower',
   'meteor', 'ricochet', 'twin-orbs', 'fire-ward', 'hot-feet',
-  'warm-start', 'shield-potion', 'double-dash',
+  'warm-start', 'shield-potion',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -1306,7 +1306,6 @@ const BADGE = {
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
   /** Three small falling rocks: Meteor Shower. */
   rocks: ['Fk.....', '.dd....', '.dd.Fk.', '.....dd', 'Fk...dd', '.dd....', '.dd....'],
-  two: ['kkkkkk.', 'kggggk.', 'kkkkgk.', '.kggk..', 'kgkkkk.', 'kggggk.', 'kkkkkk.'],
   /** A small shield: Fire Ward. */
   shield: ['kkkkkkk', 'kgggggk', 'kgwwwgk', 'kgwwwgk', '.kgwgk.', '..kgk..', '...k...'],
 };
@@ -1322,7 +1321,6 @@ export const ICONS: Record<IconName, PixelArt> = {
   'hot-feet': icon(GLYPH.flameDash, BADGE.clock),
   'warm-start': icon(GLYPH.shield, BADGE.flame),
   'shield-potion': icon(GLYPH.potion),
-  'double-dash': icon(GLYPH.flameDash, BADGE.two),
   'great-fireball': icon(GLYPH.greatFireball),
   pyroblast: icon(GLYPH.pyroblast),
   'blast-wave': icon(GLYPH.blastWave),

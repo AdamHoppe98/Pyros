@@ -24,6 +24,8 @@ export const TUNING = {
   /** Built in since 2026-12-23 (user; was a talent): every kill heals, with no cooldown. */
   cauterize: { healPerKill: 1, bossHeal: 50 },
   dash: {
+    /** Dashes stored at once. More than one was Double Dash, out for now (SPEC.md §6.3). */
+    charges: 1,
     speed: 900,
     durationSeconds: 0.15,
     cooldownSeconds: 2.5,
@@ -256,12 +258,11 @@ export const TUNING = {
     xpMultiplierMin: 0.25,
     xpMultiplierMax: 3,
   },
-  /** Milestones (SPEC.md §6.3): the perks at levels 10, 20 and 30 (user, 2026-12-23). */
+  /** Milestones (SPEC.md §6.3): the perks at levels 10 and 20 (user, 2026-12-23). */
   milestones: {
     warmStartShield: 25,
     /** Ready at the start of a run. */
     shieldPotion: { shield: 50, cooldownSeconds: 120, chestCutSeconds: 30 },
-    dashCharges: 2,
   },
   progression: {
     maxLevel: 30,

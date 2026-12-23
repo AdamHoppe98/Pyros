@@ -1,4 +1,5 @@
-// Flame Dash charges (SPEC.md §5, Double Dash). Charges come back one at a time, each after a full
+// Flame Dash charges. The game stores one (TUNING.dash.charges); more is ready for Double Dash,
+// a perk that is out for now (SPEC.md §6.3). Charges come back one at a time, each after a full
 // cooldown. With one charge this is a plain cooldown. Times in seconds.
 
 export interface DashState {

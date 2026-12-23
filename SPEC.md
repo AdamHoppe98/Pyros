@@ -571,7 +571,7 @@ the buttons.
 
 ### 6.3 Milestones
 
-A perk at levels 10, 20 and 30 (user, 2026-12-23). They unlock by themselves, cost no talent points and
+A perk at levels 10 and 20 (user, 2026-12-23). They unlock by themselves, cost no talent points and
 can't be turned off [P]. The name "Milestones" is a proposal [P]. Numbers in `TUNING.milestones`.
 
 - **Level 10, Warm Start:** every run starts with **25 shield**.
@@ -581,13 +581,11 @@ can't be turned off [P]. The name "Milestones" is a proposal [P]. Numbers in `TU
     the global cooldown [P].
   - The normal shield cap applies (50% of max HP), so at 100 HP one potion fills an empty shield. With the shield already full
     the key does nothing and costs no cooldown [P].
-- **Level 30, Double Dash:** two dashes are stored. They come back one at a time, 2.5 s each. The dash box in the HUD
-  shows how many are left, and a thin gold bar shows the next one coming back.
-  - A press during a dash starts the second one as soon as the first ends, so no distance is lost [P].
-  - Hot Feet takes its 0.5 s off the dash that's coming back. Flame Guard gives its shield on both.
+- **Level 30:** nothing yet. Double Dash (two stored dashes) was built and removed for now by the user
+  (2026-12-23).
 
 A run uses the level you had when it started. A Milestone reached with a run's XP is named on the results
-screen. The Character screen lists all three, dimmed until their level. Test mode has them all.
+screen. The Character screen lists both, dimmed until their level. Test mode has both.
 
 ## 7. Battlefield
 
@@ -759,7 +757,7 @@ How to get *good* assets (no quick fixes):
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
   icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor), the 21
   talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
-  there are 23 icons. The three Milestones (§6.3) add one each: 26 (2026-12-23).
+  there are 23 icons. The two Milestones (§6.3) add one each: 25 (2026-12-23).
 - **Favicon (2026-12-23):** a pixel flame, `public/favicon.svg`.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).

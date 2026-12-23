@@ -57,7 +57,7 @@ export function howToPlayPages(keys: KeyBindings): HowToPage[] {
       lines: [
         `Kills and chests give XP. You keep it when you win, and ${Math.round(progression.xpKeptOnLoss * 100)}% of it when you lose.`,
         'Each level gives a talent point to spend on the Talents page.',
-        `Levels ${MILESTONES[0].level}, ${MILESTONES[1].level} and ${MILESTONES[2].level} also unlock a Milestone: a perk you keep for good.`,
+        `Levels ${MILESTONES[0].level} and ${MILESTONES[1].level} also unlock a Milestone: a perk you keep for good.`,
         'Win a map to open the next one.',
       ],
     },

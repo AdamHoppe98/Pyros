@@ -7,16 +7,14 @@ export interface MilestoneEffects {
   /** Shield at the start of a run. */
   startShield: number;
   shieldPotion: boolean;
-  dashCharges: number;
 }
 
 export function milestoneEffects(level: number): MilestoneEffects {
-  const [warmStart, potion, doubleDash] = MILESTONES;
+  const [warmStart, potion] = MILESTONES;
   const M = TUNING.milestones;
   return {
     startShield: level >= warmStart.level ? M.warmStartShield : 0,
     shieldPotion: level >= potion.level,
-    dashCharges: level >= doubleDash.level ? M.dashCharges : 1,
   };
 }
 

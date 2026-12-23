@@ -4,16 +4,15 @@ import { TUNING } from '../config/tuning';
 import { milestoneEffects, milestonesGained } from './milestones';
 
 describe('Milestones (user, 2026-12-23)', () => {
-  it('are Warm Start at 10, Shield Potion at 20 and Double Dash at 30, the max level', () => {
-    expect(MILESTONES.map((m) => [m.level, m.name])).toEqual([[10, 'Warm Start'], [20, 'Shield Potion'], [30, 'Double Dash']]);
-    expect(MILESTONES[2].level).toBe(TUNING.progression.maxLevel);
+  it('are Warm Start at 10 and Shield Potion at 20 (Double Dash at 30 is out for now)', () => {
+    expect(MILESTONES.map((m) => [m.level, m.name])).toEqual([[10, 'Warm Start'], [20, 'Shield Potion']]);
   });
 
   it('unlock at their level and stay', () => {
-    expect(milestoneEffects(9)).toEqual({ startShield: 0, shieldPotion: false, dashCharges: 1 });
-    expect(milestoneEffects(10)).toEqual({ startShield: 25, shieldPotion: false, dashCharges: 1 });
-    expect(milestoneEffects(20)).toEqual({ startShield: 25, shieldPotion: true, dashCharges: 1 });
-    expect(milestoneEffects(30)).toEqual({ startShield: 25, shieldPotion: true, dashCharges: 2 });
+    expect(milestoneEffects(9)).toEqual({ startShield: 0, shieldPotion: false });
+    expect(milestoneEffects(10)).toEqual({ startShield: 25, shieldPotion: false });
+    expect(milestoneEffects(20)).toEqual({ startShield: 25, shieldPotion: true });
+    expect(milestoneEffects(30)).toEqual({ startShield: 25, shieldPotion: true });
   });
 
   it('the potion gives 50 shield on a 2 min cooldown, and a chest takes 30 s off', () => {

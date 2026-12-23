@@ -42,7 +42,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `src/config/maps.ts`: the maps (scaling, monster mix, each map's 3 bosses: look, attacks and overrides). To make or change a boss or map, use the `pyros-content` skill (`.claude/skills/pyros-content/`)
 - `src/config/talentTree.ts`: talent layout and texts
 - `src/config/character.ts`: texts for the Character screen (auto-attack, Great Fireball, Cauterize); update them when those rules change
-- `src/config/howToPlay.ts`: texts for How to Play (no boss mechanics); `src/config/milestones.ts`: the perks at levels 10, 20 and 30
+- `src/config/howToPlay.ts`: texts for How to Play (no boss mechanics); `src/config/milestones.ts`: the perks at levels 10 and 20
 - `src/config/tuning.ts`: every other balance number.
 - `src/config/art.ts`: the art list. Every sprite's interim pixel art and its animations
 - `assets/sprites/`: real art. A PNG named after an art key (e.g. `player.png`) replaces that sprite automatically (`src/art/assetFiles.ts`, `files.ts`, `bake.ts`). `docs/ART_PROMPTS.md` lists every name, frame count and size; keep it in sync when sprites change
