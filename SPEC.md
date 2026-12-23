@@ -575,7 +575,9 @@ the buttons.
   new progress. After a level-up, a line under the bar says how many **new talent points** the run
   gave, and how many you can spend in total if you had some saved (user, 2026-12-23; not in test
   mode, which has its own build). A newly unlocked map gets its own banner (in the XP panel). **Next map** (after a win, §4.5) /
-  Play again / Menu as buttons; Next map comes first and is selected when it's there.
+  Play again / Talents / Menu as buttons; Next map comes first and is selected when it's there.
+  **Talents** shows how many points you can spend and is there only when you have some (user,
+  2026-12-23); going back from the talent screen leads to the start screen.
 
 ## 9. Difficulty settings (start screen)
 

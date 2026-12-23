@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
-import { loadSave, writeSave, writeTestMap } from '../logic/save';
+import { loadSave, loadTestTalents, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
 import { levelInfo, levelSegments, talentPointsGained, type LevelSegment } from '../logic/progression';
 import { pointsAvailable } from '../logic/talents';
 import { formatTime } from './format';
@@ -102,13 +102,17 @@ export class ResultsScene extends Phaser.Scene {
     const again = () => this.startMap(summary.mapIndex);
     const menu = () => this.scene.start('Menu');
     const next = summary.nextMapIndex;
+    const free = this.freePoints(summary);
     const items = [
       ...(next !== null ? [{ label: () => `Next map: ${MAPS[next]!.name}`, onSelect: () => this.startMap(next) }] : []),
       { label: () => 'Play again', onSelect: again },
+      // Back from there leads to the start screen, where the right map is already chosen.
+      ...(free > 0 ? [{ label: () => `Talents  (${free} to spend)`, onSelect: () => this.scene.start('Talents') }] : []),
       { label: () => 'Menu', onSelect: menu },
     ];
-    // Three buttons start a little higher so they stay on screen.
-    new MenuList(this, items, { x: cx, y: items.length > 2 ? 588 : 618, spacing: 48, fontSize: 26, width: 420 });
+    // More buttons start higher so they stay on screen; four also sit closer together.
+    const layout = items.length > 3 ? { y: 556, spacing: 43, fontSize: 24 } : { y: items.length > 2 ? 588 : 618, spacing: 48, fontSize: 26 };
+    new MenuList(this, items, { x: cx, ...layout, width: 420 });
     this.input.keyboard!.once('keydown-R', again);
     this.input.keyboard!.once('keydown-ESC', menu);
   }
@@ -138,12 +142,20 @@ export class ResultsScene extends Phaser.Scene {
     return s.outcome === 'lost' ? `${Math.round(TUNING.progression.xpKeptOnLoss * 100)}% kept on a loss` : '';
   }
 
+  /** Points to spend on the talent screen: the real build's after this run, or the test build's. */
+  private freePoints(s: RunSummary): number {
+    const store = browserStore();
+    return TEST_MODE
+      ? pointsAvailable(TEST_BUILD_LEVEL, loadTestTalents(store))
+      : pointsAvailable(levelInfo(s.totalXpAfter).level, loadSave(store).talents);
+  }
+
   /** After a level-up: the new talent points, and all that are free if some were saved up before. */
   private showTalentPoints(s: RunSummary): void {
     const gained = talentPointsGained(s.totalXpBefore, s.totalXpAfter);
     // Test mode plays its own talent build, so the real save's points can't be spent there.
     if (gained === 0 || TEST_MODE) return;
-    const free = pointsAvailable(levelInfo(s.totalXpAfter).level, loadSave(browserStore()).talents);
+    const free = this.freePoints(s);
     const points = `${gained} new talent point${gained === 1 ? '' : 's'}`;
     const text = free > gained ? `${points}  ·  ${free} to spend` : `${points} to spend`;
     const label = this.add.text(this.scale.width / 2, BAR.y + 42, text, textStyle(22, COLOR.gold)).setOrigin(0.5).setAlpha(0);
