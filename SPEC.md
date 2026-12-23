@@ -210,7 +210,7 @@ unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so
   Joins the mix at 0:30.
 - **Bombling** (map 5+, user 2026-12-23) [P]: a small walking bomb, 12 HP, speed 240 (a bit faster than
   you), in packs of 3. Touching it does nothing. Within **60 px** of you it lights its fuse for
-  **0.6 s**, shown as the usual danger circle while it flashes; then it explodes for **50** (35 at
+  **0.6 s**, shown as the usual danger circle while it flashes; then it explodes for **25** (35, then 50 at
   first; user, 2026-12-23) within **90 px**.
   - **Once the circle shows, nothing can kill it** but its own explosion (user, 2026-12-23: killing it
     then made the blast harmless). It keeps chasing you, **20% slower** (192, you run 220). Your spells

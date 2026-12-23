@@ -92,8 +92,8 @@ export const TUNING = {
     /** It keeps chasing you while lit, 20% slower (user, 2026-12-23). */
     litSpeedFactor: 0.8,
     blastRadiusPx: 90,
-    /** 35 → 50 (user, 2026-12-23). */
-    blastDamage: 50,
+    /** 35 → 50 → 25 (user, 2026-12-23): lit bombs can't be killed, so a whole pack can hit you. */
+    blastDamage: 25,
     /** The blast hurts other monsters too (not bosses), so you can lure bombs into a crowd. */
     blastMonsterDamage: 120,
   },
