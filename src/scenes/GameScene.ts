@@ -11,6 +11,8 @@ import { addPatch, expirePatches, flameSpots, groundDamageAt, scorchStrips, type
 import { bossKilled, bossSpawned, createRun, playerDied, playerQuit, tick, type RunState } from '../logic/runClock';
 import { pickSpawnPointAhead } from '../logic/spawnAhead';
 import { pickSpawnPoint, spawnIntervalAt, takeWhole, viewAround } from '../logic/spawning';
+import { dashProgress, fullDash, hurryDash, rechargeDash, spendDash, type DashState } from '../logic/dash';
+import { milestoneEffects, type MilestoneEffects } from '../logic/milestones';
 import { handPoint } from '../logic/hand';
 import { DEFAULT_BINDINGS, keyLabel, type Action, type KeyBindings } from '../logic/keybinds';
 import { nextMapAfter, unlockAfterWin } from '../logic/maps';
@@ -135,7 +137,12 @@ export class GameScene extends Phaser.Scene {
   private spawnCarry = 0;
   private nextChestAt = 0;
   private fireTimer = 0;
-  private lastDashAt = 0;
+  private dash!: DashState;
+  /** Dash pressed during a dash (Double Dash): the next one starts when this one ends. */
+  private dashQueued = false;
+  /** Perks from levels 10, 20 and 30. Test mode has them all. */
+  private milestones!: MilestoneEffects;
+  private lastPotionAt = 0;
   private dashUntil = 0;
   private lastGreatFireballAt = 0;
   /** When the last spell (Q, E, F) was cast: the global cooldown runs from here. */
@@ -167,7 +174,8 @@ export class GameScene extends Phaser.Scene {
     this.nextChestAt = TUNING.chests.firstAtSeconds;
     this.chestGlows.clear();
     this.fireTimer = 0;
-    this.lastDashAt = -Infinity;
+    this.dashQueued = false;
+    this.lastPotionAt = -Infinity;
     this.dashUntil = 0;
     this.lastGreatFireballAt = -Infinity;
     this.lastCastAt = -Infinity;
@@ -199,6 +207,8 @@ export class GameScene extends Phaser.Scene {
     this.pylons = null;
     // Test mode plays its own build (see TalentScene).
     this.talents = talentEffects(TEST_MODE ? loadTestTalents(browserStore()) : save.talents);
+    this.milestones = milestoneEffects(TEST_MODE ? TUNING.progression.maxLevel : this.level);
+    this.dash = fullDash(this.milestones.dashCharges);
     this.ended = false;
 
     const { width, height } = TUNING.world;
@@ -236,7 +246,7 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, syncGlow));
     centerCircle(this.player, TUNING.player.radius);
     this.player.setCollideWorldBounds(true);
-    this.vitals = { hp: this.talents.maxHp, maxHp: this.talents.maxHp, shield: 0 };
+    this.vitals = addShield({ hp: this.talents.maxHp, maxHp: this.talents.maxHp, shield: 0 }, this.milestones.startShield); // Warm Start
 
     this.monsters = this.physics.add.group({ classType: Monster, maxSize: TUNING.spawning.maxAlive });
     this.bosses = this.physics.add.group({ classType: Boss, maxSize: 1 });
@@ -289,6 +299,7 @@ export class GameScene extends Phaser.Scene {
     // Events, not polling: a tap shorter than one frame never shows up in JustDown.
     this.keys.dash.on('down', () => this.tryDash(this.time.now));
     for (const spell of SPELLS) this.keys[spell].on('down', () => this.pressSpell(spell, this.time.now));
+    this.keys.shieldPotion.on('down', () => this.drinkShieldPotion(this.time.now));
     this.input.keyboard!.on('keydown-ESC', () => this.pauseRun());
 
     // The Pause overlay asks us to quit. Scene events outlive a restart, so remove it on shutdown.
@@ -352,7 +363,12 @@ export class GameScene extends Phaser.Scene {
     if (input.lengthSq() > 0) this.facing = input.clone();
     this.moving = input.lengthSq() > 0;
 
+    this.dash = rechargeDash(this.dash, now / 1000, this.milestones.dashCharges, TUNING.dash.cooldownSeconds);
     if (this.isDashing(now)) return; // dash velocity holds until it ends
+    if (this.dashQueued) {
+      this.tryDash(now);
+      return;
+    }
 
     this.player.setAlpha(1);
     this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
@@ -364,10 +380,18 @@ export class GameScene extends Phaser.Scene {
 
   private tryDash(now: number): void {
     const { speed, durationSeconds, cooldownSeconds } = TUNING.dash;
-    if (this.ended || !isReady(now / 1000, this.lastDashAt / 1000, cooldownSeconds)) return;
+    const max = this.milestones.dashCharges;
+    this.dash = rechargeDash(this.dash, now / 1000, max, cooldownSeconds);
+    if (this.isDashing(now)) {
+      this.dashQueued = this.dash.charges > 0; // don't cut this dash short, go on right after it
+      return;
+    }
+    this.dashQueued = false;
+    const spent = spendDash(this.dash, now / 1000, max);
+    if (this.ended || !spent) return;
     this.cancelCast(); // the dash always works, so you can dodge out of a cast
     this.queuedPress = null; // and it drops a waiting spell press
-    this.lastDashAt = now;
+    this.dash = spent;
     this.dashUntil = now + durationSeconds * 1000;
     this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
     this.leaveAfterimage();
@@ -376,6 +400,28 @@ export class GameScene extends Phaser.Scene {
     this.playAction('dash');
     if (this.talents.dashShield > 0) this.vitals = addShield(this.vitals, this.talents.dashShield); // Flame Guard
     this.events.emit(GameEvent.DashUsed);
+  }
+
+  /** Shield Potion (level 20 Milestone): works any time, also while casting or dashing. Not wasted on a full shield. */
+  private drinkShieldPotion(now: number): void {
+    const { shield, cooldownSeconds } = TUNING.milestones.shieldPotion;
+    if (this.ended || !this.milestones.shieldPotion || !isReady(now / 1000, this.lastPotionAt / 1000, cooldownSeconds)) return;
+    const next = addShield(this.vitals, shield);
+    const gained = Math.round(next.shield - this.vitals.shield);
+    if (gained <= 0) return;
+    this.vitals = next;
+    this.lastPotionAt = now;
+    const { x, y } = this.player;
+    const ring = this.add.circle(x, y, 24).setStrokeStyle(4, 0x7fd8ff, 1).setDepth(12);
+    this.tweens.add({ targets: ring, scale: 2.2, alpha: 0, duration: 450, ease: 'Quad.Out', onComplete: () => ring.destroy() });
+    this.floatText(x, y - 34, `+${gained} shield`, COLOR.shield);
+    this.events.emit(GameEvent.ShieldPotionUsed);
+  }
+
+  /** A short text that rises and fades. */
+  private floatText(x: number, y: number, message: string, color: string): void {
+    const text = this.add.text(x, y, message, textStyle(18, color)).setOrigin(0.5).setDepth(20);
+    this.tweens.add({ targets: text, y: text.y - 40, alpha: 0, duration: 1400, onComplete: () => text.destroy() });
   }
 
   private isDashing(now: number): boolean {
@@ -409,7 +455,7 @@ export class GameScene extends Phaser.Scene {
     const ready = isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds);
     if (!opts.ignoreCooldown && !ready) return false;
     // Hot Feet: being hit by touch brings the dash back sooner.
-    if (ready) this.lastDashAt -= this.talents.dashCutPerTouchSeconds * 1000;
+    if (ready) this.dash = hurryDash(this.dash, this.talents.dashCutPerTouchSeconds);
     this.touchedAt.set(enemy, now);
     this.damagePlayer(amount);
     return true;
@@ -959,13 +1005,9 @@ export class GameScene extends Phaser.Scene {
     const { heal, shield, xp } = TUNING.chests;
     this.vitals = openChest(this.vitals, { heal, shield });
     this.runXp += xp;
+    this.lastPotionAt -= TUNING.milestones.shieldPotion.chestCutSeconds * 1000;
     this.events.emit(GameEvent.ChestOpened);
-
-    const text = this.add
-      .text(chest.x, chest.y - 20, `+${heal} HP  +${shield} shield  +${xp} XP`, textStyle(18, COLOR.gold))
-      .setOrigin(0.5)
-      .setDepth(20);
-    this.tweens.add({ targets: text, y: text.y - 40, alpha: 0, duration: 1400, onComplete: () => text.destroy() });
+    this.floatText(chest.x, chest.y - 20, `+${heal} HP  +${shield} shield  +${xp} XP`, COLOR.gold);
   }
 
   // ── Fireballs ─────────────────────────────────────────────────────────
@@ -1601,6 +1643,14 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** The dash's HUD box: a plain cooldown, or with Double Dash the stored dashes and the next one coming back. */
+  private dashBox(now: number) {
+    const max = this.milestones.dashCharges;
+    const recharge = dashProgress(this.dash, now / 1000, max, TUNING.dash.cooldownSeconds);
+    const box = { key: keyLabel(this.bindings.dash), icon: textureKeys.icon('flame-dash'), ready: this.dash.charges > 0 ? 1 : recharge };
+    return max > 1 ? { ...box, charges: this.dash.charges, recharge } : box;
+  }
+
   private updateHud(now: number): void {
     const boss = this.activeBoss();
     // Spell boxes also dim during the global cooldown.
@@ -1621,7 +1671,7 @@ export class GameScene extends Phaser.Scene {
       runXp: this.runXp,
       cast: this.cast ? castProgress(this.cast, now / 1000) : null,
       abilities: [
-        { key: keyLabel(this.bindings.dash), icon: textureKeys.icon('flame-dash'), ready: cooldownProgress(now / 1000, this.lastDashAt / 1000, TUNING.dash.cooldownSeconds) },
+        this.dashBox(now),
         {
           key: keyLabel(this.bindings.greatFireball), icon: textureKeys.icon('great-fireball'),
           ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastGreatFireballAt / 1000, this.talents.greatFireballCooldownSeconds), gcd),
@@ -1643,6 +1693,12 @@ export class GameScene extends Phaser.Scene {
           : []),
         ...(this.talents.blastWave
           ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds), gcd) }]
+          : []),
+        ...(this.milestones.shieldPotion
+          ? [{
+              key: keyLabel(this.bindings.shieldPotion), icon: textureKeys.icon('shield-potion'),
+              ready: cooldownProgress(now / 1000, this.lastPotionAt / 1000, TUNING.milestones.shieldPotion.cooldownSeconds),
+            }]
           : []),
       ],
     });

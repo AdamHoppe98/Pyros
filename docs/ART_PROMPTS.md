@@ -517,6 +517,9 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-cauterize` | Cauterize (built in: heal on kill; shown on the Character screen) | The red heart with a small flame badge. |
 | `icon-flame-guard` | Flame Guard (shield on dash) | A pointed kite shield in light blue (#7fd8ff) with a pale highlight on the left edge. |
 | `icon-hot-feet` | Hot Feet (touch hits shorten the dash cooldown) | The Flame Dash arrow with a white clock badge. |
+| `icon-warm-start` | Warm Start (level 10 Milestone: start with shield) | The light-blue kite shield with a small flame badge. |
+| `icon-shield-potion` | Shield Potion (C, level 20 Milestone) | A round glass flask with a cork, half full of glowing light-blue liquid (#7fd8ff). |
+| `icon-double-dash` | Double Dash (level 30 Milestone: two stored dashes) | The Flame Dash arrow with a gold "2" badge. |
 | `icon-burning-skin` | Burning Skin (monsters touching you burn) | The mage's hooded silhouette (dark grey-brown robe, two glowing yellow eyes) with small orange flames all around its outline. |
 
 ---

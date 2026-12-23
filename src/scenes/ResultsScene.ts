@@ -4,6 +4,7 @@ import { TEST_MODE } from '../config/testMode';
 import { TUNING } from '../config/tuning';
 import { loadSave, loadTestTalents, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
 import { levelInfo, levelSegments, talentPointsGained, type LevelSegment } from '../logic/progression';
+import { milestonesGained } from '../logic/milestones';
 import { pointsAvailable } from '../logic/talents';
 import { formatTime } from './format';
 import { browserStore } from './storage';
@@ -157,7 +158,11 @@ export class ResultsScene extends Phaser.Scene {
     if (gained === 0 || TEST_MODE) return;
     const free = this.freePoints(s);
     const points = `${gained} new talent point${gained === 1 ? '' : 's'}`;
-    const text = free > gained ? `${points}  ·  ${free} to spend` : `${points} to spend`;
+    const milestones = milestonesGained(levelInfo(s.totalXpBefore).level, levelInfo(s.totalXpAfter).level);
+    const text = [
+      free > gained ? `${points}  ·  ${free} to spend` : `${points} to spend`,
+      ...milestones.map((m) => `Milestone: ${m.name}`),
+    ].join('  ·  ');
     const label = this.add.text(this.scale.width / 2, BAR.y + 42, text, textStyle(22, COLOR.gold)).setOrigin(0.5).setAlpha(0);
     this.tweens.add({ targets: label, alpha: 1, duration: 250 });
   }

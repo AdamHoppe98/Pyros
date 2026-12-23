@@ -567,7 +567,27 @@ and Chain Blast. Their E key goes to Pyroblast.
 The first batch was built on 2026-12-17; the talent cards got shorter (56 px) so 8 rows fit above
 the buttons.
 
-**More talents:** rows 3, 5, 7 and 8 have free slots.
+**More talents:** on hold (user, 2026-12-23). Rows 5, 7 and 8 have a free slot each.
+
+### 6.3 Milestones
+
+A perk at levels 10, 20 and 30 (user, 2026-12-23). They unlock by themselves, cost no talent points and
+can't be turned off [P]. The name "Milestones" is a proposal [P]. Numbers in `TUNING.milestones`.
+
+- **Level 10, Warm Start:** every run starts with **25 shield**.
+- **Level 20, Shield Potion:** its own key (**C** [P], can be rebound) gives **+50 shield** on a **2 min
+  cooldown**. **Each chest takes 30 s off** the cooldown.
+  - It's ready at the start of a run [P]. It works at any time, also while casting or dashing, and doesn't use
+    the global cooldown [P].
+  - The normal shield cap applies (50% of max HP), so at 100 HP one potion fills an empty shield. With the shield already full
+    the key does nothing and costs no cooldown [P].
+- **Level 30, Double Dash:** two dashes are stored. They come back one at a time, 2.5 s each. The dash box in the HUD
+  shows how many are left, and a thin gold bar shows the next one coming back.
+  - A press during a dash starts the second one as soon as the first ends, so no distance is lost [P].
+  - Hot Feet takes its 0.5 s off the dash that's coming back. Flame Guard gives its shield on both.
+
+A run uses the level you had when it started. A Milestone reached with a run's XP is named on the results
+screen. The Character screen lists all three, dimmed until their level. Test mode has them all.
 
 ## 7. Battlefield
 
@@ -580,13 +600,13 @@ the buttons.
 
 ## 8. Screens
 
-1. **Start screen:** level and XP bar, Start Run, Talents (shows unspent points), Character, Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
+1. **Start screen:** level and XP bar, Start Run, the map, How to Play, Talents (shows unspent points), Character, Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** the tree as rows of cards, each row centred (§6.2). Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. **A talent's description shows as a tooltip** next to its card when the mouse hovers it (user, 2026-12-16, replacing the panel at the bottom). With the keyboard, the tooltip follows the selected card. It says what the talent does, its points, and why it's locked if it is. Saved on every change.
 3. **Controls screen** (new 2026-12-16, user's request): one row per action (move up, down, left,
-   right, Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor) with its key. Pick a row, press a key
+   right, Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Shield Potion) with its key. Pick a row, press a key
    to bind it. A key that's already used swaps with the other action, so no key does two things
    and no action is left unbound. Esc cancels a rebind and stays fixed for pause and back.
-   "Reset to defaults" restores WASD, Space, Q, E, F, R. The arrow keys keep working for moving
+   "Reset to defaults" restores WASD, Space, Q, E, F, R, C. The arrow keys keep working for moving
    alongside the bound keys. Bindable: letters, digits, Space, Shift, Ctrl, Alt, Tab, Enter and
    Backspace. The HUD shows the bound key on each ability, and the line of keys at the bottom of
    the start screen follows the bindings (talent texts no longer name keys). Bindings are a setting,
@@ -597,7 +617,13 @@ the buttons.
 7. **Character screen** (user, 2026-12-23): opened from the start screen. The mage with his level,
    max HP and max shield on the left, and three cards that explain what he can do from the start:
    how the **auto-attack** picks its target, how the **Great Fireball** does, and how **Cauterize**
-   heals. The numbers follow your talents (the test build in test mode).
+   heals. The numbers follow your talents (the test build in test mode). The Milestones (§6.3) are listed
+   under the mage.
+8. **How to Play** (user, 2026-12-23): five pages on how the game works: the goal, moving, fighting, staying
+   alive and getting stronger. **It doesn't explain boss mechanics;** finding those out is part of the game. Each page
+   has a few short lines and a small looping scene made of the game's own sprites. ◀ ▶ or the arrow keys turn
+   the page, Esc goes back. Keys follow the bindings and numbers come from the tuning. On a brand-new save,
+   the start screen shows "New here? Read How to Play first" under the mage [P].
 
 **Look of all screens (M6c, decided with the user 2026-12-15):**
 - **Living title screen:** the selected map's ground drifts slowly behind the menu, embers rise,
@@ -680,6 +706,8 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   the build is kept (test builds get the same treatment).
 - **Version 10 (Hot Feet, 2026-12-23):** a point in Long Dash becomes a point in Hot Feet, which took its
   place (test builds too).
+- **Version 11 (Shield Potion, 2026-12-23):** adds the `shieldPotion` key binding: **C**, or the first free
+  letter if C is already bound.
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
@@ -731,7 +759,8 @@ How to get *good* assets (no quick fixes):
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
   icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor), the 21
   talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
-  there are 23 icons.
+  there are 23 icons. The three Milestones (§6.3) add one each: 26 (2026-12-23).
+- **Favicon (2026-12-23):** a pixel flame, `public/favicon.svg`.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).
   The Fireblast, Concussive Blast and Chain Blast icons go when those talents are removed (2026-12-17).

@@ -6,6 +6,7 @@ export const GameEvent = {
   PlayerHit: 'player_hit',
   PlayerDied: 'player_died',
   DashUsed: 'dash_used',
+  ShieldPotionUsed: 'shield_potion_used',
   GreatFireballCast: 'great_fireball_cast',
   BlastWaveCast: 'blast_wave_cast',
   PyroblastCastStarted: 'pyroblast_cast_started',

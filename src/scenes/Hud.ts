@@ -27,6 +27,10 @@ export interface Ability {
   ready: number;
   /** False greys the box out: the ability needs a target and none is in range. */
   inRange?: boolean;
+  /** Uses stored right now (Double Dash), shown in the top-left corner. */
+  charges?: number;
+  /** 0–1: the next charge coming back, a thin bar along the bottom while another is ready. */
+  recharge?: number;
 }
 
 /** Screen-space UI: countdown, boss bar, dash cooldown, stats and banners. */
@@ -37,6 +41,7 @@ export class Hud {
   private bars: Phaser.GameObjects.Graphics;
   private banner: Phaser.GameObjects.Text;
   private abilityLabels: Phaser.GameObjects.Text[] = [];
+  private chargeLabels: Phaser.GameObjects.Text[] = [];
   private abilityIcons: Phaser.GameObjects.Image[] = [];
   /** Cooldown shades, drawn over the icons. */
   private shades!: Phaser.GameObjects.Graphics;
@@ -131,6 +136,13 @@ export class Hud {
       const ix = x + (size - inner) / 2;
       const iy = y + (size - inner) / 2;
       if (ability.ready < 1) this.shades.fillStyle(0x000000, COOLDOWN_SHADE_ALPHA).fillRect(ix, iy, inner, inner * (1 - ability.ready));
+      if (ability.recharge !== undefined && ability.recharge < 1 && ability.ready >= 1) {
+        this.shades.fillStyle(0x000000, 0.7).fillRect(ix, iy + inner - 5, inner, 5);
+        this.shades.fillStyle(FILL.gold).fillRect(ix, iy + inner - 4, inner * ability.recharge, 3);
+      }
+      this.chargeLabel(i)
+        .setText(ability.charges === undefined ? '' : String(ability.charges))
+        .setPosition(x + 6, y + 1);
       // The key sits in the bottom-right corner.
       this.abilityLabel(i)
         .setText(ability.key)
@@ -153,6 +165,11 @@ export class Hud {
       this.arrows[i].setVisible(true).setPosition(a.x, a.y).setRotation(a.angle).setAlpha(pulse);
     });
     for (let i = arrows.length; i < this.arrows.length; i++) this.arrows[i]!.setVisible(false);
+  }
+
+  private chargeLabel(i: number): Phaser.GameObjects.Text {
+    this.chargeLabels[i] ??= this.scene.add.text(0, 0, '', textStyle(18, COLOR.gold)).setScrollFactor(0).setDepth(102);
+    return this.chargeLabels[i];
   }
 
   private abilityLabel(i: number): Phaser.GameObjects.Text {

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, addAction, DEFAULT_BINDINGS, isBindableKey, keyLabel, rebind, sanitizeBindings } from './keybinds';
 
 describe('key bindings (SPEC.md §8, Controls)', () => {
-  it('default to WASD, Space, Q, E, F, R', () => {
+  it('default to WASD, Space, Q, E, F, R, C', () => {
     expect(DEFAULT_BINDINGS).toEqual({
-      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F', meteor: 'R',
+      up: 'W', down: 'S', left: 'A', right: 'D', dash: 'SPACE', greatFireball: 'Q', pyroblast: 'E', blastWave: 'F', meteor: 'R', shieldPotion: 'C',
     });
   });
 

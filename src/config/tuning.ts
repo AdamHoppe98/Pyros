@@ -256,6 +256,13 @@ export const TUNING = {
     xpMultiplierMin: 0.25,
     xpMultiplierMax: 3,
   },
+  /** Milestones (SPEC.md §6.3): the perks at levels 10, 20 and 30 (user, 2026-12-23). */
+  milestones: {
+    warmStartShield: 25,
+    /** Ready at the start of a run. */
+    shieldPotion: { shield: 50, cooldownSeconds: 120, chestCutSeconds: 30 },
+    dashCharges: 2,
+  },
   progression: {
     maxLevel: 30,
     xpCurveBase: 50,

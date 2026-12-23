@@ -19,9 +19,10 @@ import { keepOpenTalents, sanitizeTalents, TREE_POINTS, type TalentPoints } from
 // v8: Fire Trail, Ember Field and Living Bomb become one talent, Scorched Earth (1 point)
 // v9: Cauterize (now built in) and Steady Hands leave the tree, Fire Ward moves up a row
 // v10: Long Dash becomes Hot Feet, in the same place
+// v11: + the `shieldPotion` key (C, or the first free letter)
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface SaveData {
   version: number;
@@ -70,6 +71,7 @@ export function loadSave(store: KeyValueStore): SaveData {
     let rawKeys = version >= 5 ? d.keys : undefined;
     if (version === 5) rawKeys = renameFireblastKey(rawKeys);
     if (version >= 5 && version <= 6) rawKeys = addAction(rawKeys, 'meteor', 'R');
+    if (version >= 5 && version <= 10) rawKeys = addAction(rawKeys, 'shieldPotion', 'C');
     const keys = rawKeys === undefined ? { ...DEFAULT_BINDINGS } : sanitizeBindings(rawKeys);
     return { version: SAVE_VERSION, totalXp: d.totalXp, difficulty, talents, unlockedMap, selectedMap, keys };
   } catch {

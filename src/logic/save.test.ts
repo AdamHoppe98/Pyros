@@ -67,17 +67,17 @@ describe('save data', () => {
   });
 
   it('upgrades a version 5 save: talents refunded, Fireblast\'s key goes to Pyroblast, Meteor gets R', () => {
-    const { pyroblast, meteor: _, ...rest } = sample.keys;
+    const { pyroblast, meteor: _, shieldPotion: __, ...rest } = sample.keys;
     const v5 = { ...sample, version: 5, talents: { toughened: 3, fireblast: 1 }, keys: { ...rest, fireblast: pyroblast } };
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v5) }))).toEqual({ ...sample, talents: {} });
   });
 
   it('upgrades a version 6 save: Meteor gets R, or the first free letter if R is taken', () => {
-    const { meteor: _, ...v6keys } = sample.keys;
+    const { meteor: _, shieldPotion: __, ...v6keys } = sample.keys;
     const v6 = { ...sample, version: 6, keys: v6keys };
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v6) }))).toEqual(sample);
     const taken = { ...v6, keys: { ...v6keys, greatFireball: 'R' } };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v6keys, greatFireball: 'R', meteor: 'B' });
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v6keys, greatFireball: 'R', meteor: 'B', shieldPotion: 'C' });
   });
 
   it('upgrades a version 7 save: Fire Trail, Ember Field and Living Bomb become Scorched Earth', () => {
@@ -108,6 +108,14 @@ describe('save data', () => {
     const v9 = { ...sample, version: 9, totalXp: 1e6, talents: { ...talents, longDash: 1 } };
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v9) })).talents).toEqual({ ...talents, hotFeet: 1 });
     expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: JSON.stringify(v9.talents) }))).toEqual({ ...talents, hotFeet: 1 });
+  });
+
+  it('upgrades a version 10 save: Shield Potion gets C, or the first free letter, and no other key changes', () => {
+    const { shieldPotion: _, ...v10keys } = sample.keys;
+    const v10 = { ...sample, version: 10, keys: v10keys };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v10) }))).toEqual(sample);
+    const taken = { ...v10, keys: { ...v10keys, dash: 'C' } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v10keys, dash: 'C', shieldPotion: 'B' });
   });
 
   it('refunds only what a removed talent held open in a version 8 build', () => {

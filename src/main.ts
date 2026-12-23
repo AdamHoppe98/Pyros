@@ -6,6 +6,7 @@ import { CharacterScene } from './scenes/CharacterScene';
 import { ControlsScene } from './scenes/ControlsScene';
 import { DifficultyScene } from './scenes/DifficultyScene';
 import { GameScene } from './scenes/GameScene';
+import { HowToPlayScene } from './scenes/HowToPlayScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ResultsScene } from './scenes/ResultsScene';
@@ -29,7 +30,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, ArtGallery, MenuScene, TalentScene, CharacterScene, DifficultyScene, ControlsScene, GameScene, PauseScene, ResultsScene],
+  scene: [BootScene, ArtGallery, MenuScene, HowToPlayScene, TalentScene, CharacterScene, DifficultyScene, ControlsScene, GameScene, PauseScene, ResultsScene],
 });
 
 // Dev only: lets browser scripts and the console reach the running game.

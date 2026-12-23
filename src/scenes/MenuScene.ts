@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { textureKeys } from '../config/art';
 import { MAPS } from '../config/maps';
 import { TEST_MODE } from '../config/testMode';
-import { keyLabel, type KeyBindings } from '../logic/keybinds';
+import { milestoneEffects } from '../logic/milestones';
+import { keyLabel, moveKeysLabel, type KeyBindings } from '../logic/keybinds';
 import { isMapUnlocked } from '../logic/maps';
 import { levelInfo } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, resetProgress, TEST_BUILD_LEVEL, writeSave, writeTestMap } from '../logic/save';
@@ -16,7 +17,7 @@ import { MenuList } from './ui/MenuList';
 import { drawBar, drawPanel } from './ui/Panel';
 import { COLOR, FILL, textStyle } from './ui/theme';
 
-const PANEL = { x: 560, y: 176, w: 560, h: 456 };
+const PANEL = { x: 560, y: 164, w: 560, h: 474 };
 /** The mage on the title screen at 3× his game size (144 px tall, with or without room around him in the art). */
 const MAGE = { x: 300, y: 430, scale: 3 };
 /**
@@ -34,10 +35,9 @@ const SHOWCASE = {
 };
 
 /** The keys line at the bottom, from the player's bindings. */
-function controlsHint(k: KeyBindings): string {
-  const move = [k.up, k.left, k.down, k.right].map(keyLabel);
-  const moveText = move.every((m) => m.length === 1) ? move.join('') : move.join('/');
-  return `${moveText} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ${keyLabel(k.meteor)} Meteor · ESC pause`;
+function controlsHint(k: KeyBindings, hasPotion: boolean): string {
+  const potion = hasPotion ? ` · ${keyLabel(k.shieldPotion)} Shield Potion` : '';
+  return `${moveKeysLabel(k)} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ${keyLabel(k.meteor)} Meteor${potion} · ESC pause`;
 }
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */
@@ -62,7 +62,7 @@ export class MenuScene extends Phaser.Scene {
     const cx = PANEL.x + PANEL.w / 2;
 
     this.add
-      .text(width / 2, height - 22, controlsHint(save.keys), textStyle(16, COLOR.dim))
+      .text(width / 2, height - 22, controlsHint(save.keys, TEST_MODE || milestoneEffects(levelInfo(save.totalXp).level).shieldPotion), textStyle(16, COLOR.dim))
       .setOrigin(0.5);
 
     if (data.confirmReset) {
@@ -97,13 +97,14 @@ export class MenuScene extends Phaser.Scene {
       [
         { label: () => 'Start Run', onSelect: () => this.scene.start('Game') },
         { label: mapName, tag: () => `Map ${mapIndex + 1}`, onAdjust: open.length > 1 ? pickMap : undefined },
+        { label: () => 'How to Play', onSelect: () => this.scene.start('HowToPlay') },
         { label: () => (freePoints > 0 ? `Talents  (${freePoints} to spend)` : 'Talents'), onSelect: () => this.scene.start('Talents') },
         { label: () => 'Character', onSelect: () => this.scene.start('Character') },
         { label: () => 'Difficulty', onSelect: () => this.scene.start('Difficulty') },
         { label: () => 'Controls', onSelect: () => this.scene.start('Controls') },
         { label: () => 'Reset Progress', onSelect: () => this.scene.restart({ confirmReset: true }) },
       ],
-      { x: cx, y: PANEL.y + 46, spacing: 45, fontSize: 26, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
+      { x: cx, y: PANEL.y + 46, spacing: 42, fontSize: 24, width: PANEL.w - 40, selected: (data as { selectedRow?: number }).selectedRow },
     );
 
     // Level and XP in the panel's footer.
@@ -113,6 +114,11 @@ export class MenuScene extends Phaser.Scene {
     const progress = info.xpForNext === null ? 'MAX LEVEL' : `${info.xpIntoLevel} / ${info.xpForNext} XP`;
     this.add.text(PANEL.x + PANEL.w - 34, footerY + 6, progress, textStyle(18, COLOR.dim)).setOrigin(1, 0);
     drawBar(this.add.graphics(), PANEL.x + 34, footerY + 44, PANEL.w - 68, 14, info.xpForNext === null ? 1 : info.xpIntoLevel / info.xpForNext, FILL.xp);
+
+    // A brand-new save: point to the explanation.
+    if (save.totalXp === 0 && !TEST_MODE) {
+      this.add.text(MAGE.x, MAGE.y + 130, 'New here?\nRead How to Play first', textStyle(20, COLOR.gold, { align: 'center' })).setOrigin(0.5).setDepth(2);
+    }
 
     if (nextLocked >= 0) {
       this.add

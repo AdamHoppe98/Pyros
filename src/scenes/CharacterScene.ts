@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { textureKeys } from '../config/art';
 import { characterCards } from '../config/character';
+import { MILESTONES } from '../config/milestones';
 import { TEST_MODE } from '../config/testMode';
 import { shieldCap } from '../logic/health';
 import { keyLabel } from '../logic/keybinds';
@@ -12,7 +13,7 @@ import { browserStore } from './storage';
 import { addBackdrop } from './ui/Backdrop';
 import { MenuList } from './ui/MenuList';
 import { drawPanel } from './ui/Panel';
-import { COLOR, textStyle } from './ui/theme';
+import { COLOR, FILL, textStyle } from './ui/theme';
 
 const MAGE_PANEL = { x: 70, y: 124, w: 270, h: 498 };
 const CARD = { x: 360, y: 124, w: 850, h: 158, gap: 12 };
@@ -38,13 +39,26 @@ export class CharacterScene extends Phaser.Scene {
     const { x, y, w, h } = MAGE_PANEL;
     const mx = x + w / 2;
     drawPanel(g, x, y, w, h);
-    this.add.circle(mx, y + 150, 90, 0xff7a1a, 0.1).setBlendMode(Phaser.BlendModes.ADD);
-    playArt(this.add.sprite(mx, y + 150, textureKeys.player).setScale(3), 'idle');
-    this.add.text(mx, y + 280, 'Fire Mage', textStyle(28, COLOR.text)).setOrigin(0.5);
-    this.add.text(mx, y + 318, `Level ${levelInfo(save.totalXp).level}`, textStyle(22, COLOR.gold)).setOrigin(0.5);
+    const level = levelInfo(save.totalXp).level;
+    this.add.circle(mx, y + 82, 66, 0xff7a1a, 0.1).setBlendMode(Phaser.BlendModes.ADD);
+    playArt(this.add.sprite(mx, y + 82, textureKeys.player).setScale(2), 'idle');
+    this.add.text(mx, y + 162, 'Fire Mage', textStyle(26, COLOR.text)).setOrigin(0.5);
+    this.add.text(mx, y + 192, `Level ${level}`, textStyle(20, COLOR.gold)).setOrigin(0.5);
     const cap = shieldCap({ hp: effects.maxHp, maxHp: effects.maxHp, shield: 0 });
-    this.add.text(mx, y + 380, `${effects.maxHp} max HP`, textStyle(22, COLOR.good)).setOrigin(0.5);
-    this.add.text(mx, y + 414, `${cap} max shield`, textStyle(22, COLOR.shield)).setOrigin(0.5);
+    this.add.text(mx, y + 224, `${effects.maxHp} max HP`, textStyle(20, COLOR.good)).setOrigin(0.5);
+    this.add.text(mx, y + 250, `${cap} max shield`, textStyle(20, COLOR.shield)).setOrigin(0.5);
+
+    // Milestones: dim until their level (test mode has them all).
+    g.fillStyle(FILL.panelEdge, 0.7).fillRect(x + 20, y + 272, w - 40, 2);
+    this.add.text(mx, y + 292, 'Milestones', textStyle(20, COLOR.accent)).setOrigin(0.5);
+    MILESTONES.forEach((m, i) => {
+      const top = y + 310 + i * 60;
+      const has = TEST_MODE || level >= m.level;
+      const key = m.icon === 'shield-potion' ? `  [${keyLabel(save.keys.shieldPotion)}]` : '';
+      this.add.image(x + 38, top + 26, textureKeys.icon(m.icon)).setScale(0.75).setAlpha(has ? 1 : 0.35);
+      this.add.text(x + 64, top + 2, has ? `${m.name}${key}` : `${m.name} · level ${m.level}`, textStyle(16, has ? COLOR.gold : COLOR.dim));
+      this.add.text(x + 64, top + 22, m.description, textStyle(14, has ? COLOR.text : COLOR.dim, { wordWrap: { width: w - 80 }, lineSpacing: -2 }));
+    });
 
     characterCards(effects).forEach((card, i) => {
       const top = CARD.y + i * (CARD.h + CARD.gap);
