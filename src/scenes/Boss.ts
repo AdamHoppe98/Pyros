@@ -3,7 +3,9 @@ import type { BossDef } from '../config/maps';
 import { TUNING } from '../config/tuning';
 import { behaviourAt, createBrain, isEnraged, isOrbLocked, rushed, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
+import { advanceStride, chargePose, movePose, REST_POSE, windupPose, withHit, withTremble, type Pose } from '../logic/motion';
 import { centerCircle, playArt } from './body';
+import { drawPosed, type Posed } from './motion';
 
 export type { BossDef };
 
@@ -14,7 +16,7 @@ const CHARGE_FILL_COLOR = 0xff5a00;
 const NO_CHARGE = { speed: 0, durationSeconds: 0 };
 
 /** A pooled boss. Its behaviour comes from the pure boss brain in src/logic. */
-export class Boss extends Phaser.Physics.Arcade.Sprite {
+export class Boss extends Phaser.Physics.Arcade.Sprite implements Posed {
   def!: BossDef;
   hp = 0;
   /** Starting HP: the boss's base HP times the map's and the difficulty's HP multipliers. */
@@ -22,6 +24,15 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   private brain: BrainState = createBrain();
   /** This charge has hit the player already: each one hits at most once. */
   chargeHasHit = false;
+  /** When it last took damage (scene time, ms), for the hit squash. */
+  hitAt = -Infinity;
+  pose: Pose = REST_POSE;
+  private stride = 0;
+
+  constructor(scene: Phaser.Scene, x: number, y: number, texture: string, frame?: string | number) {
+    super(scene, x, y, texture, frame);
+    drawPosed(this);
+  }
 
   spawn(x: number, y: number, def: BossDef, textureKey: string, hpMultiplier: number): void {
     this.setTexture(textureKey);
@@ -30,6 +41,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.maxHp = Math.round(def.hp * hpMultiplier);
     this.hp = this.maxHp;
     this.brain = createBrain();
+    this.hitAt = -Infinity;
+    this.stride = 0;
     centerCircle(this, def.radius);
     this.setCollideWorldBounds(true).setDepth(9);
     playArt(this, 'idle');
@@ -46,6 +59,31 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.brain = out.brain;
     this.setVelocity(out.velocity.x, out.velocity.y);
     return out.fire;
+  }
+
+  /**
+   * Walks, crouches before a charge and stretches into it. Other attacks get no tell on the boss
+   * (SPEC.md §4.3), so their windup looks like standing.
+   */
+  preUpdate(time: number, delta: number): void {
+    super.preUpdate(time, delta);
+    if (!this.def) return;
+    const M = TUNING.motion;
+    const now = this.scene.time.now / 1000;
+    const { phase, attack, phaseTime, aimAngle } = this.brain;
+    let pose: Pose;
+    if (phase === 'charge') {
+      pose = chargePose(aimAngle, M.chargeStretch, M.chargeLeanRad);
+    } else if (phase === 'windup' && attack === 'charge') {
+      const progress = phaseTime / this.attackRules().windupSeconds;
+      pose = withTremble(windupPose(progress, M.windupCrouch), progress, now, M.windupTremble);
+    } else {
+      const v = this.body?.velocity;
+      const speedFraction = v && this.def.speed > 0 ? Math.hypot(v.x, v.y) / this.def.speed : 0;
+      this.stride = advanceStride(this.stride, delta / 1000, speedFraction, M.boss);
+      pose = movePose(this.stride, now, speedFraction, M.boss);
+    }
+    this.pose = withHit(pose, now - this.hitAt / 1000, { squash: M.hit.squash / 2, seconds: M.hit.seconds });
   }
 
   /** Warnings while the boss winds up. Only the charge has one (SPEC.md §4.3). */

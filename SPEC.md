@@ -742,6 +742,15 @@ How to get *good* assets (no quick fixes):
   the naming and size table.
 - **Animation:** the mage has idle and walk and faces the way he moves. Monsters have a walk
   cycle. Bosses have idle and glow during their windup. Projectiles flicker.
+- **Procedural motion (user, 2026-12-24):** so monsters and bosses don't feel static without new
+  frames, the game moves the drawing on top of the art (`src/logic/motion.ts`, numbers in
+  `TUNING.motion`): each step hops, squashes as it lands, stretches at the top and rocks side to
+  side; standing still, they breathe. Each monster type has its own gait (ghouls shamble, imps
+  skitter, brutes stomp, bloaters wobble, shards tumble, bomblings bounce), and members of a pack
+  are out of step. A hit squashes them for a moment, a lit Bombling shakes and swells. Bosses walk
+  heavily, **crouch and shake before a charge** and stretch into it. Other attacks still get no tell
+  on the boss (§4.3). The pose is only applied while drawing, so **hitboxes never move or change
+  size**. It works the same on real art files.
 - **The mage is shown at 48 × 48** (art 16×16 at 3×, or more detailed art scaled to fit), bigger than
   his 32 px hitbox, so the hero reads well (user, 2026-12-15).
 - **The mage glows:** a soft warm light around him, so he's easy to find in a crowd of monsters

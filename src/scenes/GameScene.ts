@@ -819,6 +819,7 @@ export class GameScene extends Phaser.Scene {
       this.events.emit(GameEvent.MonsterKilled, monster.x, monster.y);
       return;
     }
+    monster.hitAt = this.time.now;
     this.flash(monster, 0xffffff, 60);
     this.events.emit(GameEvent.MonsterHit);
   }
@@ -919,6 +920,7 @@ export class GameScene extends Phaser.Scene {
     if (!boss.active) return;
     const before = boss.hp / boss.maxHp;
     boss.hp -= amount;
+    boss.hitAt = this.time.now;
     const after = boss.hp / boss.maxHp;
 
     for (const _ of crossedThresholds(before, after, boss.def.summonAtHpFractions)) this.summonAround(boss);

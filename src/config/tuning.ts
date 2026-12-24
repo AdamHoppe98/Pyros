@@ -270,4 +270,41 @@ export const TUNING = {
     xpCurveExponent: 1.6,
     xpKeptOnLoss: 0.5,
   },
+  /**
+   * Procedural motion over the art (src/logic/motion.ts): how each monster walks. Only the drawing
+   * moves; hitboxes stay put. hopPx is screen px, rockRad radians, squash/breathe 0–1.
+   */
+  motion: {
+    styles: {
+      /** Shambles: slow heavy steps, big waddle. */
+      ghoul: { stridesPerSecond: 3, hopPx: 2, squash: 0.08, rockRad: 0.16, breathe: 0.04, breatheHz: 0.8 },
+      /** Skitters in quick little hops. */
+      imp: { stridesPerSecond: 9, hopPx: 4, squash: 0.14, rockRad: 0.08, breathe: 0.05, breatheHz: 2 },
+      /** Stomps: few steps, a hard squash on every landing. */
+      brute: { stridesPerSecond: 2.2, hopPx: 3, squash: 0.12, rockRad: 0.07, breathe: 0.035, breatheHz: 0.6 },
+      /** Sways like a plant on a stalk. */
+      spitter: { stridesPerSecond: 2.4, hopPx: 1, squash: 0.06, rockRad: 0.14, breathe: 0.06, breatheHz: 0.9 },
+      /** Wobbles like a water balloon. */
+      bloater: { stridesPerSecond: 2, hopPx: 1, squash: 0.16, rockRad: 0.05, breathe: 0.08, breatheHz: 0.7 },
+      /** Stiff ice: small hops, hardly bends. */
+      shardling: { stridesPerSecond: 2.6, hopPx: 2, squash: 0.03, rockRad: 0.1, breathe: 0.02, breatheHz: 0.5 },
+      /** Tumbles. */
+      shard: { stridesPerSecond: 6, hopPx: 2, squash: 0.05, rockRad: 0, breathe: 0.02, breatheHz: 1, spinRadPerSecond: 9 },
+      /** Bounces like a ball. */
+      bombling: { stridesPerSecond: 7, hopPx: 5, squash: 0.2, rockRad: 0.05, breathe: 0.05, breatheHz: 1.5 },
+    },
+    /** Every boss: slow, weighty steps. */
+    boss: { stridesPerSecond: 2.4, hopPx: 3, squash: 0.07, rockRad: 0.06, breathe: 0.04, breatheHz: 0.5 },
+    /** Squash on taking a hit (bosses use half). */
+    hit: { squash: 0.22, seconds: 0.12 },
+    /** A boss winding up crouches by this much and shakes. */
+    windupCrouch: 0.12,
+    windupTremble: { px: 2, hz: 22 },
+    /** A charging boss stretches along its path and leans in. */
+    chargeStretch: 0.18,
+    chargeLeanRad: 0.18,
+    /** A lit Bombling shakes and swells before it blows. */
+    fuseTremble: { px: 2, hz: 30 },
+    fuseSwell: 0.15,
+  },
 } as const;
