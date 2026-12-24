@@ -293,8 +293,22 @@ export const TUNING = {
       /** Bounces like a ball. */
       bombling: { stridesPerSecond: 7, hopPx: 5, squash: 0.2, rockRad: 0.05, breathe: 0.05, breatheHz: 1.5 },
     },
-    /** Every boss: slow, weighty steps. */
-    boss: { stridesPerSecond: 2.4, hopPx: 3, squash: 0.07, rockRad: 0.06, breathe: 0.04, breatheHz: 0.5 },
+    /**
+     * Base walks for bosses. Each boss picks one in src/config/maps.ts (`gait`) and tweaks it,
+     * so every boss moves its own way. Floaters bob `hopPx` at `breatheHz` instead of stepping.
+     */
+    bossGaits: {
+      /** Few heavy steps, a hard squash on each. */
+      stomp: { stridesPerSecond: 1.8, hopPx: 4, squash: 0.14, rockRad: 0.04, breathe: 0.03, breatheHz: 0.4 },
+      /** Upright and stately, a swagger from side to side. */
+      march: { stridesPerSecond: 2, hopPx: 2, squash: 0.06, rockRad: 0.09, breathe: 0.03, breatheHz: 0.4 },
+      /** Low and quick, hardly lifts off the ground. */
+      prowl: { stridesPerSecond: 4, hopPx: 1, squash: 0.05, rockRad: 0.04, breathe: 0.03, breatheHz: 1 },
+      /** Heavy body rolling side to side. */
+      waddle: { stridesPerSecond: 2, hopPx: 1, squash: 0.14, rockRad: 0.14, breathe: 0.07, breatheHz: 0.6 },
+      /** Hovers. */
+      float: { stridesPerSecond: 1.5, hopPx: 5, squash: 0, rockRad: 0.06, breathe: 0.04, breatheHz: 0.5, float: true },
+    },
     /** Squash on taking a hit (bosses use half). */
     hit: { squash: 0.22, seconds: 0.12 },
     /** A boss winding up crouches by this much and shakes. */

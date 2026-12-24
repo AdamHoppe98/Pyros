@@ -19,6 +19,10 @@ kit below, so it should take one pass: design → spec → data → art prompt �
   - `main` colour (shades are made from it), optional `accent` (trim, claws, crown, orbs; default
     gold) and `glow` (eyes, magic; default yellow).
   - `extras`: any of `BOSS_EXTRAS` (`flameCrown`, `eggSacs`, `iceCrown`, `voidCrown`), drawn over the model.
+- `gait`: how it walks (SPEC §11). Pick a base from `TUNING.motion.bossGaits` (`stomp`, `march`,
+  `prowl`, `waddle`, `float`) and tweak it so no two bosses move alike (`maps.test.ts` checks):
+  `gait: { ...GAIT.float, hopPx: 8, breatheHz: 0.8 }`. Match the character: heavy bosses stomp,
+  casters float, hunters prowl.
 - Behaviour: `preferredRange` (0 = walks right up), `attackEverySeconds`, `attacks` (used in order,
   then repeated).
 - Attacks (`AttackKind`): `charge` (needs `charge: { speed, durationSeconds }`; every charge

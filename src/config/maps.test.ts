@@ -71,3 +71,11 @@ describe('maps', () => {
     expect(MAPS[2]!.bosses.some((b) => b.attacks.includes('zones'))).toBe(true);
   });
 });
+
+describe('boss gaits', () => {
+  it('gives every boss its own walk (SPEC.md §11)', () => {
+    const bosses = MAPS.flatMap((m) => m.bosses);
+    const gaits = new Set(bosses.map((b) => JSON.stringify(b.gait)));
+    expect(gaits.size).toBe(bosses.length);
+  });
+});

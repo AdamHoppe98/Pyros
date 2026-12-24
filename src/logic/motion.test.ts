@@ -55,6 +55,27 @@ describe('movePose', () => {
   });
 });
 
+describe('movePose for floaters', () => {
+  const floater: MotionStyle = { stridesPerSecond: 2, hopPx: 6, squash: 0.3, rockRad: 0.1, breathe: 0.05, breatheHz: 1 };
+  const f = { ...floater, float: true };
+
+  it('bobs between the ground and hopPx, also while standing still', () => {
+    expect(movePose(0, 0.25, 0, f).dy).toBeCloseTo(-6);
+    expect(movePose(0, 0.75, 0, f).dy).toBeCloseTo(0);
+    expect(movePose(0, 0.75, 1, f).dy).toBeCloseTo(0);
+  });
+
+  it('never squashes on landing, whatever its squash', () => {
+    expect(movePose(0, 0, 1, f).scaleY).toBeCloseTo(1);
+    expect(movePose(0, 0, 1, floater).scaleY).toBeLessThan(1);
+  });
+
+  it('sways only while moving', () => {
+    expect(movePose(0.5, 0, 1, f).angle).toBeCloseTo(0.1);
+    expect(movePose(0.5, 0, 0, f).angle).toBeCloseTo(0);
+  });
+});
+
 describe('withHit', () => {
   const hit = { squash: 0.2, seconds: 0.1 };
 

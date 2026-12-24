@@ -26,6 +26,11 @@ export interface MotionStyle {
   breatheHz: number;
   /** Tumbles while it moves (shards). */
   spinRadPerSecond?: number;
+  /**
+   * Hovers instead of stepping: it bobs `hopPx` up and down at `breatheHz` all the time, never
+   * lands (no squash), and sways by `rockRad` as it moves.
+   */
+  float?: boolean;
 }
 
 export const REST_POSE: Pose = { dx: 0, dy: 0, scaleX: 1, scaleY: 1, angle: 0 };
@@ -43,6 +48,7 @@ export function advanceStride(stride: number, dt: number, speedFraction: number,
  */
 export function movePose(stride: number, timeSeconds: number, speedFraction: number, style: MotionStyle): Pose {
   const k = clamp01(speedFraction);
+  if (style.float) return floatPose(stride, timeSeconds, k, style);
   const wave = Math.sin(Math.PI * stride);
   const lift = Math.abs(wave);
   const land = (1 - lift) ** 2;
@@ -57,6 +63,19 @@ export function movePose(stride: number, timeSeconds: number, speedFraction: num
     scaleX: 1 / scaleY,
     scaleY,
     angle: style.rockRad * k * wave + spin,
+  };
+}
+
+/** Hovering: a steady bob, stretched a little at the top, swaying while it moves. */
+function floatPose(stride: number, timeSeconds: number, k: number, style: MotionStyle): Pose {
+  const bob = Math.sin(2 * Math.PI * style.breatheHz * timeSeconds);
+  const scaleY = 1 + style.breathe * bob;
+  return {
+    dx: 0,
+    dy: -style.hopPx * (0.5 + 0.5 * bob),
+    scaleX: 1 / scaleY,
+    scaleY,
+    angle: style.rockRad * k * Math.sin(Math.PI * stride),
   };
 }
 

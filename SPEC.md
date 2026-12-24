@@ -747,8 +747,11 @@ How to get *good* assets (no quick fixes):
   `TUNING.motion`): each step hops, squashes as it lands, stretches at the top and rocks side to
   side; standing still, they breathe. Each monster type has its own gait (ghouls shamble, imps
   skitter, brutes stomp, bloaters wobble, shards tumble, bomblings bounce), and members of a pack
-  are out of step. A hit squashes them for a moment, a lit Bombling shakes and swells. Bosses walk
-  heavily, **crouch and shake before a charge** and stretch into it. Other attacks still get no tell
+  are out of step. A hit squashes them for a moment, a lit Bombling shakes and swells. **Every boss
+  has its own gait (user, 2026-12-24):** it picks a base walk from a kit (`TUNING.motion.bossGaits`:
+  stomp, march, prowl, waddle, float) and tweaks it in its `BossDef` (`gait`). Casters and the Void
+  King float (a steady bob, no steps), the Juggernaut has the heaviest stomp, the hunters prowl, the
+  Brood Mother waddles. Bosses **crouch and shake before a charge** and stretch into it. Other attacks still get no tell
   on the boss (§4.3). The pose is only applied while drawing, so **hitboxes never move or change
   size**. It works the same on real art files.
 - **The mage is shown at 48 × 48** (art 16×16 at 3×, or more detailed art scaled to fit), bigger than

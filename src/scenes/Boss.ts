@@ -80,8 +80,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite implements Posed {
     } else {
       const v = this.body?.velocity;
       const speedFraction = v && this.def.speed > 0 ? Math.hypot(v.x, v.y) / this.def.speed : 0;
-      this.stride = advanceStride(this.stride, delta / 1000, speedFraction, M.boss);
-      pose = movePose(this.stride, now, speedFraction, M.boss);
+      this.stride = advanceStride(this.stride, delta / 1000, speedFraction, this.def.gait);
+      pose = movePose(this.stride, now, speedFraction, this.def.gait);
     }
     this.pose = withHit(pose, now - this.hitAt / 1000, { squash: M.hit.squash / 2, seconds: M.hit.seconds });
   }
