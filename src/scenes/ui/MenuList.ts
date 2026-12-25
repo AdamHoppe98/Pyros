@@ -40,9 +40,13 @@ export class MenuList {
     items.forEach((item, i) => {
       const y = opts.y + i * spacing;
       const text = scene.add.text(opts.x, y, '', textStyle(fontSize, COLOR.dim)).setOrigin(0.5).setDepth(depth + 1);
-      text.setInteractive({ useHandCursor: true });
-      text.on('pointerover', () => this.select(i));
-      text.on('pointerdown', () => this.activate(i));
+      // The whole row takes the mouse, not only the text. It sits below the ◀ ▶ arrows, which keep their own clicks.
+      const hit = scene.add
+        .zone(opts.x, y, this.width, Math.min(this.rowHeight, spacing))
+        .setDepth(depth)
+        .setInteractive({ useHandCursor: true });
+      hit.on('pointerover', () => this.select(i));
+      hit.on('pointerdown', () => this.activate(i));
       const row: (typeof this.rows)[number] = { text };
 
       if (item.onAdjust) {
