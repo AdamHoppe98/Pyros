@@ -41,7 +41,7 @@ Map decorations are in `MAP_DECORATIONS` in `src/art/sprites.ts`; a new map need
 
 ## Design rules (don't break these)
 
-- Every attack is **telegraphed and dodgeable**. The dash always dodges. Charges always kill, so they need a readable lane.
+- Every attack is **telegraphed and dodgeable**. The dash gives no immunity (it only moves you 135 px), so there must be a safe spot to reach. Charges always kill, so they need a readable lane.
 - Orb Tide gaps stay at least three player widths (`tuning.test.ts` checks it), and so do Shatter Lines gaps and Pylon Grid squares.
 - Bosses on later maps are tougher through the map multipliers first; keep base HP near the
   neighbours in the same slot (boss 1 / 2 / 3) on other maps.

@@ -82,8 +82,9 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
 - **Touch attacks have a cooldown per enemy (user, 2026-12-20):** each monster and boss can
   attack you by touch at most once every **0.5 s**. The cooldown belongs to that enemy alone:
   two monsters touching you both hit, and a projectile, Eruption circle or Shatter Line hits
-  even right after a touch. There is **no shared invulnerability** after taking a hit. Only the
-  dash makes you untouchable. A boss's charge ignores the touch cooldown,
+  even right after a touch. There is **no shared invulnerability** after taking a hit. **The dash
+  doesn't protect you** (user, 2026-12-25; until then nothing could hurt you while dashing): it only moves you,
+  and everything on the way can hit you. Only Fire Ward makes you untouchable. A boss's charge ignores the touch cooldown,
   but **each charge hits only once** (user, 2026-12-23; before, it hit again on every frame it touched you).
 - While you move, 30% of spawns land just off-screen **ahead of you** (within ±40° of your
   direction), so running away leads into new monsters. The rest spawn anywhere off-screen.
@@ -120,7 +121,7 @@ Boss HP, the 3:00 per kill and run XP are retuned from playtests of the new rhyt
     still stands still for its windup, and the projectiles are slow enough to dodge on sight.
 - **[PROPOSAL]** for the first three:
   - **Every boss charge kills (user, 2026-12-23):** **999 damage**, more than any HP and shield you can have,
-    whichever boss it is. Dash through it or get out of the lane; Fire Ward works too. (Until then only the
+    whichever boss it is. Get out of the lane, on foot or with a dash; dashing through the boss kills you. Fire Ward works too. (Until then only the
     Charger's and the Juggernaut's were lethal, the rest dealt 30–50.)
   - **Boss 1, the Charger:** big brute that winds up and charges in a straight line, fast.
   - **Boss 2, the Caster:** keeps its distance and throws volleys and spreads of projectiles.
@@ -255,7 +256,7 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
   short sparks (60 px [P]) north, south, east and west, faster in the last 2 s [P]. Then beams join every
   pylon to its neighbours for one flash: **standing between two pylons kills you**, whatever your HP
   or shield. The squares between the beams (about 225 px of open ground) are safe.
-  - A well-timed dash or Fire Ward saves you. Beams don't hurt monsters or the boss [P]. Pylons
+  - Only being in a square or Fire Ward saves you; a dash helps only if it ends off the beams. Beams don't hurt monsters or the boss [P]. Pylons
     aren't solid and can't be shot [P].
   - **The boss rushes during the 5 s** (user, 2026-12-23): it goes on with its attack cycle but pauses only
     0.4 s between attacks and recovers in 0.3 s [P], which gives 3 attacks before the beams fire. After
@@ -267,7 +268,7 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
   between them are about 106 px (more than three times your width, like the Orb Tide's gaps).
   They're drawn like Eruption circles: a faint red band with a red edge, and an orange core that
   widens from the middle line to the edges over **1.2 s**. Then they burst into ice spikes and hit
-  you for **50** (25 until 2026-12-18) if any part of you is on a line. Step into a gap, or dash. Bosses can change the
+  you for **50** (25 until 2026-12-18) if any part of you is on a line. Step or dash into a gap. Bosses can change the
   count, gap, width, length, timing and damage.
 - **Enrage** (new kit piece, 2026-12-17) [P]: a boss can have `enrage: { belowHpFraction,
   attackEverySeconds }`. Once its HP drops below that share it attacks more often for the rest of
@@ -280,7 +281,7 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
   (where a straight dash back lands you), and the rest scattered within about 260 px. Standing
   still, "ahead" is the way you last faced. Safe ground is to the side, so you have to think
   about movement and the dash (requested 2026-12-15). Each circle has a small orange circle in the middle that grows to the edge (1.2 s); then
-  it detonates and hits you for **40** (20 until 2026-12-18) if you're in it. Dashing still dodges. Default 5 circles of
+  it detonates and hits you for **40** (20 until 2026-12-18) if you're in it. Default 5 circles of
   70 px; bosses can change count, size, timing and damage. Map 2's second and last boss have it,
   and on map 3 the Sorcerer and the Pyre King (the Juggernaut stays charge-only).
 - **Boss hits punish (user, 2026-12-18):** "these should all feel punishing to be hit by." Volley and
@@ -295,8 +296,8 @@ the Void Orb, boss 2 adds the Pylon Grid, boss 3 puts it all together.
   size, projectile speed) and choose which monster they summon.
 - **Orb Tide** (new attack, requested 2026-12-16): a wall of slow fire orbs sweeps across the
   map from one side, picked at random (north, south, east or west). The wall spans the **whole
-  map**, so you can't run around it; you have to **squeeze through a gap** between orbs, or dash
-  through it (the dash makes you untouchable). Values [P], all overridable per boss:
+  map**, so you can't run around it; you have to **squeeze through a gap** between orbs
+  (dashing into an orb hurts). Values [P], all overridable per boss:
   - **Warning:** for **1.2 s** before the orbs appear, the screen edge on that side glows red with
     arrows pointing the way the tide will move. The boss stands still for its windup as usual.
   - The orbs enter just off-screen on that side and travel straight across at **150 px/s** until
@@ -341,7 +342,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
 - **Auto-attack:** fireball on a fixed interval, aimed at the boss while it's in range, otherwise at the nearest monster. Fireballs aimed at the boss fly through monsters, so they always reach it.
 - **Abilities:** fire on hotkeys and have cooldowns. They're unlocked through the talent tree's 1-cost nodes.
   - You start with two abilities:
-    - **Flame Dash (Space):** a short dash in the direction you're moving. You can't be hit while dashing. Boss dodging is a core mechanic from the first run.
+    - **Flame Dash (Space):** a short dash in the direction you're moving. It moves you about 135 px in 0.15 s and gives **no immunity** (removed by the user, 2026-12-25). Boss dodging is a core mechanic from the first run.
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball (550 px range). It exists so a level-1 player can clear a path and win a run.
   - You also start with **Cauterize**, which is always on: a kill heals 1 HP, a boss kill 50 HP
     (user, 2026-12-23; was a talent, but too strong to go without).
@@ -463,7 +464,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count, nor does touch you dash through |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count; touch during a dash does |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |

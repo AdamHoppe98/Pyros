@@ -146,23 +146,24 @@ export class HowToPlayScene extends Phaser.Scene {
     fight();
   }
 
-  /** He walks, then dashes straight through a pack of ghouls. */
+  /** A pack of ghouls closes in behind him, then he dashes away from it. */
   private demoMove(): void {
     const mage = this.sprite(textureKeys.player, STAGE.x + 60, MID.y, 'walk', 1.3).setDepth(2);
-    for (const dy of [-46, 0, 46]) this.sprite(textureKeys.monster('ghoul'), MID.x + 30, MID.y + dy, 'walk', 1.3).setFlipX(true);
+    const ghouls = [-46, 0, 46].map((dy) => this.sprite(textureKeys.monster('ghoul'), STAGE.x + 20, MID.y + dy, 'walk', 1.3));
     const loop = () => {
-      mage.setPosition(STAGE.x + 60, MID.y).setAlpha(1);
+      mage.setPosition(STAGE.x + 100, MID.y);
       playArt(mage, 'walk');
+      for (const g of ghouls) g.setX(STAGE.x + 20);
+      this.tweens.add({ targets: ghouls, x: MID.x - 90, duration: 1300 });
       this.tweens.add({
-        targets: mage, x: MID.x - 50, duration: 1300,
+        targets: mage, x: MID.x - 40, duration: 1300,
         onComplete: () => {
           playArt(mage, 'dash', true);
           const ghost = this.add.image(mage.x, mage.y, textureKeys.player).setScale(1.3).setTint(0xff3b00).setAlpha(0.6);
           this.tweens.add({ targets: ghost, alpha: 0, scale: 1.8, duration: 350, onComplete: () => ghost.destroy() });
           this.tweens.add({
-            targets: mage, x: MID.x + 120, alpha: { from: 0.5, to: 0.5 }, duration: 200,
+            targets: mage, x: MID.x + 130, duration: 200,
             onComplete: () => {
-              mage.setAlpha(1);
               playArt(mage, 'idle');
               this.time.delayedCall(1100, loop);
             },

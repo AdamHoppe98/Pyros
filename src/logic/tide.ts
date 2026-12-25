@@ -1,7 +1,7 @@
 import type { Rect } from './geometry';
 
 // Orb Tide (SPEC.md §4.6): rows of slow orbs sweep across the whole map from one side.
-// The wall spans the map edge to edge, so the player has to squeeze through a gap or dash.
+// The wall spans the map edge to edge, so the player has to squeeze through a gap.
 
 export type Side = 'north' | 'east' | 'south' | 'west';
 

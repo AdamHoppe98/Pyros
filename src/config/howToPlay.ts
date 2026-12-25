@@ -32,7 +32,7 @@ export function howToPlayPages(keys: KeyBindings): HowToPage[] {
       lines: [
         `Walk with ${moveKeysLabel(keys)} or the arrow keys. Keep moving: monsters come from every side.`,
         `${keyLabel(keys.dash)} is your Flame Dash, a quick burst the way you're moving.`,
-        'Nothing can hurt you during the dash, so you can go straight through danger.',
+        'You can still be hit during the dash, so use it to get out of danger, not through it.',
       ],
     },
     {

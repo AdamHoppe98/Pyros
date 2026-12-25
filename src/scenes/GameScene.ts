@@ -284,7 +284,7 @@ export class GameScene extends Phaser.Scene {
       const boss = b as Boss;
       this.burn(boss);
       if (!boss.isCharging()) this.touchAttack(boss, boss.def.contactDamage);
-      // A charge lands even right after this boss touched you, but only once. Dashing still dodges it.
+      // A charge lands even right after this boss touched you, but only once.
       else if (!boss.chargeHasHit) boss.chargeHasHit = this.touchAttack(boss, TUNING.bossAttacks.chargeDamage, { ignoreCooldown: true });
     });
     this.physics.add.overlap(this.player, this.enemyShots, (_p, s) => this.onBossShotHit(s as Projectile));
@@ -370,7 +370,6 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    this.player.setAlpha(1);
     this.player.setVelocity(input.x * TUNING.player.speed, input.y * TUNING.player.speed);
     // Walk or idle, facing the way he moves (the art faces right), unless a cast or dash is playing.
     if (now < this.actionUntil) return;
@@ -392,7 +391,7 @@ export class GameScene extends Phaser.Scene {
     this.queuedPress = null; // and it drops a waiting spell press
     this.dash = spent;
     this.dashUntil = now + durationSeconds * 1000;
-    this.player.setVelocity(this.facing.x * speed, this.facing.y * speed).setAlpha(0.5);
+    this.player.setVelocity(this.facing.x * speed, this.facing.y * speed);
     this.leaveAfterimage();
     // Lean then stretch out: the animation plays as the dash moves, with no delay before it.
     if (this.facing.x !== 0) this.player.setFlipX(this.facing.x < 0);
@@ -432,11 +431,6 @@ export class GameScene extends Phaser.Scene {
     return this.talents.fireWard && this.cast !== null;
   }
 
-  /** Dashing, or warded by Fire Ward: no damage of any kind lands. */
-  private isUntouchable(now: number): boolean {
-    return this.isDashing(now) || this.isWarded();
-  }
-
   private leaveAfterimage(): void {
     const ghost = this.add.image(this.player.x, this.player.y, Tex.Player).setDepth(9).setAlpha(0.6).setTint(0xff3b00);
     this.tweens.add({ targets: ghost, alpha: 0, scale: 1.4, duration: 300, onComplete: () => ghost.destroy() });
@@ -449,7 +443,7 @@ export class GameScene extends Phaser.Scene {
    */
   private touchAttack(enemy: Monster | Boss, amount: number, opts: { ignoreCooldown?: boolean } = {}): boolean {
     const now = this.time.now;
-    if (this.ended || this.isUntouchable(now)) return false;
+    if (this.ended || this.isWarded()) return false;
     const last = this.touchedAt.get(enemy) ?? -Infinity;
     const ready = isReady(now / 1000, last / 1000, TUNING.player.touchAttackCooldownSeconds);
     if (!opts.ignoreCooldown && !ready) return false;
@@ -460,10 +454,9 @@ export class GameScene extends Phaser.Scene {
     return true;
   }
 
-  /** Every hit lands unless you're dashing or warded (Fire Ward). There is no shared invulnerability window. */
+  /** Every hit lands, also during a dash, unless you're warded (Fire Ward). There is no shared invulnerability window. */
   private damagePlayer(amount: number): void {
-    const now = this.time.now;
-    if (this.ended || this.isUntouchable(now)) return;
+    if (this.ended || this.isWarded()) return;
     this.vitals = applyDamage(this.vitals, amount);
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);
@@ -475,7 +468,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onBossShotHit(shot: Projectile): void {
-    if (!shot.active || this.isDashing(this.time.now)) return; // dash through shots
+    if (!shot.active) return;
     shot.kill(); // Fire Ward absorbs the shot: it's gone, and damagePlayer deals nothing
     this.damagePlayer(shot.damage);
   }
@@ -551,7 +544,7 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * Danger circles: an inner circle grows to the edge, then the circle detonates and hurts
-   * you if you're in it (dashing still dodges). Used by Eruption and by bloater bursts.
+   * you if you're in it. Used by Eruption and by bloater bursts.
    */
   private updateZones(now: number): void {
     for (const z of this.zones) {
@@ -620,7 +613,7 @@ export class GameScene extends Phaser.Scene {
   /**
    * Shatter Lines (SPEC.md §4.6): drawn like Eruption circles, a faint red band with a red edge
    * and an orange core widening from the middle line; then they burst into ice and hit you if
-   * you're on one (dashing still dodges).
+   * you're on one.
    */
   private updateLines(now: number): void {
     const V = Phaser.Math.Vector2;
@@ -669,7 +662,7 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * Sparks reach out from every pylon until the beams fire: one flash that kills you if you stand
-   * between two pylons (dashing and Fire Ward still save you). Then the grid fades away.
+   * between two pylons (only Fire Ward saves you). Then the grid fades away.
    */
   private updatePylons(now: number): void {
     const grid = this.pylons;
