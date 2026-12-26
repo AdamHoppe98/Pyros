@@ -12,6 +12,12 @@ export interface MenuItem {
 }
 
 /**
+ * How far the ◀ ▶ arrows sit from the middle of the row, as a share of its width. Fixed, so they
+ * stay under the mouse while the text between them changes; outside the longest map name.
+ */
+const ARROW_OFFSET = 0.31;
+
+/**
  * A vertical keyboard-and-mouse menu: ↑/↓ or W/S to move, Enter/Space to pick, ←/→ or A/D
  * to adjust, hover and click with the mouse. The selected row gets a filled bar and a ▶.
  */
@@ -52,7 +58,7 @@ export class MenuList {
       if (item.onAdjust) {
         const arrow = (glyph: string, delta: -1 | 1) =>
           scene.add
-            .text(0, y, glyph, textStyle(fontSize - 4, COLOR.accent))
+            .text(opts.x + delta * this.width * ARROW_OFFSET, y, glyph, textStyle(fontSize - 4, COLOR.accent))
             .setOrigin(0.5)
             .setDepth(depth + 1)
             .setInteractive({ useHandCursor: true })
@@ -90,11 +96,8 @@ export class MenuList {
     this.rows.forEach((row, i) => {
       const active = i === this.selected;
       row.text.setText(this.items[i]!.label()).setColor(active ? COLOR.text : COLOR.dim);
-      if (row.left && row.right) {
-        const half = row.text.width / 2;
-        row.left.setX(row.text.x - half - 26).setAlpha(active ? 1 : 0.35);
-        row.right.setX(row.text.x + half + 26).setAlpha(active ? 1 : 0.35);
-      }
+      row.left?.setAlpha(active ? 1 : 0.35);
+      row.right?.setAlpha(active ? 1 : 0.35);
       row.tag?.setText(this.items[i]!.tag!()).setAlpha(active ? 1 : 0.6);
     });
 
