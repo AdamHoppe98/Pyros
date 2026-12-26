@@ -388,6 +388,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
 - **Fireball effects (decided 2026-12-15)**, for the auto-attack fireball and the Great Fireball:
   - **Launch:** fireballs start at his flaming hand (the side he faces), with a short fire flash.
   - **Flight:** an animated flame pointing the way it flies, with a trail of fire and embers.
+    Pyroblast's trail is as wide as its big orb (user, 2026-12-25).
   - **Impact:** an animated burst with sparks on every hit. The Great Fireball explodes big on
     its **first** hit, with a small screen shake, then keeps flying through with smaller bursts.
     (First tried at the end of its flight, but that's usually off-screen.)

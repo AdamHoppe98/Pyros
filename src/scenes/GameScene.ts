@@ -70,6 +70,11 @@ const PACK_SPREAD_PX = 40;
  * part of the art that sits on the grid point. They rise in, and the beams fade after the flash.
  */
 const PYLON_LOOK = { depth: 2, baseY: 0.6, riseSeconds: 0.35, beamFadeSeconds: 0.35, edge: 0x8a2be2, core: 0xf4e0ff, spark: 0xd08aff };
+/**
+ * Pyroblast's fire trail, as wide as its orb: ember size and life, and how many a frame,
+ * spread over the orb. Fainter than the small trail: this many big embers on top of each other burn out to white.
+ */
+const PYRO_TRAIL = { scale: 2.4 * TUNING.pyroblast.sizeMultiplier * 0.7, lifespanMs: 900, alpha: 0.4, perFrame: 2, spreadPx: 8 };
 /** Pause between the run ending and the results screen. */
 const END_DELAY_MS = 1500;
 
@@ -92,6 +97,7 @@ export class GameScene extends Phaser.Scene {
   /** Fire trails behind fireballs, and sparks on impacts (shared emitters, fed each frame). */
   private fireTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private greatTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private pyroTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Warm light around the mage, so he stays easy to find in a crowd. */
   private wardRing!: Phaser.GameObjects.Arc;
@@ -1471,20 +1477,21 @@ export class GameScene extends Phaser.Scene {
 
   private createFireEffects(): void {
     const fire = [0xfff0a0, 0xffc23d, 0xff8a1a, 0xd0381a];
-    const trail = (scale: number, lifespan: number) =>
+    const trail = (scale: number, lifespan: number, alpha = 0.9) =>
       this.add
         .particles(0, 0, textureKeys.ember, {
           emitting: false,
           lifespan: { min: lifespan * 0.6, max: lifespan },
           speed: { min: 5, max: 35 },
           scale: { start: scale, end: 0 },
-          alpha: { start: 0.9, end: 0 },
+          alpha: { start: alpha, end: 0 },
           tint: fire,
           blendMode: Phaser.BlendModes.ADD,
         })
         .setDepth(7);
     this.fireTrail = trail(1.2, 320);
     this.greatTrail = trail(2.4, 520);
+    this.pyroTrail = trail(PYRO_TRAIL.scale, PYRO_TRAIL.lifespanMs, PYRO_TRAIL.alpha);
     this.sparks = this.add
       .particles(0, 0, textureKeys.ember, {
         emitting: false,
@@ -1512,8 +1519,16 @@ export class GameScene extends Phaser.Scene {
     for (const f of this.fireballs.getChildren() as Projectile[]) if (f.active) this.fireTrail.emitParticleAt(f.x, f.y, 1);
     for (const g of this.greatFireballs.getChildren() as Projectile[]) {
       if (!g.active) continue;
-      this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
-      if (g.isPyroblast && this.talents.scorchedEarth) this.dropLava(g);
+      if (!g.isPyroblast) {
+        this.greatTrail.emitParticleAt(g.x + Phaser.Math.Between(-6, 6), g.y + Phaser.Math.Between(-6, 6), 3);
+        continue;
+      }
+      // Each ember on its own spot, or they'd clump at this size.
+      const spread = PYRO_TRAIL.spreadPx * TUNING.pyroblast.sizeMultiplier;
+      for (let i = 0; i < PYRO_TRAIL.perFrame; i++) {
+        this.pyroTrail.emitParticleAt(g.x + Phaser.Math.Between(-spread, spread), g.y + Phaser.Math.Between(-spread, spread), 1);
+      }
+      if (this.talents.scorchedEarth) this.dropLava(g);
     }
   }
 
