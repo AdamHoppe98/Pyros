@@ -460,6 +460,7 @@ during a fight.
 | `tide-orb` | 12 × 12 | 2 | A round orb of fire for the Orb Tide (a wall of them sweeps the map): dark red rim, red and orange body, pale yellow hot core. Frame 2: the core flares bigger. |
 | `void-orb` | 22 × 22 | 2 | A big round ball of void energy: pale violet rim, deep purple body, bright white core. Frame 2: the core turns dark, as if it's collapsing inward. |
 | `pylon` | 16 × 16 | 2 | A dark blue-grey stone obelisk standing on a wide base, with a glowing violet crystal in its tip and middle. Frame 2: the glow is brighter. |
+| `fire-totem` | 16 × 19 | 2 | A squat carved wooden idol with burning eyes and a glowing mouth, and a fire burning in the bowl on its head. Frame 2: the fire flickers. |
 | `explosion` | 16 × 16 | 4 | A fire explosion played once: 1) small white-hot flash, 2) round fireball, 3) ring of fire with an empty middle, 4) thin fading red ring. |
 | `chest` | 16 × 16 | 2 | A small wooden treasure chest with gold bands and a gold lock, front view. Frame 2: a gleam of light on the lock. |
 | `ember` | 2 × 2 | 1 | A single tiny pale-orange square (used for rising embers on the title screen). |
@@ -516,6 +517,8 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-scorched-earth` | Scorched Earth (the dash, Blast Wave and Pyroblast leave burning ground) | A row of small flames standing on a strip of cracked, glowing red ground. |
 | `icon-combustion` | Combustion (dying monsters may explode) | A white-hot burst in the middle with short orange rays shooting out in every direction. |
 | `icon-meteor-shower` | Meteor Shower (Meteor brings smaller ones) | The Meteor rock with a small badge of three tiny falling rocks. |
+| `icon-fire-totem` | Fire Totem (V), and the Fire Totem talent | A carved wooden idol's face with glowing eyes and mouth, fire burning on top of its head. |
+| `icon-backdraft` | Backdraft (Blast Wave sucks enemies in) | The Blast Wave ring with a small badge of gold arrows pointing to a white middle. |
 | `icon-fire-ward` | Fire Ward (no damage while casting Pyroblast) | The Pyroblast sun with a small gold shield badge. |
 | `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage), and the auto-attack on the Character screen | A tall single flame, white-hot at the bottom, with a gold plus badge. |
@@ -598,6 +601,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 | `boss-shot` | 2 | 7 × 7 | 14 × 14 |
 | `void-orb` | 2 | 22 × 22 | 44 × 44 |
 | `pylon` | 2 | 16 × 16 | 48 × 48 |
+| `fire-totem` | 2 | 16 × 19 | 48 × 57 |
 | `explosion` | 4 | 16 × 16 | scaled to the blast |
 | `chest` | 2 | 16 × 16 | 48 × 48 |
 | `logo` | 1 | about 31 × 9 | 248 × 72 (title screen ×1.5) |

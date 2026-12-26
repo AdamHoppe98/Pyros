@@ -47,6 +47,7 @@ export const textureKeys = {
   tideOrb: 'tide-orb',
   voidOrb: 'void-orb',
   pylon: 'pylon',
+  totem: 'fire-totem',
   explosion: 'explosion',
   castFlash: 'cast-flash',
   fireImpact: 'fire-impact',
@@ -95,6 +96,8 @@ export const ART: readonly ArtEntry[] = [
       once('castHold', [6], 4),
       once('dash', [9, 10], 14),
       // Starts with Meteor's raised hands. The burst (13) shows at 0.25 s, when the ring comes out (blastWaveReleaseSeconds).
+      // Fire Totem: a hand up, then planted on the ground.
+      once('totem', [14, 11, 11], 12),
       once('blast', [14, 15, 11, 12, 13], 16),
       // 0.5 s: as long as the global cooldown, and his flames are biggest just before the meteor lands (0.6 s).
       once('meteor', [14, 15, 16, 17, 18, 19], 12),
@@ -135,6 +138,7 @@ export const ART: readonly ArtEntry[] = [
   { key: textureKeys.tideOrb, pixel: { art: S.TIDE_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.voidOrb, pixel: { art: S.VOID_ORB, pixelSize: 2 }, anims: [loop('fx', [0, 1], 12)] },
   { key: textureKeys.pylon, pixel: { art: S.PYLON, pixelSize: 3 }, anims: [loop('fx', [0, 1], 4)] },
+  { key: textureKeys.totem, pixel: { art: S.TOTEM, pixelSize: 3 }, anims: [loop('fx', [0, 1], 8)] },
   { key: textureKeys.explosion, pixel: { art: S.EXPLOSION, pixelSize: 2 }, anims: [{ name: 'fx', frames: [0, 1, 2, 3], frameRate: 16, repeat: 0 }] },
   // Shown at 48 px (3×) so chests stand out (user, 2026-12-16).
   { key: textureKeys.chest, pixel: { art: S.CHEST, pixelSize: 3 }, anims: [loop('fx', [0, 0, 0, 1], 4)] },

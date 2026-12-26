@@ -25,6 +25,7 @@ import { levelInfo, xpKept } from '../logic/progression';
 import { loadSave, loadTestMap, loadTestTalents, writeSave, writeTestMap } from '../logic/save';
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, judgePress, pressExpired, startCast, stepCast, type Cast, type PressChecks } from '../logic/cast';
+import { pullVelocity } from '../logic/pull';
 import { densestSpot, findNearest, moreSpots, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -41,7 +42,7 @@ import { COLOR, textStyle } from './ui/theme';
 import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './textures';
 
 /** The spell keys; they share the global cooldown and the press buffer. */
-const SPELLS = ['greatFireball', 'pyroblast', 'blastWave', 'meteor'] as const;
+const SPELLS = ['greatFireball', 'pyroblast', 'blastWave', 'meteor', 'fireTotem'] as const;
 type Spell = (typeof SPELLS)[number];
 
 /** The arrow keys always move; every other key comes from the player's bindings (SPEC.md §8, Controls). */
@@ -138,6 +139,11 @@ export class GameScene extends Phaser.Scene {
   private flamePool!: Phaser.GameObjects.Group;
   private flames = new Map<string, { sprite: Phaser.GameObjects.Sprite; until: number }>();
   private lastMeteorAt = 0;
+  private lastFireTotemAt = 0;
+  /** The Fire Totem standing on the map (at most one); times in scene ms. */
+  private totem: { sprite: Phaser.GameObjects.Sprite; until: number; nextShotAt: number } | null = null;
+  /** Backdraft: where Blast Wave is sucking enemies to, until when (ms). */
+  private pull: { x: number; y: number; until: number } | null = null;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
@@ -197,6 +203,9 @@ export class GameScene extends Phaser.Scene {
     this.ground = [];
     this.groundBurnedAt = new WeakMap();
     this.lastMeteorAt = -Infinity;
+    this.lastFireTotemAt = -Infinity;
+    this.totem = null;
+    this.pull = null;
     this.facing = new Phaser.Math.Vector2(1, 0);
     this.kills = 0;
     this.runXp = 0;
@@ -333,6 +342,7 @@ export class GameScene extends Phaser.Scene {
     this.updateCast(time);
     this.chasePlayer();
     this.updateBoss(dt, time);
+    this.updateBackdraft(time);
     this.spitterShots(time);
     this.updateZones(time);
     this.updateLines(time);
@@ -342,6 +352,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnMonsters(dt);
     this.spawnTimedChest();
     this.autoFire(dt, time);
+    this.updateFireTotem(time);
     this.expireProjectiles(time);
     this.emitTrails();
     this.updateBlastWave(time);
@@ -1032,22 +1043,22 @@ export class GameScene extends Phaser.Scene {
     this.fireTimer = 0;
   }
 
-  /** A fireball from his hand, or a Ricochet bounce from where the last one killed. */
+  /** A fireball from his hand, the Fire Totem's flame, or (Ricochet) from where the last one killed. */
   private launchFireball(target: Phaser.Physics.Arcade.Sprite, now: number,
-    bounce?: { from: { x: number; y: number }; damage: number; bounces: number }): void {
+    other?: { from: { x: number; y: number }; damage?: number; bounces?: number }): void {
     const fireball = this.fireballs.get() as Projectile | null;
     if (!fireball) return;
     const stats = TUNING.fireball;
     // From his flaming hand, with a small flash.
-    const from = bounce?.from ?? this.handPoint();
+    const from = other?.from ?? this.handPoint();
     fireball.setTexture(Tex.Fireball).setDepth(8);
     fireball.launch(from, Math.atan2(target.y - from.y, target.x - from.x), now, {
       ...stats,
-      damage: bounce?.damage ?? stats.damage * this.talents.autoAttackDamageMult,
+      damage: other?.damage ?? stats.damage * this.talents.autoAttackDamageMult,
     });
     fireball.piercesMonsters = target === this.activeBoss();
-    fireball.bouncesLeft = bounce?.bounces ?? this.talents.ricochetBounces;
-    if (bounce) return;
+    fireball.bouncesLeft = other?.bounces ?? this.talents.ricochetBounces;
+    if (other) return;
     this.playOnce(Tex.CastFlash, from.x, from.y, 0.8);
     this.events.emit(GameEvent.FireballCast);
   }
@@ -1095,7 +1106,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * A spell key (Q, E, F, R) went down. Spells share a global cooldown so their animations never
+   * A spell key (Q, E, F, R, V) went down. Spells share a global cooldown so their animations never
    * overlap (the dash doesn't), and none goes out during a cast. A press that only has to wait for
    * the global cooldown, or for you to stand still (Pyroblast), waits a moment (SPEC.md §5).
    * A newer press replaces a waiting one.
@@ -1140,6 +1151,8 @@ export class GameScene extends Phaser.Scene {
         return { ...checks, usable: free && this.talents.blastWave && ready(this.lastBlastWaveAt, TUNING.blastWave.cooldownSeconds), hasTarget: true };
       case 'meteor':
         return { ...checks, usable: free && this.talents.meteor && ready(this.lastMeteorAt, TUNING.meteor.cooldownSeconds), hasTarget: this.meteorSpot() !== null };
+      case 'fireTotem':
+        return { ...checks, usable: free && this.talents.fireTotem && ready(this.lastFireTotemAt, TUNING.fireTotem.cooldownSeconds), hasTarget: true };
     }
   }
 
@@ -1148,6 +1161,7 @@ export class GameScene extends Phaser.Scene {
     if (spell === 'pyroblast') this.castPyroblast(now);
     if (spell === 'blastWave') this.castBlastWave(now);
     if (spell === 'meteor') this.castMeteor(now);
+    if (spell === 'fireTotem') this.plantFireTotem(now);
   }
 
   /** Play a cast or dash animation; walk and idle wait until it's done. */
@@ -1288,6 +1302,77 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.MeteorImpact);
   }
 
+  /** V: a totem beside him that shoots his fireballs until it burns out. Needs no target; it waits for one. */
+  private plantFireTotem(now: number): void {
+    const t = TUNING.fireTotem;
+    this.lastFireTotemAt = now;
+    this.lastCastAt = now;
+    this.playAction('totem');
+    const { width, height } = TUNING.world;
+    const x = Phaser.Math.Clamp(this.player.x + (this.player.flipX ? -t.besidePx : t.besidePx), 0, width);
+    const y = Phaser.Math.Clamp(this.player.y, 0, height);
+    const sprite = this.add.sprite(x, y, Tex.Totem).setDepth(8);
+    playArt(sprite, 'fx');
+    // It grows out of the ground.
+    this.tweens.add({ targets: sprite, scaleY: { from: 0.1, to: 1 }, duration: 200, ease: 'Back.Out' });
+    this.sparks.explode(16, x, y + sprite.height / 2);
+    this.totem = { sprite, until: now + t.lifetimeSeconds * 1000, nextShotAt: now + t.intervalSeconds * 1000 };
+    this.events.emit(GameEvent.FireTotemPlaced, x, y);
+  }
+
+  /** The totem aims like the auto-attack (boss first), but from where it stands. */
+  private updateFireTotem(now: number): void {
+    if (!this.totem) return;
+    const t = TUNING.fireTotem;
+    const { sprite, until, nextShotAt } = this.totem;
+    if (now >= until) {
+      this.playOnce(Tex.Fizzle, sprite.x, sprite.y, 2);
+      this.sparks.explode(12, sprite.x, sprite.y);
+      sprite.destroy();
+      this.totem = null;
+      this.events.emit(GameEvent.FireTotemBurnedOut);
+      return;
+    }
+    sprite.setAlpha(Math.min(1, 0.4 + (until - now) / 1000)); // fades a little in its last moments
+    if (now < nextShotAt) return;
+    const from = { x: sprite.x, y: sprite.y + t.flameOffsetY };
+    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(from, this.hittableMonsters(), this.activeBoss(), t.rangePx);
+    if (!target) return;
+    this.totem.nextShotAt = now + t.intervalSeconds * 1000;
+    this.launchFireball(target, now, { from });
+    this.playOnce(Tex.CastFlash, from.x, from.y, 0.8);
+  }
+
+  /**
+   * Backdraft: for a moment Blast Wave sucks monsters and the boss to where it was cast. Runs after
+   * they've picked their own way, and replaces it. A boss's charge and its warning lane stay true.
+   */
+  private updateBackdraft(now: number): void {
+    if (!this.pull) return;
+    if (now >= this.pull.until) {
+      this.pull = null;
+      return;
+    }
+    const b = TUNING.backdraft;
+    for (const m of this.activeMonsters()) {
+      const v = pullVelocity(m, this.pull, b.monsterSpeed, b);
+      if (v) m.setVelocity(v.x, v.y);
+    }
+    const boss = this.activeBoss();
+    const v = boss && !boss.isChargingOrAiming() ? pullVelocity(boss, this.pull, b.bossSpeed, b) : null;
+    if (v) boss!.setVelocity(v.x, v.y);
+
+    // Embers spiral in to the middle. No circle on the ground: those mean danger.
+    const turn = now / 1000;
+    const arms = 6;
+    for (let i = 0; i < arms; i++) {
+      const inward = (turn * 1.2 + i / arms) % 1;
+      const angle = (i / arms) * Math.PI * 2 + turn * 3 + inward * 2;
+      const radius = b.rangePx * (1 - inward);
+      this.greatTrail.emitParticleAt(this.pull.x + Math.cos(angle) * radius, this.pull.y + Math.sin(angle) * radius, 1);
+    }
+  }
+
   /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
   private castBlastWave(now: number): void {
     this.lastBlastWaveAt = now;
@@ -1299,6 +1384,7 @@ export class GameScene extends Phaser.Scene {
       const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
       playArt(ring, 'fx');
       this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring, cutSeconds: 0 };
+      if (this.talents.backdraft) this.pull = { x, y, until: this.time.now + TUNING.backdraft.seconds * 1000 };
       this.events.emit(GameEvent.BlastWaveCast);
     });
   }
@@ -1702,6 +1788,9 @@ export class GameScene extends Phaser.Scene {
           : []),
         ...(this.talents.blastWave
           ? [{ key: keyLabel(this.bindings.blastWave), icon: textureKeys.icon('blast-wave'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastBlastWaveAt / 1000, TUNING.blastWave.cooldownSeconds), gcd) }]
+          : []),
+        ...(this.talents.fireTotem
+          ? [{ key: keyLabel(this.bindings.fireTotem), icon: textureKeys.icon('fire-totem'), ready: spellBoxProgress(cooldownProgress(now / 1000, this.lastFireTotemAt / 1000, TUNING.fireTotem.cooldownSeconds), gcd) }]
           : []),
         ...(this.milestones.shieldPotion
           ? [{

@@ -137,6 +137,9 @@ export interface TalentEffects {
   /** Combustion: the chance (0–1) that a dying monster explodes. */
   combustionChance: number;
   meteorShower: boolean;
+  fireTotem: boolean;
+  /** Blast Wave sucks enemies to where it was cast. */
+  backdraft: boolean;
   burningSkinDamage: number;
   /** Immune to all damage while casting Pyroblast. */
   fireWard: boolean;
@@ -166,6 +169,8 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     meteor: p('meteor') > 0,
     combustionChance: TUNING.combustion.chancePerPoint * p('combustion'),
     meteorShower: p('meteorShower') > 0,
+    fireTotem: p('fireTotem') > 0,
+    backdraft: p('backdraft') > 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
     fireWard: p('fireWard') > 0,
   };

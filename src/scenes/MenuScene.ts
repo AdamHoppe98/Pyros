@@ -37,7 +37,7 @@ const SHOWCASE = {
 /** The keys line at the bottom, from the player's bindings. */
 function controlsHint(k: KeyBindings, hasPotion: boolean): string {
   const potion = hasPotion ? ` · ${keyLabel(k.shieldPotion)} Shield Potion` : '';
-  return `${moveKeysLabel(k)} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ${keyLabel(k.meteor)} Meteor${potion} · ESC pause`;
+  return `${moveKeysLabel(k)} move · ${keyLabel(k.dash)} dash · ${keyLabel(k.greatFireball)} Great Fireball · ${keyLabel(k.pyroblast)} Pyroblast · ${keyLabel(k.blastWave)} Blast Wave · ${keyLabel(k.meteor)} Meteor · ${keyLabel(k.fireTotem)} Fire Totem${potion} · ESC pause`;
 }
 
 /** The living title screen (SPEC.md §8): start a run, pick a map, talents, difficulty, reset. */

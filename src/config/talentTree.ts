@@ -8,10 +8,10 @@ export type TalentId =
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'hotFeet'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
-  | 'overcharge' | 'ricochet'
+  | 'overcharge' | 'ricochet' | 'backdraft'
   | 'pyroblast' | 'scorchedEarth' | 'meteor'
   | 'fireWard' | 'twinOrbs'
-  | 'combustion' | 'meteorShower';
+  | 'fireTotem' | 'combustion' | 'meteorShower';
 
 export interface TalentDef {
   id: TalentId;
@@ -64,6 +64,8 @@ export const TALENTS: readonly TalentDef[] = [
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
   { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 4, col: 1, maxPoints: 3,
     description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
+  { id: 'backdraft', icon: 'backdraft', name: 'Backdraft', row: 4, col: 2, maxPoints: 1, requires: 'blastWave',
+    description: `Needs Blast Wave. For ${TUNING.backdraft.seconds} s it sucks monsters and bosses within ${TUNING.backdraft.rangePx} px to where you cast it. A charging boss can't be moved.` },
 
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
@@ -77,6 +79,8 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
+  { id: 'fireTotem', icon: 'fire-totem', name: 'Fire Totem', row: 7, col: 0, maxPoints: 1,
+    description: `New ability: plant a totem that shoots your fireballs for ${TUNING.fireTotem.lifetimeSeconds} s, one every ${TUNING.fireTotem.intervalSeconds} s, bosses first. Hotter Flames and Ricochet work on them. ${TUNING.fireTotem.cooldownSeconds} s cooldown.` },
   { id: 'combustion', icon: 'combustion', name: 'Combustion', row: 7, col: 1, maxPoints: 3,
     description: `A monster that dies has a ${pct(TUNING.combustion.chancePerPoint)} chance per point to explode: ${TUNING.combustion.damage} damage within ${TUNING.combustion.radiusPx} px. Explosions can set off more.` },
   { id: 'meteorShower', icon: 'meteor-shower', name: 'Meteor Shower', row: 7, col: 2, maxPoints: 1, requires: 'meteor',

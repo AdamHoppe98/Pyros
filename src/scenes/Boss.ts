@@ -153,6 +153,11 @@ export class Boss extends Phaser.Physics.Arcade.Sprite implements Posed {
     return { x: this.x + Math.cos(this.brain.aimAngle) * reach, y: this.y + Math.sin(this.brain.aimAngle) * reach };
   }
 
+  /** Charging, or showing the lane it's about to charge down. */
+  isChargingOrAiming(): boolean {
+    return this.isCharging() || (this.brain.phase === 'windup' && this.brain.attack === 'charge');
+  }
+
   isCharging(): boolean {
     return this.brain.phase === 'charge';
   }

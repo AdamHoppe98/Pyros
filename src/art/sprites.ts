@@ -766,6 +766,31 @@ export const PYLON: PixelArt = {
   frames: [PYLON_A, swapChars(PYLON_A, { p: 'P', P: 'p' })],
 };
 
+/** Fire Totem: a squat carved idol with burning eyes and mouth, fire in the bowl on its head. 2 flickering frames. */
+const TOTEM_BODY = [
+  '..kkkkkk',
+  '..kBbbbb',
+  '...kkkkk',
+  '..kBbbbb',
+  '..kbkkbb',
+  '..kbkfkb',
+  '..kBbbbb',
+  '..kbbkkk',
+  '..kbkfFf',
+  '..kbbkkk',
+  '...kbbbb',
+  '..kBbbbb',
+  '..kddddd',
+  '..kkkkkk',
+];
+export const TOTEM: PixelArt = {
+  palette: { k: 0x120a06, b: 0x7a4a2c, B: 0xa86c40, d: 0x4a2a18, r: 0xd0381a, F: 0xff8a1a, f: 0xfff0a0 },
+  frames: [
+    mirror(['.......r', '......rF', '....r.Ff', '....rFFf', '....rFff', ...TOTEM_BODY]),
+    mirror(['........', '.....r.r', '.....rrF', '....rFFf', '....rFff', ...TOTEM_BODY]),
+  ],
+};
+
 /** Orb Tide: a fire orb, 12 px (24 on screen), bigger than a boss shot so the wall reads. */
 export const TIDE_ORB: PixelArt = {
   palette: { k: 0x6a1a08, r: 0xd0381a, o: 0xff8a1a, y: 0xffe080 },
@@ -1100,7 +1125,7 @@ export const ICON_NAMES = [
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
   'rapid-fire', 'wide-wave', 'scorched-earth', 'combustion', 'meteor-shower',
   'meteor', 'ricochet', 'twin-orbs', 'fire-ward', 'hot-feet',
-  'warm-start', 'shield-potion',
+  'warm-start', 'shield-potion', 'fire-totem', 'backdraft',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -1281,6 +1306,21 @@ const GLYPH = {
     '....kc',
     '.....k',
   ]),
+  /** The totem's face with fire on its head: Fire Totem. */
+  totem: mirror([
+    '.....r',
+    '....rF',
+    '...rFf',
+    '.kkkkk',
+    '.kBbdd',
+    '.kkddd',
+    '.kdkkd',
+    '.kdfFk',
+    '.kdddd',
+    '.kdkkk',
+    '.kdkfF',
+    '.kkkkk',
+  ]),
   burningSkin: mirror([
     '.F....',
     'FF..kk',
@@ -1304,6 +1344,8 @@ const BADGE = {
   /** A bent arrow: bounces on. */
   bounce: ['.kkkk..', 'kggggk.', 'kgkkgk.', 'kk.kgkk', '..kgggk', '...kgk.', '....k..'],
   flame: ['...F...', '..FF...', '..FfF..', '.FfwfF.', '.FfwfF.', '.FFfFF.', '..rrr..'],
+  /** Gold arrows pointing in to a white middle: Backdraft. */
+  inward: ['gk...kg', 'kgk.kgk', '.kgkgk.', '..kwk..', '.kgkgk.', 'kgk.kgk', 'gk...kg'],
   /** Three small falling rocks: Meteor Shower. */
   rocks: ['Fk.....', '.dd....', '.dd.Fk.', '.....dd', 'Fk...dd', '.dd....', '.dd....'],
   /** A small shield: Fire Ward. */
@@ -1342,5 +1384,7 @@ export const ICONS: Record<IconName, PixelArt> = {
   combustion: icon(GLYPH.combustion),
   'meteor-shower': icon(GLYPH.meteor, BADGE.rocks),
   'twin-orbs': icon(GLYPH.twinOrbs),
+  'fire-totem': icon(GLYPH.totem),
+  backdraft: icon(GLYPH.blastWave, BADGE.inward),
   'fire-ward': icon(GLYPH.pyroblast, BADGE.shield),
 };

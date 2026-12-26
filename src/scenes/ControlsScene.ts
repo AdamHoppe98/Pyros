@@ -9,10 +9,10 @@ import { COLOR, FILL, textStyle } from './ui/theme';
 
 const NAMES: Record<Action, string> = {
   up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right',
-  dash: 'Flame Dash', greatFireball: 'Great Fireball', pyroblast: 'Pyroblast', blastWave: 'Blast Wave', meteor: 'Meteor', shieldPotion: 'Shield Potion (level 20)',
+  dash: 'Flame Dash', greatFireball: 'Great Fireball', pyroblast: 'Pyroblast', blastWave: 'Blast Wave', meteor: 'Meteor', fireTotem: 'Fire Totem', shieldPotion: 'Shield Potion (level 20)',
 };
 const PANEL = { x: 340, y: 120, w: 600, h: 520 };
-const ROW = { top: PANEL.y + 34, h: 38, keyW: 150 };
+const ROW = { top: PANEL.y + 34, h: 35, keyW: 150 };
 /** The action rows, then the two buttons. */
 const BUTTONS = ['Reset to defaults', 'Back'] as const;
 

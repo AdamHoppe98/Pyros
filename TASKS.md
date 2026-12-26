@@ -9,7 +9,7 @@ Items marked [P] are Claude's proposals, open to change.
 
 User, 2026-12-23: wait with these.
 
-- [ ] Pick from the ideas (user), then place them. Free slots: one each in rows 5, 7 and 8
+- [ ] Pick from the ideas (user), then place them. Free slot: one in row 7 (Backdraft and Fire Totem took rows 5 and 8, 2026-12-26)
 
 ### Double Dash (level 30 Milestone)
 

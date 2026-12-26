@@ -347,7 +347,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     - **Great Fireball (Q):** a big fireball on a 10 s cooldown. It one-shots a ghoul, flies through everything and hits each enemy once, the boss included. It's aimed like the normal fireball (550 px range). It exists so a level-1 player can clear a path and win a run.
   - You also start with **Cauterize**, which is always on: a kill heals 1 HP, a boss kill 50 HP
     (user, 2026-12-23; was a talent, but too strong to go without).
-  - Talent abilities: **Pyroblast on E**, **Blast Wave on F**, **Meteor on R** (§6.2).
+  - Talent abilities: **Pyroblast on E**, **Blast Wave on F**, **Meteor on R**, **Fire Totem on V** (§6.2).
     (Fireblast, which was on E, was removed by the user on 2026-12-17.)
   - The keys above are the defaults; players can rebind them (§8, Controls).
   - Cooldowns are shown in a HUD bar.
@@ -355,9 +355,9 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
     in the HUD while no enemy is within its range**: Great Fireball and Pyroblast (550 px).
     Pressing it then does nothing and costs no cooldown. **[PROPOSAL]** Great Fireball no longer
     flies straight ahead with nothing in range, so grey always means "won't fire".
-    Blast Wave and the dash never grey out.
+    Blast Wave, Fire Totem and the dash never grey out.
 - **Casting (decided 2026-12-15):**
-  - **Global cooldown of 0.5 s** shared by Q, E, F and R (it starts when a spell is released, so
+  - **Global cooldown of 0.5 s** shared by Q, E, F, R and V (it starts when a spell is released, so
     after Pyroblast's cast), so cast animations never overlap. The
     dash is not on it, so you can always dodge. The HUD dims the ready spell boxes during it; a spell that is still recharging keeps showing its own cooldown.
   - **Great Fireball (Q):** he winds up with the flame behind him, sweeps his arm forward and
@@ -404,7 +404,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   0–1 idle, 2–5 walk, 6–8 cast (wind up, sweep, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst), 14–19 Meteor (hands to the sky, then pulled down as
   they catch fire; user's art, 2026-12-26). Blast Wave starts with Meteor's first two frames (hands
-  raised), then 11–13 (user, 2026-12-26). A sheet with fewer frames still works: missing
+  raised), then 11–13 (user, 2026-12-26). Fire Totem raises a hand (14), then plants it (11). A sheet with fewer frames still works: missing
   animations show the idle frame.
 - **Healing:** no built-in regen. HP only comes back from **chests** and from **Cauterize**, which is built in (heal on every kill, 50 HP on a boss kill, §6.2).
 - **Pause:** Esc (fixed, not rebindable).
@@ -448,10 +448,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **41 points** (since 2026-12-23: Steady Hands and Cauterize left, Hot Feet came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+- The tree holds **43 points** (since 2026-12-26: Backdraft and Fire Totem came in; 41 since 2026-12-23: Steady Hands and Cauterize left, Hot Feet came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
   Cauterize going to 1 point, 2026-12-20; −3 for the burning-ground merge, +1 Scorched Earth, +3
   Combustion, +1 Meteor Shower, 2026-12-22). Level 30 gives 39 (10 at the start + 29). So at max
-  level you leave 2 points out. A level-1 player (10 points) can open
+  level you leave 4 points out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -470,12 +470,12 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count; touch during a dash does |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
-| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
 | 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
-| 8 | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it | |
+| 8 | **Fire Totem** (1, user, 2026-12-26): new ability on **V**, a totem that shoots your fireballs for 10 s | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
 
-Points per row: 9, 7, 3, 9, 4, 3, 2, 4 = 41. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 3, 9, 5, 3, 2, 5 = 43. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
@@ -564,6 +564,18 @@ and Chain Blast. Their E key goes to Pyroblast.
   has a **10% chance per point** (30% at 3) to explode **0.15 s [P]** later: **32 damage [P]** to
   every enemy within **60 px [P]**, bosses too. A monster an explosion kills rolls again, so
   explosions can chain through a crowd. They never hurt you.
+- **Fire Totem (V)** (user, 2026-12-26; row 8, 1 point): plants a totem beside the mage that shoots
+  for **10 s [P]**, one fireball every **0.4 s [P]**. **25 s cooldown [P]**, instant, on the global
+  cooldown; it needs no target to be planted. Only one stands at a time.
+  - It shoots your normal fireballs [P]: 16 damage, with Hotter Flames and Ricochet; Twin Flame and
+    Rapid Fire don't count. It aims like the auto-attack (boss first), within 550 px **of the totem**.
+  - Enemies ignore it and can't destroy it [P].
+- **Backdraft** (user, 2026-12-26; row 5, 1 point, **needs Blast Wave**; the name is [P]): for **2 s**
+  after the ring bursts out, monsters and bosses within **320 px [P]** are sucked to where the wave was
+  cast, not to where you are now, so you can step out and leave them bunched up.
+  - Monsters move at **280 [P]** (faster than any of them walks), bosses at **150 [P]**.
+  - A boss that is **charging, or showing its charge lane, isn't moved**, so the warning stays true [P].
+  - They still hurt you by touch, and Bomblings still light their fuse. Embers spiral inward to show it.
 - **Fire Ward** (user, 2026-12-20; row 7, 1 point, **needs Pyroblast**): while you cast Pyroblast, **no damage of any
   kind** reaches you: touch attacks, projectiles, Eruption circles, Shatter Lines, and even a
   boss's charge. Enemy shots that reach you are absorbed (gone, no damage). A gold ring around
@@ -572,7 +584,7 @@ and Chain Blast. Their E key goes to Pyroblast.
 The first batch was built on 2026-12-17; the talent cards got shorter (56 px) so 8 rows fit above
 the buttons.
 
-**More talents:** on hold (user, 2026-12-23). Rows 5, 7 and 8 have a free slot each.
+**More talents:** on hold (user, 2026-12-23), apart from Backdraft and Fire Totem (user, 2026-12-26). Row 7 has a free slot.
 
 ### 6.3 Milestones
 
@@ -606,10 +618,10 @@ screen. The Character screen lists both, dimmed until their level. Test mode has
 1. **Start screen:** level and XP bar, Start Run, the map, How to Play, Talents (shows unspent points), Character, Difficulty, Controls, Reset Progress (with a confirm step). Settings (volume) come with M7. Keyboard (↑/↓, Enter) and mouse both work.
 2. **Talent tree screen:** the tree as rows of cards, each row centred (§6.2). Click or Enter to add a point, right-click or Backspace to remove one, and "Reset talents" refunds everything for free. Locked rows are dimmed. **A talent's description shows as a tooltip** next to its card when the mouse hovers it (user, 2026-12-16, replacing the panel at the bottom). With the keyboard, the tooltip follows the selected card. It says what the talent does, its points, and why it's locked if it is. Saved on every change.
 3. **Controls screen** (new 2026-12-16, user's request): one row per action (move up, down, left,
-   right, Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Shield Potion) with its key. Pick a row, press a key
+   right, Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Fire Totem, Shield Potion) with its key. Pick a row, press a key
    to bind it. A key that's already used swaps with the other action, so no key does two things
    and no action is left unbound. Esc cancels a rebind and stays fixed for pause and back.
-   "Reset to defaults" restores WASD, Space, Q, E, F, R, C. The arrow keys keep working for moving
+   "Reset to defaults" restores WASD, Space, Q, E, F, R, V, C. The arrow keys keep working for moving
    alongside the bound keys. Bindable: letters, digits, Space, Shift, Ctrl, Alt, Tab, Enter and
    Backspace. The HUD shows the bound key on each ability, and the line of keys at the bottom of
    the start screen follows the bindings (talent texts no longer name keys). Bindings are a setting,
@@ -711,6 +723,8 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   place (test builds too).
 - **Version 11 (Shield Potion, 2026-12-23):** adds the `shieldPotion` key binding: **C**, or the first free
   letter if C is already bound.
+- **Version 12 (Fire Totem, 2026-12-26):** adds the `fireTotem` key binding: **V**, or the first free
+  letter if V is already bound. Talents need no migration: the two new ones only fill empty slots.
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).
@@ -772,9 +786,9 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 5 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor), the 21
-  talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor) use the same icon as the ability, so
-  there are 23 icons. The two Milestones (§6.3) add one each: 25 (2026-12-23).
+  icon**: the 6 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Fire Totem), the 23
+  talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor, Fire Totem) use the same icon as the ability, so
+  there are 26 icons. The two Milestones (§6.3) add one each: 28 (2026-12-26).
 - **Favicon (2026-12-23):** a pixel flame, `public/favicon.svg`.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).
@@ -820,7 +834,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 41 points, level 30 gives 39 (2026-12-23). Fine as is,
+5. **Tree vs max level:** the tree holds 43 points, level 30 gives 39 (2026-12-26). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new

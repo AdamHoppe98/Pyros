@@ -11,8 +11,8 @@ const fullRow1: TalentPoints = { quickFuse: 1, toughened: 1, flameGuard: 1 };
 const openTo7: TalentPoints = Object.fromEntries(TALENTS.filter((t) => t.row < 6 && t.id !== 'pyroblast').map((t) => [t.id, t.maxPoints]));
 
 describe('tree data', () => {
-  it('holds 41 points in 8 rows, as SPEC.md §6.2 says (2 more than level 30 gives)', () => {
-    expect(TREE_POINTS).toBe(41);
+  it('holds 43 points in 8 rows, as SPEC.md §6.2 says (4 more than level 30 gives)', () => {
+    expect(TREE_POINTS).toBe(43);
     expect(Math.max(...TALENTS.map((t) => t.row)) + 1).toBe(8);
   });
 
@@ -217,6 +217,15 @@ describe('talentEffects', () => {
     expect(at('meteor')).toEqual([5, 1, null]);
     expect(at('combustion')).toEqual([7, 3, null]);
     expect(at('meteorShower')).toEqual([7, 1, 'meteor']);
+  });
+
+  it('Backdraft in row 5 (needs Blast Wave) and Fire Totem in row 8 (user, 2026-12-26)', () => {
+    const at = (id: string) => { const t = TALENTS.find((d) => d.id === id)!; return [t.row, t.maxPoints, t.requires ?? null]; };
+    expect(at('backdraft')).toEqual([4, 1, 'blastWave']);
+    expect(at('fireTotem')).toEqual([7, 1, null]);
+    expect([talentEffects({}).backdraft, talentEffects({}).fireTotem]).toEqual([false, false]);
+    const e = talentEffects({ backdraft: 1, fireTotem: 1 });
+    expect([e.backdraft, e.fireTotem]).toEqual([true, true]);
   });
 
   it('Fire Ward: 1 point in row 7 makes you immune while casting Pyroblast (user, 2026-12-20, moved up 2026-12-23)', () => {

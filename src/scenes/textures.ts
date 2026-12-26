@@ -11,6 +11,7 @@ export const Tex = {
   TideOrb: textureKeys.tideOrb,
   VoidOrb: textureKeys.voidOrb,
   Pylon: textureKeys.pylon,
+  Totem: textureKeys.totem,
   Explosion: textureKeys.explosion,
   CastFlash: textureKeys.castFlash,
   FireImpact: textureKeys.fireImpact,
