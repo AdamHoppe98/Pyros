@@ -35,4 +35,9 @@ describe('Fire Totem numbers', () => {
   it('burns out before the next one is ready, so there is only ever one', () => {
     expect(TUNING.fireTotem.lifetimeSeconds).toBeLessThan(TUNING.fireTotem.cooldownSeconds);
   });
+
+  it('pulses at half of Blast Wave\'s damage (user, 2026-12-26), each ring done before the next', () => {
+    expect(TUNING.fireTotem.damageFraction).toBe(0.5);
+    expect(TUNING.fireTotem.pulseEverySeconds).toBeGreaterThan(TUNING.blastWave.durationSeconds);
+  });
 });

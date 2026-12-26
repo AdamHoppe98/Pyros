@@ -15,6 +15,7 @@ export const GameEvent = {
   MeteorCast: 'meteor_cast',
   MeteorImpact: 'meteor_impact',
   FireTotemPlaced: 'fire_totem_placed',
+  FireTotemPulse: 'fire_totem_pulse',
   FireTotemBurnedOut: 'fire_totem_burned_out',
   Combustion: 'combustion',
   ChestSpawned: 'chest_spawned',

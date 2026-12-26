@@ -473,7 +473,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
 | 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
-| 8 | **Fire Totem** (1, user, 2026-12-26): new ability on **V**, a totem that shoots your fireballs for 10 s | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
+| 8 | **Fire Totem** (1, user, 2026-12-26): new ability on **V**, a totem that pulses half-strength Blast Waves for 10 s | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
 
 Points per row: 9, 7, 3, 9, 5, 3, 2, 5 = 43. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
@@ -564,11 +564,12 @@ and Chain Blast. Their E key goes to Pyroblast.
   has a **10% chance per point** (30% at 3) to explode **0.15 s [P]** later: **32 damage [P]** to
   every enemy within **60 px [P]**, bosses too. A monster an explosion kills rolls again, so
   explosions can chain through a crowd. They never hurt you.
-- **Fire Totem (V)** (user, 2026-12-26; row 8, 1 point): plants a totem beside the mage that shoots
-  for **10 s [P]**, one fireball every **0.4 s [P]**. **25 s cooldown [P]**, instant, on the global
-  cooldown; it needs no target to be planted. Only one stands at a time.
-  - It shoots your normal fireballs [P]: 16 damage, with Hotter Flames and Ricochet; Twin Flame and
-    Rapid Fire don't count. It aims like the auto-attack (boss first), within 550 px **of the totem**.
+- **Fire Totem (V)** (user, 2026-12-26; row 8, 1 point): plants a totem beside the mage that stands for
+  **10 s [P]** and sends out a **Blast Wave around itself every 2 s [P]** (5 in all). **25 s cooldown [P]**,
+  instant, on the global cooldown; it needs no target. Only one stands at a time.
+  - Each wave does **50% of Blast Wave's damage** (32) and leaves **no burning ground** (user,
+    2026-12-26; the totem first shot fireballs instead).
+  - It reaches as far as your Blast Wave, Wide Wave included [P]. Quick Wave and Backdraft only work on your own [P].
   - Enemies ignore it and can't destroy it [P].
 - **Backdraft** (user, 2026-12-26; row 5, 1 point, **needs Blast Wave**; the name is [P]): for **2 s**
   after the ring bursts out, monsters and bosses **inside the circle on the ground** are sucked to its middle

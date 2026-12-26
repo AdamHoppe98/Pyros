@@ -45,6 +45,20 @@ import { bossTexture, ChestTex, groundTexture, monsterTexture, Tex } from './tex
 const SPELLS = ['greatFireball', 'pyroblast', 'blastWave', 'meteor', 'fireTotem'] as const;
 type Spell = (typeof SPELLS)[number];
 
+/** A ring of fire while it's spreading: yours, or a weaker one from the Fire Totem. */
+interface Wave {
+  x: number;
+  y: number;
+  startedAt: number;
+  damage: number;
+  hit: Set<object>;
+  ring: Phaser.GameObjects.Sprite;
+  /** Your own Blast Wave: only that one works with Quick Wave and Scorched Earth. */
+  own: boolean;
+  /** Quick Wave: cooldown it has taken off so far. */
+  cutSeconds: number;
+}
+
 /** The arrow keys always move; every other key comes from the player's bindings (SPEC.md §8, Controls). */
 type Keys = Record<'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | Action, Phaser.Input.Keyboard.Key>;
 
@@ -125,8 +139,8 @@ export class GameScene extends Phaser.Scene {
   private tideWarnings!: Phaser.GameObjects.Graphics;
   private talents!: TalentEffects;
   private lastBlastWaveAt = 0;
-  /** The Blast Wave ring while it's spreading: where it started, who it has hit, and its sprite. */
-  private wave: { x: number; y: number; startedAt: number; hit: Set<object>; ring: Phaser.GameObjects.Sprite; cutSeconds: number } | null = null;
+  /** The rings of fire spreading now. */
+  private waves: Wave[] = [];
   /** When Burning Skin last hurt each monster or boss. */
   private burnedAt = new WeakMap<object, number>();
   /** When each monster or boss last attacked you by touch (ms): every enemy has its own cooldown. */
@@ -141,7 +155,7 @@ export class GameScene extends Phaser.Scene {
   private lastMeteorAt = 0;
   private lastFireTotemAt = 0;
   /** The Fire Totem standing on the map (at most one); times in scene ms. */
-  private totem: { sprite: Phaser.GameObjects.Sprite; until: number; nextShotAt: number } | null = null;
+  private totem: { sprite: Phaser.GameObjects.Sprite; until: number; nextPulseAt: number } | null = null;
   /** Backdraft: the circle on the ground whose enemies are being sucked to its middle, until when (ms). */
   private pull: { x: number; y: number; radiusPx: number; until: number } | null = null;
   private spawnTimer = 0;
@@ -197,7 +211,7 @@ export class GameScene extends Phaser.Scene {
     this.moving = false;
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
-    this.wave = null;
+    this.waves = [];
     this.burnedAt = new WeakMap();
     this.touchedAt = new WeakMap();
     this.ground = [];
@@ -355,7 +369,7 @@ export class GameScene extends Phaser.Scene {
     this.updateFireTotem(time);
     this.expireProjectiles(time);
     this.emitTrails();
-    this.updateBlastWave(time);
+    this.updateBlastWaves(time);
     this.updateBurningGround(time);
 
     this.drawHpBar();
@@ -1043,22 +1057,22 @@ export class GameScene extends Phaser.Scene {
     this.fireTimer = 0;
   }
 
-  /** A fireball from his hand, the Fire Totem's flame, or (Ricochet) from where the last one killed. */
+  /** A fireball from his hand, or a Ricochet bounce from where the last one killed. */
   private launchFireball(target: Phaser.Physics.Arcade.Sprite, now: number,
-    other?: { from: { x: number; y: number }; damage?: number; bounces?: number }): void {
+    bounce?: { from: { x: number; y: number }; damage: number; bounces: number }): void {
     const fireball = this.fireballs.get() as Projectile | null;
     if (!fireball) return;
     const stats = TUNING.fireball;
     // From his flaming hand, with a small flash.
-    const from = other?.from ?? this.handPoint();
+    const from = bounce?.from ?? this.handPoint();
     fireball.setTexture(Tex.Fireball).setDepth(8);
     fireball.launch(from, Math.atan2(target.y - from.y, target.x - from.x), now, {
       ...stats,
-      damage: other?.damage ?? stats.damage * this.talents.autoAttackDamageMult,
+      damage: bounce?.damage ?? stats.damage * this.talents.autoAttackDamageMult,
     });
     fireball.piercesMonsters = target === this.activeBoss();
-    fireball.bouncesLeft = other?.bounces ?? this.talents.ricochetBounces;
-    if (other) return;
+    fireball.bouncesLeft = bounce?.bounces ?? this.talents.ricochetBounces;
+    if (bounce) return;
     this.playOnce(Tex.CastFlash, from.x, from.y, 0.8);
     this.events.emit(GameEvent.FireballCast);
   }
@@ -1302,7 +1316,7 @@ export class GameScene extends Phaser.Scene {
     this.events.emit(GameEvent.MeteorImpact);
   }
 
-  /** V: a totem beside him that shoots his fireballs until it burns out. Needs no target; it waits for one. */
+  /** V: a totem beside him that pulses weaker Blast Waves until it burns out. Needs no target. */
   private plantFireTotem(now: number): void {
     const t = TUNING.fireTotem;
     this.lastFireTotemAt = now;
@@ -1316,15 +1330,15 @@ export class GameScene extends Phaser.Scene {
     // It grows out of the ground.
     this.tweens.add({ targets: sprite, scaleY: { from: 0.1, to: 1 }, duration: 200, ease: 'Back.Out' });
     this.sparks.explode(16, x, y + sprite.height / 2);
-    this.totem = { sprite, until: now + t.lifetimeSeconds * 1000, nextShotAt: now + t.intervalSeconds * 1000 };
+    this.totem = { sprite, until: now + t.lifetimeSeconds * 1000, nextPulseAt: now + t.firstPulseSeconds * 1000 };
     this.events.emit(GameEvent.FireTotemPlaced, x, y);
   }
 
-  /** The totem aims like the auto-attack (boss first), but from where it stands. */
+  /** The totem sends out a ring every couple of seconds: Blast Wave's reach, part of its damage, no burning ground. */
   private updateFireTotem(now: number): void {
     if (!this.totem) return;
     const t = TUNING.fireTotem;
-    const { sprite, until, nextShotAt } = this.totem;
+    const { sprite, until, nextPulseAt } = this.totem;
     if (now >= until) {
       this.playOnce(Tex.Fizzle, sprite.x, sprite.y, 2);
       this.sparks.explode(12, sprite.x, sprite.y);
@@ -1334,13 +1348,11 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     sprite.setAlpha(Math.min(1, 0.4 + (until - now) / 1000)); // fades a little in its last moments
-    if (now < nextShotAt) return;
-    const from = { x: sprite.x, y: sprite.y + t.flameOffsetY };
-    const target = pickTarget<Phaser.Physics.Arcade.Sprite>(from, this.hittableMonsters(), this.activeBoss(), t.rangePx);
-    if (!target) return;
-    this.totem.nextShotAt = now + t.intervalSeconds * 1000;
-    this.launchFireball(target, now, { from });
-    this.playOnce(Tex.CastFlash, from.x, from.y, 0.8);
+    if (now < nextPulseAt) return;
+    this.totem.nextPulseAt = nextPulseAt + t.pulseEverySeconds * 1000;
+    this.startWave(sprite.x, sprite.y, TUNING.blastWave.damage * t.damageFraction, false);
+    this.tweens.add({ targets: sprite, scaleX: { from: 1.25, to: 1 }, scaleY: { from: 0.8, to: 1 }, duration: 250, ease: 'Quad.Out' });
+    this.events.emit(GameEvent.FireTotemPulse, sprite.x, sprite.y);
   }
 
   /**
@@ -1374,7 +1386,7 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWave. */
+  /** F: hands down, fire at his feet, then a ring of fire spreads from where he stands; see updateBlastWaves. */
   private castBlastWave(now: number): void {
     this.lastBlastWaveAt = now;
     this.lastCastAt = now;
@@ -1382,9 +1394,7 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(TUNING.casting.blastWaveReleaseSeconds * 1000, () => {
       if (this.ended) return;
       const { x, y } = this.player;
-      const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
-      playArt(ring, 'fx');
-      this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring, cutSeconds: 0 };
+      this.startWave(x, y, TUNING.blastWave.damage, true);
       // The circle Scorched Earth burns, a bit inside the wave's reach; the same size without that talent.
       const radiusPx = this.talents.blastWaveRadiusPx * TUNING.scorchedEarth.embers.radiusFraction;
       if (this.talents.backdraft) this.pull = { x, y, radiusPx, until: this.time.now + TUNING.backdraft.seconds * 1000 };
@@ -1392,45 +1402,54 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private updateBlastWave(now: number): void {
-    if (!this.wave) return;
-    const { durationSeconds, damage } = TUNING.blastWave;
+  private startWave(x: number, y: number, damage: number, own: boolean): void {
+    const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
+    playArt(ring, 'fx');
+    this.waves.push({ x, y, startedAt: this.time.now, damage, hit: new Set(), ring, own, cutSeconds: 0 });
+  }
+
+  private updateBlastWaves(now: number): void {
+    this.waves = this.waves.filter((wave) => this.spreadWave(wave, now));
+  }
+
+  /** One frame of a ring of fire. Returns false once it has reached its end. */
+  private spreadWave(wave: Wave, now: number): boolean {
+    const { durationSeconds } = TUNING.blastWave;
     const radiusPx = this.talents.blastWaveRadiusPx; // Wide Wave
-    const progress = Math.min(1, (now - this.wave.startedAt) / (durationSeconds * 1000));
+    const progress = Math.min(1, (now - wave.startedAt) / (durationSeconds * 1000));
     const radius = radiusPx * progress;
 
     for (const enemy of this.enemiesInRange(Infinity)) {
-      if (this.wave.hit.has(enemy)) continue;
+      if (wave.hit.has(enemy)) continue;
       const reach = radius + (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
-      if (Phaser.Math.Distance.Between(this.wave.x, this.wave.y, enemy.x, enemy.y) <= reach) {
-        this.wave.hit.add(enemy);
-        this.damageEnemy(enemy, damage);
-        if (this.talents.quickWave) {
+      if (Phaser.Math.Distance.Between(wave.x, wave.y, enemy.x, enemy.y) <= reach) {
+        wave.hit.add(enemy);
+        this.damageEnemy(enemy, wave.damage);
+        if (wave.own && this.talents.quickWave) {
           // Quick Wave: every hit takes time off the cooldown this wave started.
-          const cut = quickWaveCutSeconds(this.wave.hit.size);
-          this.lastBlastWaveAt -= (cut - this.wave.cutSeconds) * 1000;
-          this.wave.cutSeconds = cut;
+          const cut = quickWaveCutSeconds(wave.hit.size);
+          this.lastBlastWaveAt -= (cut - wave.cutSeconds) * 1000;
+          wave.cutSeconds = cut;
         }
       }
     }
 
-    // The ring of fire grows from the mage out to the wave's reach, shedding embers, and fades at the end.
-    const { ring } = this.wave;
+    // The ring of fire grows from its middle out to the wave's reach, shedding embers, and fades at the end.
+    const { ring } = wave;
     ring.setScale(Math.max(0.02, radius / (ring.width / 2)));
     ring.setAlpha(progress < 0.75 ? 1 : 1 - (progress - 0.75) / 0.25);
     for (let i = 0; i < 8; i++) {
       const a = Math.random() * Math.PI * 2;
-      this.greatTrail.emitParticleAt(this.wave.x + Math.cos(a) * radius, this.wave.y + Math.sin(a) * radius, 1);
+      this.greatTrail.emitParticleAt(wave.x + Math.cos(a) * radius, wave.y + Math.sin(a) * radius, 1);
     }
-    if (progress >= 1) {
-      // Scorched Earth: most of the ground the ring covered keeps burning.
-      if (this.talents.scorchedEarth) {
-        const ember = TUNING.scorchedEarth.embers;
-        this.addGround(this.wave.x, this.wave.y, radiusPx * ember.radiusFraction, ember.damage, ember.lifetimeSeconds);
-      }
-      ring.destroy();
-      this.wave = null;
+    if (progress < 1) return true;
+    // Scorched Earth: most of the ground your own ring covered keeps burning.
+    if (wave.own && this.talents.scorchedEarth) {
+      const ember = TUNING.scorchedEarth.embers;
+      this.addGround(wave.x, wave.y, radiusPx * ember.radiusFraction, ember.damage, ember.lifetimeSeconds);
     }
+    ring.destroy();
+    return false;
   }
 
   /** Burning Skin: whatever touches you burns, at most once per interval per enemy. */

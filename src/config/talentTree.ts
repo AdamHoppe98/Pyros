@@ -80,7 +80,7 @@ export const TALENTS: readonly TalentDef[] = [
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 
   { id: 'fireTotem', icon: 'fire-totem', name: 'Fire Totem', row: 7, col: 0, maxPoints: 1,
-    description: `New ability: plant a totem that shoots your fireballs for ${TUNING.fireTotem.lifetimeSeconds} s, one every ${TUNING.fireTotem.intervalSeconds} s, bosses first. Hotter Flames and Ricochet work on them. ${TUNING.fireTotem.cooldownSeconds} s cooldown.` },
+    description: `New ability: plant a totem that sends out a Blast Wave every ${TUNING.fireTotem.pulseEverySeconds} s for ${TUNING.fireTotem.lifetimeSeconds} s, ${TUNING.blastWave.damage * TUNING.fireTotem.damageFraction} damage each. Wide Wave makes them reach further. ${TUNING.fireTotem.cooldownSeconds} s cooldown.` },
   { id: 'combustion', icon: 'combustion', name: 'Combustion', row: 7, col: 1, maxPoints: 3,
     description: `A monster that dies has a ${pct(TUNING.combustion.chancePerPoint)} chance per point to explode: ${TUNING.combustion.damage} damage within ${TUNING.combustion.radiusPx} px. Explosions can set off more.` },
   { id: 'meteorShower', icon: 'meteor-shower', name: 'Meteor Shower', row: 7, col: 2, maxPoints: 1, requires: 'meteor',

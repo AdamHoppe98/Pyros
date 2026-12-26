@@ -218,17 +218,17 @@ export const TUNING = {
   },
   /** Meteor Shower talent: smaller meteors on the next-thickest crowds, falling just after the first. */
   meteorShower: { extraMeteors: 2, radiusPx: 80, damage: 64, staggerSeconds: 0.15 },
-  /** Talent ability on V: a totem that shoots your fireballs from where it stands (user, 2026-12-26). */
+  /** Talent ability on V: a totem that pulses weaker Blast Waves around itself (user, 2026-12-26). */
   fireTotem: {
     cooldownSeconds: 25,
     lifetimeSeconds: 10,
-    intervalSeconds: 0.4,
-    /** From the totem, not from you. */
-    rangePx: 550,
+    pulseEverySeconds: 2,
+    /** The first pulse comes once it has grown out of the ground. */
+    firstPulseSeconds: 0.2,
+    /** Share of Blast Wave's damage. */
+    damageFraction: 0.5,
     /** How far beside the mage it's planted, on the side he faces. */
     besidePx: 40,
-    /** Where its flame is, above its middle: its fireballs start here. */
-    flameOffsetY: -20,
   },
   /** Backdraft talent: Blast Wave sucks enemies to its middle, from inside the circle of ground it burns (`scorchedEarth.embers`; user, 2026-12-26). */
   backdraft: {
