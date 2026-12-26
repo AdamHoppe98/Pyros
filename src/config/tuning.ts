@@ -230,10 +230,9 @@ export const TUNING = {
     /** Where its flame is, above its middle: its fireballs start here. */
     flameOffsetY: -20,
   },
-  /** Backdraft talent: Blast Wave sucks enemies to where it was cast (user, 2026-12-26). */
+  /** Backdraft talent: Blast Wave sucks enemies inside its circle to the middle (user, 2026-12-26). Its reach is the wave's. */
   backdraft: {
     seconds: 2,
-    rangePx: 320,
     /** Replaces their own walking. Faster than any monster. */
     monsterSpeed: 280,
     /** Bosses are heavier. Never while they charge or wind one up. */

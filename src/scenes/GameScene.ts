@@ -142,8 +142,8 @@ export class GameScene extends Phaser.Scene {
   private lastFireTotemAt = 0;
   /** The Fire Totem standing on the map (at most one); times in scene ms. */
   private totem: { sprite: Phaser.GameObjects.Sprite; until: number; nextShotAt: number } | null = null;
-  /** Backdraft: where Blast Wave is sucking enemies to, until when (ms). */
-  private pull: { x: number; y: number; until: number } | null = null;
+  /** Backdraft: the Blast Wave circle whose enemies are being sucked to its middle, until when (ms). */
+  private pull: { x: number; y: number; radiusPx: number; until: number } | null = null;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
   private spawnCarry = 0;
@@ -1344,7 +1344,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Backdraft: for a moment Blast Wave sucks monsters and the boss to where it was cast. Runs after
+   * Backdraft: for a moment Blast Wave sucks monsters and the boss inside its circle to the middle. Runs after
    * they've picked their own way, and replaces it. A boss's charge and its warning lane stay true.
    */
   private updateBackdraft(now: number): void {
@@ -1354,12 +1354,13 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const b = TUNING.backdraft;
+    const circle = { radiusPx: this.pull.radiusPx, slowWithinPx: b.slowWithinPx };
     for (const m of this.activeMonsters()) {
-      const v = pullVelocity(m, this.pull, b.monsterSpeed, b);
+      const v = pullVelocity(m, this.pull, b.monsterSpeed, circle);
       if (v) m.setVelocity(v.x, v.y);
     }
     const boss = this.activeBoss();
-    const v = boss && !boss.isChargingOrAiming() ? pullVelocity(boss, this.pull, b.bossSpeed, b) : null;
+    const v = boss && !boss.isChargingOrAiming() ? pullVelocity(boss, this.pull, b.bossSpeed, circle) : null;
     if (v) boss!.setVelocity(v.x, v.y);
 
     // Embers spiral in to the middle. No circle on the ground: those mean danger.
@@ -1368,7 +1369,7 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < arms; i++) {
       const inward = (turn * 1.2 + i / arms) % 1;
       const angle = (i / arms) * Math.PI * 2 + turn * 3 + inward * 2;
-      const radius = b.rangePx * (1 - inward);
+      const radius = circle.radiusPx * (1 - inward);
       this.greatTrail.emitParticleAt(this.pull.x + Math.cos(angle) * radius, this.pull.y + Math.sin(angle) * radius, 1);
     }
   }
@@ -1384,7 +1385,7 @@ export class GameScene extends Phaser.Scene {
       const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
       playArt(ring, 'fx');
       this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring, cutSeconds: 0 };
-      if (this.talents.backdraft) this.pull = { x, y, until: this.time.now + TUNING.backdraft.seconds * 1000 };
+      if (this.talents.backdraft) this.pull = { x, y, radiusPx: this.talents.blastWaveRadiusPx, until: this.time.now + TUNING.backdraft.seconds * 1000 };
       this.events.emit(GameEvent.BlastWaveCast);
     });
   }

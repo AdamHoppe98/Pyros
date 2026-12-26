@@ -3,7 +3,7 @@ import { TUNING } from '../config/tuning';
 import { pullVelocity } from './pull';
 
 const center = { x: 100, y: 100 };
-const rules = { rangePx: 300, slowWithinPx: 40 };
+const rules = { radiusPx: 300, slowWithinPx: 40 };
 
 describe('pullVelocity (Backdraft, SPEC.md §6.2)', () => {
   it('points at the centre at full speed', () => {
@@ -13,7 +13,7 @@ describe('pullVelocity (Backdraft, SPEC.md §6.2)', () => {
     expect(v.y).toBeCloseTo(200);
   });
 
-  it('leaves enemies out of range alone', () => {
+  it('leaves enemies outside the circle alone', () => {
     expect(pullVelocity({ x: 401, y: 100 }, center, 200, rules)).toBeNull();
   });
 
@@ -28,10 +28,6 @@ describe('Backdraft numbers', () => {
     const b = TUNING.backdraft;
     expect(b.seconds).toBe(2);
     for (const m of [TUNING.monsters.imp, TUNING.monsters.bombling, TUNING.monsters.brute]) expect(b.monsterSpeed).toBeGreaterThan(m.speed);
-  });
-
-  it('reaches past the widest Blast Wave, so it brings in what the ring missed', () => {
-    expect(TUNING.backdraft.rangePx).toBeGreaterThan(TUNING.blastWave.radiusPx + 3 * TUNING.talents.wideWaveRadiusPerPoint);
   });
 });
 
