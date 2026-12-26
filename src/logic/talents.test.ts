@@ -210,18 +210,18 @@ describe('talentEffects', () => {
     expect(e.combustionChance).toBeCloseTo(0.3);
   });
 
-  it('rows 5, 6 and 8 as laid out on 2026-12-22 (user)', () => {
+  it('rows 3, 5, 6 and 8 as laid out on 2026-12-22, with the swaps of 2026-12-26 (user)', () => {
     const at = (id: string) => { const t = TALENTS.find((d) => d.id === id)!; return [t.row, t.maxPoints, t.requires ?? null]; };
     expect(at('ricochet')).toEqual([4, 3, null]);
-    expect(at('scorchedEarth')).toEqual([5, 1, null]);
-    expect(at('meteor')).toEqual([5, 1, null]);
+    expect(at('scorchedEarth')).toEqual([4, 1, null]);
+    expect(at('meteor')).toEqual([2, 1, null]);
     expect(at('combustion')).toEqual([7, 3, null]);
     expect(at('meteorShower')).toEqual([7, 1, 'meteor']);
   });
 
-  it('Backdraft in row 5 (needs Blast Wave) and Fire Totem in row 8 (user, 2026-12-26)', () => {
+  it('Backdraft in row 6 (needs Blast Wave) and Fire Totem in row 8 (user, 2026-12-26)', () => {
     const at = (id: string) => { const t = TALENTS.find((d) => d.id === id)!; return [t.row, t.maxPoints, t.requires ?? null]; };
-    expect(at('backdraft')).toEqual([4, 1, 'blastWave']);
+    expect(at('backdraft')).toEqual([5, 1, 'blastWave']);
     expect(at('fireTotem')).toEqual([7, 1, null]);
     expect([talentEffects({}).backdraft, talentEffects({}).fireTotem]).toEqual([false, false]);
     const e = talentEffects({ backdraft: 1, fireTotem: 1 });
@@ -241,11 +241,11 @@ describe('talentEffects', () => {
     expect([def.row, def.maxPoints]).toEqual([6, 1]);
   });
 
-  it('Hot Feet: 1 point in row 3 takes 0.5 s off the dash cooldown per touch hit (user, 2026-12-23)', () => {
+  it('Hot Feet: 1 point in row 6 takes 0.5 s off the dash cooldown per touch hit (user, 2026-12-23)', () => {
     expect(talentEffects({}).dashCutPerTouchSeconds).toBe(0);
     expect(talentEffects({ hotFeet: 1 }).dashCutPerTouchSeconds).toBe(0.5);
     const def = TALENTS.find((t) => t.id === 'hotFeet')!;
-    expect([def.row, def.maxPoints]).toEqual([2, 1]);
+    expect([def.row, def.maxPoints]).toEqual([5, 1]);
   });
 
   it('turns on 1-point talents', () => {

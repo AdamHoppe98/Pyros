@@ -87,9 +87,10 @@ describe('save data', () => {
   });
 
   it('refunds only the Scorched Earth point when its row is not open, keeping the rest of a version 7 build', () => {
-    // The sample's 12 points open row 5 (Fire Trail) but not row 6, where Scorched Earth is.
-    const v7 = { ...sample, version: 7, talents: { ...sample.talents, fireTrail: 1 } };
-    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v7) }))).toEqual(sample);
+    // 11 points: one short of row 5, where Scorched Earth is.
+    const talents = { ...sample.talents, hotterFlames: 1 };
+    const v7 = { ...sample, version: 7, talents: { ...talents, fireTrail: 1 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v7) }))).toEqual({ ...sample, talents });
   });
 
   it('upgrades a version 8 save: Cauterize and Steady Hands points come back, the rest is kept', () => {
@@ -103,8 +104,8 @@ describe('save data', () => {
   });
 
   it('upgrades a version 9 save: a point in Long Dash becomes Hot Feet, the rest is kept', () => {
-    // Row 4 is open on exactly 9 points, one of them in Long Dash.
-    const talents = { quickFuse: 3, toughened: 3, blastWave: 1, quickWave: 1, rapidFire: 1 };
+    // 15 points above row 6, where Hot Feet is now.
+    const talents = { quickFuse: 3, toughened: 3, flameGuard: 3, biggerBang: 3, blastWave: 1, quickWave: 1, rapidFire: 1 };
     const v9 = { ...sample, version: 9, totalXp: 1e6, talents: { ...talents, longDash: 1 } };
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v9) })).talents).toEqual({ ...talents, hotFeet: 1 });
     expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: JSON.stringify(v9.talents) }))).toEqual({ ...talents, hotFeet: 1 });
@@ -124,6 +125,16 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v11) }))).toEqual(sample);
     const taken = { ...v11, keys: { ...v11keys, dash: 'V' } };
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(taken) })).keys).toEqual({ ...v11keys, dash: 'V', fireTotem: 'B' });
+  });
+
+  it('upgrades a version 12 save after the swaps: only talents whose row is no longer open are refunded', () => {
+    const load = (talents: object) => loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify({ ...sample, version: 12, totalXp: 1e6, talents }) })).talents;
+    // Hot Feet moved down from row 3 to row 6 and Backdraft from row 5 to row 6.
+    const early = { quickFuse: 3, toughened: 3, flameGuard: 1, biggerBang: 2, blastWave: 1, wideWave: 2 }; // 12 points
+    expect(load({ ...early, hotFeet: 1, backdraft: 1 })).toEqual(early);
+    // Meteor and Scorched Earth moved up, so they always stay; so does everything in a deep build.
+    const { fireTotem: _, combustion: __, meteorShower: ___, ...deep } = maxAllTalents(); // 39 points, all level 30 gives
+    expect(load(deep)).toEqual(deep);
   });
 
   it('refunds only what a removed talent held open in a version 8 build', () => {

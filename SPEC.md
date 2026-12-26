@@ -468,10 +468,10 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 |---|---|---|---|
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
-| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count; touch during a dash does |
+| 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22, then from row 6, user, 2026-12-26) |
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
-| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s |
-| 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
+| 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground (moved up from row 6, user, 2026-12-26) |
+| 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s (moved down from row 5, user, 2026-12-26) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count; touch during a dash does (moved down from row 3, user, 2026-12-26) |
 | 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Ignite** (1, user, 2026-12-26): Great Fireball and Pyroblast burn what they hit for 40% of their damage over 10 s | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
 | 8 | **Fire Totem** (1, user, 2026-12-26): new ability on **V**, a totem that pulses half-strength Blast Waves for 10 s | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
 
@@ -483,7 +483,7 @@ Bomb, Twin Orbs and Meteor added; **Fleet Foot and Phoenix removed.**
 
 **Third batch (user, 2026-12-22):** Fire Trail, Ember Field and Living Bomb, the three talents that
 made burning ground, become **one talent, Scorched Earth**, in row 6. **Combustion** and **Meteor
-Shower** fill row 8; Meteor moves up to row 6 and Ricochet to row 5 to make room.
+Shower** fill row 8; Meteor moves up to row 6 and Ricochet to row 5 to make room (Scorched Earth is in row 5 and Meteor in row 3 since the swaps of 2026-12-26).
 
 **Removed on 2026-12-23 (user):** **Steady Hands** (Pyroblast's cast time, not fun to put points in);
 Fire Ward takes its place in row 7. **Cauterize** is no longer a talent: everyone has it from the start.
@@ -523,7 +523,7 @@ and Chain Blast. Their E key goes to Pyroblast.
 - **Burning ground** (shared by Scorched Earth and Meteor): patches of
   fire on the ground. An enemy standing in any of them takes damage every **0.5 s**; where patches
   overlap it takes the strongest one's damage, not the sum [P].
-- **Scorched Earth** (user, 2026-12-22; row 6, 1 point; replaces Fire Trail, Ember Field and
+- **Scorched Earth** (user, 2026-12-22; row 5, 1 point; replaces Fire Trail, Ember Field and
   Living Bomb, with their numbers): your fire stays on the ground. Each part works once you have
   its ability; every patch burns for **2 s [P]**, **16 damage [P]** every 0.5 s, bosses too.
   - **Flame Dash** leaves a strip of fire along its path (was Fire Trail).
@@ -578,7 +578,7 @@ and Chain Blast. Their E key goes to Pyroblast.
     2026-12-26; the totem first shot fireballs instead).
   - It reaches as far as your Blast Wave, Wide Wave included [P]. Quick Wave and Backdraft only work on your own [P].
   - Enemies ignore it and can't destroy it [P].
-- **Backdraft** (user, 2026-12-26; row 5, 1 point, **needs Blast Wave**; the name is [P]): for **2 s**
+- **Backdraft** (user, 2026-12-26; row 6, 1 point, **needs Blast Wave**; the name is [P]): for **2 s**
   after the ring bursts out, monsters and bosses **inside the circle on the ground** are sucked to its middle
   (where it was cast, not where you are now), so you can step out and leave them bunched up. The
   circle is the one Scorched Earth burns, 80% of the wave's reach: 144 px, up to 192 px with Wide Wave,
@@ -723,7 +723,7 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   letter if R is already bound. Talents are checked as usual (Fleet Foot and Phoenix points are
   dropped; if that leaves a row locked with points, the talents are refunded).
 - **Version 8 (Scorched Earth, 2026-12-22):** a point in Fire Trail, Ember Field or Living Bomb
-  becomes **1 point in Scorched Earth**; any other points in them are refunded. If row 6 isn't open
+  becomes **1 point in Scorched Earth**; any other points in them are refunded. If its row (5 since version 13) isn't open
   with the points left, the Scorched Earth point is refunded instead, so the rest of the build is
   kept. Then talents are checked as usual.
 - **Version 9 (Cauterize built in, 2026-12-23):** points in Cauterize and Steady Hands come back to
@@ -734,7 +734,9 @@ difficulty screen itself, not in the start menu or on the results screen (user's
 - **Version 11 (Shield Potion, 2026-12-23):** adds the `shieldPotion` key binding: **C**, or the first free
   letter if C is already bound.
 - **Version 12 (Fire Totem, 2026-12-26):** adds the `fireTotem` key binding: **V**, or the first free
-  letter if V is already bound. Talents need no migration: the two new ones only fill empty slots.
+  letter if V is already bound. Talents need no migration: the new ones only fill empty slots.
+- **Version 13 (swaps, 2026-12-26):** Scorched Earth swapped places with Backdraft, and Meteor with Hot Feet.
+  Only talents whose row isn't open any more are refunded; the rest of the build is kept (test builds too).
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).

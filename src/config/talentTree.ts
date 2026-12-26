@@ -6,10 +6,10 @@ import { TUNING } from './tuning';
 export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
-  | 'twinFlame' | 'quickWave' | 'hotFeet'
+  | 'twinFlame' | 'quickWave' | 'meteor'
   | 'rapidFire' | 'wideWave' | 'burningSkin'
-  | 'overcharge' | 'ricochet' | 'backdraft'
-  | 'pyroblast' | 'scorchedEarth' | 'meteor'
+  | 'overcharge' | 'ricochet' | 'scorchedEarth'
+  | 'pyroblast' | 'backdraft' | 'hotFeet'
   | 'fireWard' | 'ignite' | 'twinOrbs'
   | 'fireTotem' | 'combustion' | 'meteorShower';
 
@@ -50,8 +50,8 @@ export const TALENTS: readonly TalentDef[] = [
     description: 'Auto-attack fires a second shot at a different enemy.' },
   { id: 'quickWave', icon: 'quick-wave', name: 'Quick Wave', row: 2, col: 1, maxPoints: 1,
     description: `Each enemy a Blast Wave hits takes ${T.quickWaveSecondsPerHit} s off its cooldown, up to ${T.quickWaveMaxSeconds} s.` },
-  { id: 'hotFeet', icon: 'hot-feet', name: 'Hot Feet', row: 2, col: 2, maxPoints: 1,
-    description: `Each time a monster or boss hits you by touch, Flame Dash's cooldown drops by ${T.hotFeetSecondsPerHit} s. Shots, spells and explosions don't count.` },
+  { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 2, col: 2, maxPoints: 1,
+    description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
 
   { id: 'rapidFire', icon: 'rapid-fire', name: 'Rapid Fire', row: 3, col: 0, maxPoints: 3,
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },
@@ -64,15 +64,15 @@ export const TALENTS: readonly TalentDef[] = [
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },
   { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 4, col: 1, maxPoints: 3,
     description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
-  { id: 'backdraft', icon: 'backdraft', name: 'Backdraft', row: 4, col: 2, maxPoints: 1, requires: 'blastWave',
-    description: `Needs Blast Wave. For ${TUNING.backdraft.seconds} s it sucks monsters and bosses to its middle, from inside the circle it leaves burning with Scorched Earth. A charging boss can't be moved.` },
+  { id: 'scorchedEarth', icon: 'scorched-earth', name: 'Scorched Earth', row: 4, col: 2, maxPoints: 1,
+    description: `Your fire stays on the ground for ${SE.trail.lifetimeSeconds} s, ${SE.trail.damage} damage every ${TUNING.burningGround.tickSeconds} s: Flame Dash leaves a trail, Blast Wave leaves the ground it covered burning, and Pyroblast leaves lava all along its path.` },
 
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
-  { id: 'scorchedEarth', icon: 'scorched-earth', name: 'Scorched Earth', row: 5, col: 1, maxPoints: 1,
-    description: `Your fire stays on the ground for ${SE.trail.lifetimeSeconds} s, ${SE.trail.damage} damage every ${TUNING.burningGround.tickSeconds} s: Flame Dash leaves a trail, Blast Wave leaves the ground it covered burning, and Pyroblast leaves lava all along its path.` },
-  { id: 'meteor', icon: 'meteor', name: 'Meteor', row: 5, col: 2, maxPoints: 1,
-    description: `New ability: a meteor falls on the thickest crowd within ${TUNING.meteor.rangePx} px for ${TUNING.meteor.damage} damage, then the ground burns for ${TUNING.meteor.burnSeconds} s. ${TUNING.meteor.cooldownSeconds} s cooldown.` },
+  { id: 'backdraft', icon: 'backdraft', name: 'Backdraft', row: 5, col: 1, maxPoints: 1, requires: 'blastWave',
+    description: `Needs Blast Wave. For ${TUNING.backdraft.seconds} s it sucks monsters and bosses to its middle, from inside the circle it leaves burning with Scorched Earth. A charging boss can't be moved.` },
+  { id: 'hotFeet', icon: 'hot-feet', name: 'Hot Feet', row: 5, col: 2, maxPoints: 1,
+    description: `Each time a monster or boss hits you by touch, Flame Dash's cooldown drops by ${T.hotFeetSecondsPerHit} s. Shots, spells and explosions don't count.` },
 
   { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 6, col: 0, maxPoints: 1, requires: 'pyroblast',
     description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },

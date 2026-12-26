@@ -21,9 +21,10 @@ import { keepOpenTalents, sanitizeTalents, TREE_POINTS, type TalentPoints } from
 // v10: Long Dash becomes Hot Feet, in the same place
 // v11: + the `shieldPotion` key (C, or the first free letter)
 // v12: + the `fireTotem` key (V, or the first free letter)
+// v13: Scorched Earth swaps places with Backdraft, and Meteor with Hot Feet; talents no longer open are refunded
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export interface SaveData {
   version: number;
@@ -66,7 +67,7 @@ export function loadSave(store: KeyValueStore): SaveData {
     const difficulty = version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
     // v6 reshaped the tree, so older builds are refunded.
     const level = levelInfo(d.totalXp).level;
-    const talents = version < 6 ? {} : version <= 8 ? keepOpenTalents(version <= 7 ? mergeBurningGround(d.talents) : d.talents, level) : sanitizeTalents(version === 9 ? renameLongDash(d.talents) : d.talents, level);
+    const talents = version < 6 ? {} : version <= 12 ? keepOpenTalents(upgradeTalents(d.talents), level) : sanitizeTalents(d.talents, level);
     const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
     const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
     let rawKeys = version >= 5 ? d.keys : undefined;
@@ -103,6 +104,11 @@ export function mergeBurningGround(talents: unknown): unknown {
   return had ? { ...rest, scorchedEarth: 1 } : rest;
 }
 
+/** Old talents by the names that replaced them. Builds without old names come out unchanged. */
+function upgradeTalents(talents: unknown): unknown {
+  return renameLongDash(mergeBurningGround(talents));
+}
+
 /** v9 → v10: a point in Long Dash becomes one in Hot Feet, which replaced it. */
 function renameLongDash(talents: unknown): unknown {
   if (typeof talents !== 'object' || talents === null) return talents;
@@ -134,7 +140,7 @@ export const TEST_TALENTS_KEY = 'pyros.testTalents';
 export function loadTestTalents(store: KeyValueStore): TalentPoints {
   try {
     const raw = store.getItem(TEST_TALENTS_KEY);
-    return raw ? keepOpenTalents(renameLongDash(mergeBurningGround(JSON.parse(raw))), TEST_BUILD_LEVEL) : maxAllTalents();
+    return raw ? keepOpenTalents(upgradeTalents(JSON.parse(raw)), TEST_BUILD_LEVEL) : maxAllTalents();
   } catch {
     return maxAllTalents();
   }
