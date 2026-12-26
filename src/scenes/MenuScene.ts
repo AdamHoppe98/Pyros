@@ -156,11 +156,11 @@ export class MenuScene extends Phaser.Scene {
     this.time.delayedCall(ms, () => playArt(mage, 'idle'));
   }
 
-  /** Great Fireball: pull back, swell, throw; the orb flies off and puffs out in smoke. */
+  /** Great Fireball: wind up, sweep, throw; the orb flies off and puffs out in smoke. */
   private showThrow(mage: Phaser.GameObjects.Sprite): void {
     this.act(mage, 'cast');
     this.time.delayedCall(TUNING.casting.greatFireballReleaseSeconds * 1000, () => {
-      const offset = { x: TUNING.player.handOffset.x * MAGE.scale, y: TUNING.player.handOffset.y * MAGE.scale };
+      const offset = { x: TUNING.player.throwHandOffset.x * MAGE.scale, y: TUNING.player.throwHandOffset.y * MAGE.scale };
       const hand = handPoint(mage, mage.flipX, offset);
       this.fx(textureKeys.castFlash, hand.x, hand.y, MAGE.scale);
       const orb = this.add.sprite(hand.x, hand.y, textureKeys.greatFireball).setScale(2).setDepth(3);

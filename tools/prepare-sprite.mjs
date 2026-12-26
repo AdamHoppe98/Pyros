@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // Clean up AI-made sprite sheets for the game (docs/ART_PROMPTS.md):
 //
-//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip][:use=…]> [ … ]
+//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip][:use=…][:at=…]> [ … ]
 //
 // Each sheet holds <frames> frames side by side. Add `:flip` to mirror a sheet whose
 // character faces left (the game's art faces right), `:use=0-1` or `:use=0,2,3` to take
 // only some of a sheet's frames (counted from 0), and `:fit` to scale an upright sheet (e.g. a
 // walk) so the figure is exactly as tall as in the first sheet, instead of by measured pixel size. All frames of all sheets end up in one strip
 // of square frames, <frame> pixels each (default: <size>), written to assets/sprites/<name>.png.
+// `:at=0-620,620-1341,1342-1867` gives each frame's own columns [start, end) in the image, for poses
+// that aren't evenly spaced (each is then lined up by its own feet), or to leave out something
+// painted next to him, such as a thrown fireball. `0-746@396` also says which column is his middle,
+// for a pose where the feet don't show it (a dash with a fire trail).
 //
 // - The first sheet sets the scale: its art is snapped to a grid <size> pixels tall.
 //   Image tools often draw later sheets at a different pixel size, so each sheet's own art
@@ -43,7 +47,7 @@ if (!name || sheetArgs.length === 0 || frame < size) {
 }
 
 const sheets = sheetArgs.map((arg) => {
-  const m = arg.match(/^(.*?):(\d+)((?::flip|:fit|:use=[\d,-]+)*)$/);
+  const m = arg.match(/^(.*?):(\d+)((?::flip|:fit|:use=[\d,-]+|:at=[\d,@-]+)*)$/);
   if (!m) {
     console.error(`"${arg}": add the number of frames after a colon, e.g. "${arg}:6"`);
     process.exit(1);
@@ -54,11 +58,16 @@ const sheets = sheetArgs.map((arg) => {
   if (flipped) mirrorFrames(png, frames);
   const useArg = m[3].match(/:use=([\d,-]+)/)?.[1];
   const use = useArg ? parseFrameList(useArg) : [...Array(frames).keys()];
+  const at = m[3].match(/:at=([\d,@-]+)/)?.[1].split(',').map((r) => r.split(/[-@]/).map(Number));
+  if (at && (flipped || center || at.length !== frames || at.some(([a, b]) => !(a < b && b <= png.width)))) {
+    console.error(`"${arg}": :at needs ${frames} column ranges inside the image, and doesn't go with :flip or --center.`);
+    process.exit(1);
+  }
   if (use.some((f) => f >= frames)) {
     console.error(`"${arg}": :use asks for a frame past the last one (${frames - 1}).`);
     process.exit(1);
   }
-  return { file: m[1], frames, png, flipped, use, fit: m[3].includes(':fit') };
+  return { file: m[1], frames, png, flipped, use, columns: at, fit: m[3].includes(':fit') };
 });
 
 /** "0-1" → [0, 1]; "0,2,3" → [0, 2, 3]. */
@@ -145,6 +154,7 @@ function analyse(sheet) {
       box: { x0: 0, y0: 0, x1: biggest - 1, y1: biggest - 1 },
     };
   }
+  if (sheet.columns) return analyseColumns(sheet, { W, H, data, at, solid });
   let x0 = fw, y0 = H, x1 = -1, y1 = -1;
   for (const f of sheet.use)
     for (let y = 0; y < H; y++)
@@ -159,6 +169,29 @@ function analyse(sheet) {
       for (let x = x0; x <= x1; x++) if (solid(f * fw + x, y)) xs.push(x);
   xs.sort((a, b) => a - b);
   return { ...sheet, W, H, data, fw, at, solid, ranges, box: { x0, y0, x1, y1 }, anchorX: xs[Math.floor(xs.length / 2)] + 0.5, baseY: y1 + 1, pixel: artPixelSize(sheet.png) };
+}
+
+/** A sheet with `:at` columns: the same ground line for all frames, but each has its own feet to line up by. */
+function analyseColumns(sheet, { W, H, data, at, solid }) {
+  const ranges = sheet.columns;
+  let y0 = H, y1 = -1, widest = 0;
+  for (const f of sheet.use) {
+    let x0 = W, x1 = -1;
+    for (let y = 0; y < H; y++)
+      for (let x = ranges[f][0]; x < ranges[f][1]; x++)
+        if (solid(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0) { console.error(`${sheet.file}: no visible pixels in columns ${ranges[f].slice(0, 2).join('-')}.`); process.exit(1); }
+    widest = Math.max(widest, x1 - x0 + 1);
+  }
+  const footTop = y1 - Math.floor((y1 - y0 + 1) / 4);
+  const feet = ranges.map(([a, b, middle]) => {
+    if (middle !== undefined) return middle + 0.5;
+    const xs = [];
+    for (let y = footTop; y <= y1; y++) for (let x = a; x < b; x++) if (solid(x, y)) xs.push(x);
+    xs.sort((p, q) => p - q);
+    return (xs[Math.floor(xs.length / 2)] ?? (a + b) / 2) + 0.5;
+  });
+  return { ...sheet, W, H, data, at, solid, ranges, feet, box: { x0: 0, y0, x1: widest - 1, y1 }, baseY: y1 + 1, pixel: artPixelSize(sheet.png) };
 }
 
 /**
@@ -207,7 +240,7 @@ function anchorOf(s, f) {
     const b = s.boxes[f];
     return { x: (b.x0 + b.x1 + 1) / 2, y: (b.y0 + b.y1 + 1) / 2 + (baseRow - frame / 2) * s.cell };
   }
-  return { x: s.ranges[f][0] + s.anchorX, y: s.baseY };
+  return { x: s.feet ? s.feet[f] : s.ranges[f][0] + s.anchorX, y: s.baseY };
 }
 
 let outFrame = 0;

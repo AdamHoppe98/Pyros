@@ -1057,7 +1057,7 @@ export class GameScene extends Phaser.Scene {
     this.lastGreatFireballAt = now;
     this.lastCastAt = now;
     this.playAction('cast');
-    // He pulls the flame back and swells it; the orb leaves on the throw, aimed at that moment.
+    // He winds up and sweeps his arm forward; the orb leaves on the throw, aimed at that moment.
     this.time.delayedCall(TUNING.casting.greatFireballReleaseSeconds * 1000, () => this.releaseGreatFireball());
   }
 
@@ -1068,7 +1068,7 @@ export class GameScene extends Phaser.Scene {
     if (target) this.faceTowards(target.x - this.player.x);
     else this.faceTowards(this.facing.x);
     // From his hand (after turning), with a big flash.
-    const hand = this.handPoint();
+    const hand = this.handPoint(TUNING.player.throwHandOffset);
     const angle = target ? Math.atan2(target.y - hand.y, target.x - hand.x) : Math.atan2(this.facing.y, this.facing.x);
     this.playOnce(Tex.CastFlash, hand.x, hand.y, 1.8);
     this.launchGreatFireball(hand, angle);
@@ -1208,7 +1208,7 @@ export class GameScene extends Phaser.Scene {
     this.lastCastAt = now;
     this.faceTowards(target.x - this.player.x);
     this.playAction('castQuick');
-    const hand = this.handPoint();
+    const hand = this.handPoint(TUNING.player.throwHandOffset);
     const angle = Math.atan2(target.y - hand.y, target.x - hand.x);
     this.playOnce(Tex.CastFlash, hand.x, hand.y, 4);
 
@@ -1572,8 +1572,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** His flaming hand, on the side he faces. */
-  private handPoint() {
-    return handPoint(this.player, this.player.flipX, TUNING.player.handOffset);
+  private handPoint(offset: { x: number; y: number } = TUNING.player.handOffset) {
+    return handPoint(this.player, this.player.flipX, offset);
   }
 
   // ── Pause and run end ─────────────────────────────────────────────────

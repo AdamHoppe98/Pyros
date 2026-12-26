@@ -359,10 +359,10 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   - **Global cooldown of 0.5 s** shared by Q, E, F and R (it starts when a spell is released, so
     after Pyroblast's cast), so cast animations never overlap. The
     dash is not on it, so you can always dodge. The HUD dims the ready spell boxes during it; a spell that is still recharging keeps showing its own cooldown.
-  - **Great Fireball (Q):** he pulls the flame to his chest, it swells, he throws it. The orb
-    leaves on the throw, 0.15 s after the key press, aimed at that moment.
-  - **Pyroblast (E):** the Great Fireball throw, slowed to fill the cast (pull back and swell
-    while casting, throw on release) **[P]**. The orb leaves when the cast finishes, aimed at that moment.
+  - **Great Fireball (Q):** he winds up with the flame behind him, sweeps his arm forward and
+    throws (new cast art, user, 2026-12-26). The orb leaves his outstretched hand on the throw, 0.15 s after the key press, aimed at that moment.
+  - **Pyroblast (E):** the Great Fireball throw, slowed to fill the cast (he holds the wind-up
+    while casting, sweep and throw on release) **[P]**. The orb leaves when the cast finishes, aimed at that moment.
   - **Blast Wave (F):** he pushes both hands down, fire flares at his feet, then it bursts. The
     ring spawns 0.25 s after the key press, from where he stands then.
   - **Flame Dash (Space):** he leans forward, then dashes stretched out. The lean plays as the dash
@@ -400,7 +400,7 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
   - The drawn parts (flash, flame, burst, explosion, smoke, the Blast Wave ring) are sprites with interim art until
     the user's AI sprites replace them (`docs/ART_PROMPTS.md`); trails, sparks and the shake are code.
 - **Mage animation frames** (one sheet, `assets/sprites/player.png`, square frames side by side):
-  0–1 idle, 2–5 walk, 6–8 cast (pull back, swell, throw), 9–10 dash (lean, dash), 11–13 Blast
+  0–1 idle, 2–5 walk, 6–8 cast (wind up, sweep, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst). A sheet with fewer frames still works: missing
   animations show the idle frame.
 - **Healing:** no built-in regen. HP only comes back from **chests** and from **Cauterize**, which is built in (heal on every kill, 50 HP on a boss kill, §6.2).

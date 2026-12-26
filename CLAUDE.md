@@ -50,7 +50,7 @@ must keep their speed (projectiles) set `body.customSeparateX/Y = true`.
 - `public/`: static files served as-is (the favicon; audio goes here later)
 - `docs/`: `ART_PROMPTS.md` (AI art prompts, style guide, how to add images)
 - `assets/source/`: the user's original art files (not loaded by the game)
-- `tools/prepare-sprite.mjs` (`npm run sprite`): cleans AI sprite sheets (crop, snap to a pixel grid, hard alpha) and joins several into `assets/sprites/<name>.png`. Characters are lined up by their feet; `--center` is for effects. Options per sheet: `:use=`, `:fit`, `:flip`. The exact command for each finished sprite is in `docs/ART_PROMPTS.md`
+- `tools/prepare-sprite.mjs` (`npm run sprite`): cleans AI sprite sheets (crop, snap to a pixel grid, hard alpha) and joins several into `assets/sprites/<name>.png`. Characters are lined up by their feet; `--center` is for effects. Options per sheet: `:use=`, `:at=`, `:fit`, `:flip`. The exact command for each finished sprite is in `docs/ART_PROMPTS.md`
 
 ## Architecture rules
 

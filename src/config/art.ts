@@ -82,17 +82,17 @@ export const ART: readonly ArtEntry[] = [
   {
     key: textureKeys.player,
     // Shown 48 px tall (bigger than his 32 px hitbox) so the hero reads well in a crowd (user, 2026-12-15).
-    // Files from `npm run sprite -- player --size 32 --frame 48` have room for throws and the
-    // dash: 48 px frames fitted to 72 keep the mage himself 48 tall (32 × 1.5).
+    // Files from `npm run sprite -- player --size 32 --frame 56` have room for throws and the
+    // dash: 56 px frames fitted to 84 keep the mage himself 48 tall (32 × 1.5).
     pixel: { art: S.MAGE, pixelSize: 3 },
-    fileSize: 72,
+    fileSize: 84,
     anims: [
       loop('idle', [0, 1], 4),
       loop('walk', [2, 3, 4, 5], 8),
       once('cast', [6, 7, 8], 14),
-      once('castQuick', [7, 8], 20),
-      // Pyroblast's cast: pull back, swell, then hold the swell until the throw (castQuick).
-      once('castHold', [6, 7], 4),
+      once('castQuick', [7, 8], 12),
+      // Pyroblast's cast: hold the wind-up until the throw (castQuick).
+      once('castHold', [6], 4),
       once('dash', [9, 10], 14),
       once('blast', [11, 12, 13], 12),
     ],

@@ -11,6 +11,8 @@ export const TUNING = {
     radius: 16,
     /** Where his flaming hand is, from his centre, facing right; fireballs start here. */
     handOffset: { x: 16, y: -4 },
+    /** The same for his outstretched hand on the throw frame: Great Fireball and Pyroblast start here. */
+    throwHandOffset: { x: 26, y: -2 },
     /** Shield can't go above this share of max HP (SPEC.md §4.4). */
     shieldCapFraction: 0.5,
     /** The shield bar is full at this much shield, whatever your max HP (user, 2026-12-23). */

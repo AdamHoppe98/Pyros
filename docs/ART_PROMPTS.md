@@ -113,11 +113,11 @@ at a time.
 **1. Casting a fireball (3 frames)**
 ```
 Sheet 1: CASTING, 3 frames side by side.
-1) He pulls his burning hand back towards his chest; the flame shrinks and glows hotter.
-2) The flame swells in his hand into a bigger ball of fire, bright yellow core, his whole
-   body tensed, leaning back slightly.
-3) He thrusts his arm forward and throws: the arm is stretched out to the right, the
-   fireball leaving his open palm, a short trail of sparks behind it.
+1) Wind-up: his burning hand is drawn back behind him, the other hand reaches forward for
+   balance, body tensed.
+2) Sweep: he swings the arm forward, robe flying back, an arc of fire in front of his open hand.
+3) Follow-through: the arm is stretched out to the right, the hand open and empty. No fireball
+   in the picture (the game draws it).
 ```
 
 **2. Dash (2 frames)**
@@ -142,7 +142,7 @@ Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`
 `mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
 
 ```
-npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/mage-cast.png:3:fit" "assets/source/mage-dash.png:2" "assets/source/mage-blast.png:3"
+npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/Hooded Fire Mage Throwing Sequence.png:3:fit:at=0-620,620-1341,1342-1867" "assets/source/mage-dash.png:2:at=0-746@338,746-1774@1225" "assets/source/mage-blast.png:3"
 ```
 
 This is the command that built the current mage: the 2 standing frames of the first sheet,
@@ -151,6 +151,10 @@ then the walk cycle, cast, dash and Blast Wave. The order matters.
 - `:fit` scales an upright sheet (walk, cast) so he's exactly as tall as when standing; image
   tools tend to draw each sheet at a slightly different size. Crouched sheets (dash, Blast Wave)
   are scaled by their measured pixel size instead, so he stays lower there.
+- `:at=0-620,620-1341,1342-1867` gives each frame's own columns in the image, when the poses aren't
+  evenly spaced, or to leave something out. The throwing sheet has a fireball painted next to his
+  last pose; it's cut off there, because the game throws a real one. `0-746@338` also says which
+  column is his middle, for the dash.
 - `:flip` mirrors a sheet where he faces left. The tool lines all sheets up by his feet
 and keeps the scale of the first sheet, so he doesn't jump between animations. Animations you
 haven't made yet just show him standing.
@@ -538,11 +542,11 @@ npm run sprite -- <name> --size <pixels> "assets/source/<your image>.png:<frames
   images; their frames are joined in that order and lined up by the character's feet.
 - `--size`: how many pixels tall the art should be. Use the "art size" from the table, or
   double it for more detail.
-- `--frame` (optional): the frame size, if the art needs room around it (the mage uses 48).
+- `--frame` (optional): the frame size, if the art needs room around it (the mage uses 56).
 - Keep your original images in `assets/source/`. The game only reads `assets/sprites/`.
 
 Example (the mage, see "The mage's spell animations" for all his sheets):
-`npm run sprite -- player --size 32 --frame 48 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6"`
+`npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6"`
 
 **Images that are already clean pixel art** go straight in:
 
@@ -565,7 +569,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 
 | File | Frames | Art size per frame | Shown in game at |
 |---|---|---|---|
-| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 48 × 48 frames (use the command above) | 48 tall |
+| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 56 × 56 frames (use the command above) | 48 tall |
 | `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
 | `monster-imp` | 2 | 12 × 12 | 24 × 24 |
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |
