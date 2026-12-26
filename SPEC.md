@@ -194,7 +194,8 @@ unlocks it.
 **Map 5, the Rift Sanctum** (user, 2026-12-23: their ideas for a pylon grid, big purple balls and
 walking bombs; theme and numbers from Claude's plan). A ruined temple floating in the void. It's
 harder through the **Bombling**, the **Void Orb** and the lethal **Pylon Grid** (all below); the spawn
-rate rises only a little because map 4's crowd is already near the 300-monster cap. Winning map 4
+rate rises only a little because map 4's crowd is already near the 300-monster cap. Its **imp weight is
+half** of what it was (user, 2026-12-26), with Bomblings kept at about one pack every 5 s. Winning map 4
 unlocks it. A map 4 win from before map 5 existed isn't recorded in the save, so it has to be won again.
 
 - The map's XP multiplier stacks with the difficulty multiplier (§9): both multiply the run's XP
