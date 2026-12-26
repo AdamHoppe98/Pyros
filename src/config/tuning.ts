@@ -230,7 +230,7 @@ export const TUNING = {
     /** Where its flame is, above its middle: its fireballs start here. */
     flameOffsetY: -20,
   },
-  /** Backdraft talent: Blast Wave sucks enemies inside its circle to the middle (user, 2026-12-26). Its reach is the wave's. */
+  /** Backdraft talent: Blast Wave sucks enemies to its middle, from inside the circle of ground it burns (`scorchedEarth.embers`; user, 2026-12-26). */
   backdraft: {
     seconds: 2,
     /** Replaces their own walking. Faster than any monster. */

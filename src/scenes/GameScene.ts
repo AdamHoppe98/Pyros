@@ -142,7 +142,7 @@ export class GameScene extends Phaser.Scene {
   private lastFireTotemAt = 0;
   /** The Fire Totem standing on the map (at most one); times in scene ms. */
   private totem: { sprite: Phaser.GameObjects.Sprite; until: number; nextShotAt: number } | null = null;
-  /** Backdraft: the Blast Wave circle whose enemies are being sucked to its middle, until when (ms). */
+  /** Backdraft: the circle on the ground whose enemies are being sucked to its middle, until when (ms). */
   private pull: { x: number; y: number; radiusPx: number; until: number } | null = null;
   private spawnTimer = 0;
   /** Fraction of a monster carried between spawns (difficulty can ask for 0.5 or 1.5 per spawn). */
@@ -1344,7 +1344,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Backdraft: for a moment Blast Wave sucks monsters and the boss inside its circle to the middle. Runs after
+   * Backdraft: for a moment Blast Wave sucks monsters and the boss inside the circle on the ground to its middle. Runs after
    * they've picked their own way, and replaces it. A boss's charge and its warning lane stay true.
    */
   private updateBackdraft(now: number): void {
@@ -1385,7 +1385,9 @@ export class GameScene extends Phaser.Scene {
       const ring = this.add.sprite(x, y, Tex.BlastWave).setDepth(6).setScale(0.02);
       playArt(ring, 'fx');
       this.wave = { x, y, startedAt: this.time.now, hit: new Set(), ring, cutSeconds: 0 };
-      if (this.talents.backdraft) this.pull = { x, y, radiusPx: this.talents.blastWaveRadiusPx, until: this.time.now + TUNING.backdraft.seconds * 1000 };
+      // The circle Scorched Earth burns, a bit inside the wave's reach; the same size without that talent.
+      const radiusPx = this.talents.blastWaveRadiusPx * TUNING.scorchedEarth.embers.radiusFraction;
+      if (this.talents.backdraft) this.pull = { x, y, radiusPx, until: this.time.now + TUNING.backdraft.seconds * 1000 };
       this.events.emit(GameEvent.BlastWaveCast);
     });
   }

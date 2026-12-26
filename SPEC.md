@@ -571,9 +571,10 @@ and Chain Blast. Their E key goes to Pyroblast.
     Rapid Fire don't count. It aims like the auto-attack (boss first), within 550 px **of the totem**.
   - Enemies ignore it and can't destroy it [P].
 - **Backdraft** (user, 2026-12-26; row 5, 1 point, **needs Blast Wave**; the name is [P]): for **2 s**
-  after the ring bursts out, monsters and bosses **inside the wave's circle** are sucked to its middle
+  after the ring bursts out, monsters and bosses **inside the circle on the ground** are sucked to its middle
   (where it was cast, not where you are now), so you can step out and leave them bunched up. The
-  circle is Blast Wave's reach: 180 px, up to 240 px with Wide Wave (user, 2026-12-26; was 320 px).
+  circle is the one Scorched Earth burns, 80% of the wave's reach: 144 px, up to 192 px with Wide Wave,
+  and the same size without Scorched Earth (user, 2026-12-26; was 320 px).
   - Monsters move at **280 [P]** (faster than any of them walks), bosses at **150 [P]**.
   - A boss that is **charging, or showing its charge lane, isn't moved**, so the warning stays true [P].
   - They still hurt you by touch, and Bomblings still light their fuse. Embers spiral inward to show it.

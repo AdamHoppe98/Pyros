@@ -65,7 +65,7 @@ export const TALENTS: readonly TalentDef[] = [
   { id: 'ricochet', icon: 'ricochet', name: 'Ricochet', row: 4, col: 1, maxPoints: 3,
     description: `A fireball that kills flies on to the nearest other enemy within ${TUNING.ricochet.rangePx} px. 1 bounce per point.` },
   { id: 'backdraft', icon: 'backdraft', name: 'Backdraft', row: 4, col: 2, maxPoints: 1, requires: 'blastWave',
-    description: `Needs Blast Wave. For ${TUNING.backdraft.seconds} s it sucks monsters and bosses inside its circle to the middle. A charging boss can't be moved.` },
+    description: `Needs Blast Wave. For ${TUNING.backdraft.seconds} s it sucks monsters and bosses to its middle, from inside the circle it leaves burning with Scorched Earth. A charging boss can't be moved.` },
 
   { id: 'pyroblast', icon: 'pyroblast', name: 'Pyroblast', row: 5, col: 0, maxPoints: 1,
     description: `New ability: stand still for ${TUNING.pyroblast.castSeconds} s to cast a fireball ×${TUNING.pyroblast.sizeMultiplier} the size and damage of the Great Fireball. Moving cancels it. ${TUNING.pyroblast.cooldownSeconds} s cooldown.` },
