@@ -519,6 +519,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-meteor-shower` | Meteor Shower (Meteor brings smaller ones) | The Meteor rock with a small badge of three tiny falling rocks. |
 | `icon-fire-totem` | Fire Totem (V), and the Fire Totem talent | A carved wooden idol's face with glowing eyes and mouth, fire burning on top of its head. |
 | `icon-backdraft` | Backdraft (Blast Wave sucks enemies in) | The Blast Wave ring with a small badge of gold arrows pointing to a white middle. |
+| `icon-ignite` | Ignite (Great Fireball and Pyroblast set enemies on fire) | The Great Fireball symbol with a small flame badge. |
 | `icon-fire-ward` | Fire Ward (no damage while casting Pyroblast) | The Pyroblast sun with a small gold shield badge. |
 | `icon-twin-orbs` | Twin Orbs (Q throws two Great Fireballs) | Two small Great Fireballs flying side by side to the upper right, one higher than the other. |
 | `icon-hotter-flames` | Hotter Flames (auto-attack damage), and the auto-attack on the Character screen | A tall single flame, white-hot at the bottom, with a gold plus badge. |

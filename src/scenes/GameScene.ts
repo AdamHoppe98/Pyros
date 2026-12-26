@@ -26,6 +26,7 @@ import { loadSave, loadTestMap, loadTestTalents, writeSave, writeTestMap } from 
 import { quickWaveCutSeconds, talentEffects, type TalentEffects } from '../logic/talents';
 import { castProgress, judgePress, pressExpired, startCast, stepCast, type Cast, type PressChecks } from '../logic/cast';
 import { pullVelocity } from '../logic/pull';
+import { burnIgnites, ignite } from '../logic/ignite';
 import { densestSpot, findNearest, moreSpots, pickTarget } from '../logic/targeting';
 import { crossedThresholds } from '../logic/thresholds';
 import { Boss } from './Boss';
@@ -90,6 +91,8 @@ const PYLON_LOOK = { depth: 2, baseY: 0.6, riseSeconds: 0.35, beamFadeSeconds: 0
  * spread over the orb. Fainter than the small trail: this many big embers on top of each other burn out to white.
  */
 const PYRO_TRAIL = { scale: 2.4 * TUNING.pyroblast.sizeMultiplier * 0.7, lifespanMs: 900, alpha: 0.4, perFrame: 2, spreadPx: 8 };
+/** Embers a second from a small enemy, doubled by its first ignite; more ignites and bigger enemies shed more. */
+const IGNITE_EMBERS = 5;
 /** Pause between the run ending and the results screen. */
 const END_DELAY_MS = 1500;
 
@@ -114,6 +117,8 @@ export class GameScene extends Phaser.Scene {
   private greatTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private pyroTrail!: Phaser.GameObjects.Particles.ParticleEmitter;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
+  /** Rising embers on ignited enemies, drawn over them (bosses too). */
+  private igniteEmbers!: Phaser.GameObjects.Particles.ParticleEmitter;
   /** Warm light around the mage, so he stays easy to find in a crowd. */
   private wardRing!: Phaser.GameObjects.Arc;
   private playerGlow!: Phaser.GameObjects.Container;
@@ -298,12 +303,12 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.greatFireballs, this.monsters, (g, m) => {
       if (!(g as Projectile).firstHit(m)) return;
       this.greatFireballImpact(g as Projectile, (m as Monster).x, (m as Monster).y);
-      this.damageMonster(m as Monster, (g as Projectile).hitDamage());
+      this.orbHit(m as Monster, (g as Projectile).hitDamage());
     }, (_g, m) => !(m as Monster).isLit);
     this.physics.add.overlap(this.greatFireballs, this.bosses, (g, b) => {
       if (!(g as Projectile).firstHit(b)) return;
       this.greatFireballImpact(g as Projectile, (g as Projectile).x, (g as Projectile).y);
-      this.damageBoss(b as Boss, (g as Projectile).hitDamage());
+      this.orbHit(b as Boss, (g as Projectile).hitDamage());
     });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
       this.burn(m as Monster);
@@ -371,6 +376,7 @@ export class GameScene extends Phaser.Scene {
     this.emitTrails();
     this.updateBlastWaves(time);
     this.updateBurningGround(time);
+    this.updateIgnites(dt);
 
     this.drawHpBar();
     this.updateHud(time);
@@ -1114,6 +1120,29 @@ export class GameScene extends Phaser.Scene {
     if (this.talents.overcharge) orb.firstHitMultiplier = TUNING.talents.overchargeMultiplier;
   }
 
+  /** A Great Fireball or Pyroblast hits an enemy: its damage, and with Ignite a burn on top. */
+  private orbHit(enemy: Monster | Boss, damage: number): void {
+    // Lit first: if the hit kills, the pooled sprite may already be someone else afterwards.
+    if (this.talents.ignite) enemy.ignites.push(ignite(damage, TUNING.ignite));
+    this.damageEnemy(enemy, damage);
+  }
+
+  /** Ignite: everything on fire takes its burns' damage and sheds embers. */
+  private updateIgnites(dt: number): void {
+    const boss = this.activeBoss();
+    const enemies: (Monster | Boss)[] = boss ? [...this.activeMonsters(), boss] : this.activeMonsters();
+    for (const enemy of enemies) {
+      if (enemy.ignites.length === 0 || !enemy.active) continue;
+      const { damage, left } = burnIgnites(enemy.ignites, dt, TUNING.ignite);
+      enemy.ignites = left;
+      const r = (enemy.body as Phaser.Physics.Arcade.Body).halfWidth;
+      if (Math.random() < IGNITE_EMBERS * dt * (1 + left.length) * (r / 14)) {
+        this.igniteEmbers.emitParticleAt(enemy.x + Phaser.Math.FloatBetween(-r, r), enemy.y + Phaser.Math.FloatBetween(-r, r * 0.8), 1);
+      }
+      if (damage > 0) this.damageEnemy(enemy, damage);
+    }
+  }
+
   /** Is any enemy (boss or monster) within this range of the player? Greys out Q and E in the HUD. */
   private hasTargetWithin(rangePx: number): boolean {
     return pickTarget<Phaser.Physics.Arcade.Sprite>(this.player, this.hittableMonsters(), this.activeBoss(), rangePx) !== null;
@@ -1610,6 +1639,17 @@ export class GameScene extends Phaser.Scene {
         blendMode: Phaser.BlendModes.ADD,
       })
       .setDepth(16);
+    this.igniteEmbers = this.add
+      .particles(0, 0, textureKeys.ember, {
+        emitting: false,
+        lifespan: { min: 300, max: 600 },
+        speedX: { min: -12, max: 12 },
+        speedY: { min: -60, max: -25 },
+        scale: { start: 2, end: 0 },
+        tint: fire,
+        blendMode: Phaser.BlendModes.ADD,
+      })
+      .setDepth(10);
     // Ice splinters: Shatter Lines bursting and Shardlings breaking.
     this.iceSparks = this.add
       .particles(0, 0, textureKeys.ember, {

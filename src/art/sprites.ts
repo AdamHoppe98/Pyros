@@ -1125,7 +1125,7 @@ export const ICON_NAMES = [
   'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
   'rapid-fire', 'wide-wave', 'scorched-earth', 'combustion', 'meteor-shower',
   'meteor', 'ricochet', 'twin-orbs', 'fire-ward', 'hot-feet',
-  'warm-start', 'shield-potion', 'fire-totem', 'backdraft',
+  'warm-start', 'shield-potion', 'fire-totem', 'backdraft', 'ignite',
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -1386,5 +1386,6 @@ export const ICONS: Record<IconName, PixelArt> = {
   'twin-orbs': icon(GLYPH.twinOrbs),
   'fire-totem': icon(GLYPH.totem),
   backdraft: icon(GLYPH.blastWave, BADGE.inward),
+  ignite: icon(GLYPH.greatFireball, BADGE.flame),
   'fire-ward': icon(GLYPH.pyroblast, BADGE.shield),
 };

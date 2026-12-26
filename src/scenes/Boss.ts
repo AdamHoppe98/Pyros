@@ -4,6 +4,7 @@ import { TUNING } from '../config/tuning';
 import { behaviourAt, createBrain, isEnraged, isOrbLocked, rushed, stepBrain, type AttackRules, type BrainOutput, type BrainState } from '../logic/bossBrain';
 import type { Point } from '../logic/geometry';
 import { advanceStride, chargePose, movePose, REST_POSE, windupPose, withHit, withTremble, type Pose } from '../logic/motion';
+import type { Ignite } from '../logic/ignite';
 import { centerCircle, playArt } from './body';
 import { drawPosed, type Posed } from './motion';
 
@@ -26,6 +27,8 @@ export class Boss extends Phaser.Physics.Arcade.Sprite implements Posed {
   chargeHasHit = false;
   /** When it last took damage (scene time, ms), for the hit squash. */
   hitAt = -Infinity;
+  /** Burns from Ignite, each on its own timer. */
+  ignites: Ignite[] = [];
   pose: Pose = REST_POSE;
   private stride = 0;
 
@@ -42,6 +45,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite implements Posed {
     this.hp = this.maxHp;
     this.brain = createBrain();
     this.hitAt = -Infinity;
+    this.ignites = [];
     this.stride = 0;
     centerCircle(this, def.radius);
     this.setCollideWorldBounds(true).setDepth(9);

@@ -230,6 +230,8 @@ export const TUNING = {
     /** How far beside the mage it's planted, on the side he faces. */
     besidePx: 40,
   },
+  /** Ignite talent: Great Fireball and Pyroblast hits burn on for this share of their damage (user, 2026-12-26). */
+  ignite: { damageFraction: 0.4, seconds: 10, tickSeconds: 1 },
   /** Backdraft talent: Blast Wave sucks enemies to its middle, from inside the circle of ground it burns (`scorchedEarth.embers`; user, 2026-12-26). */
   backdraft: {
     seconds: 2,

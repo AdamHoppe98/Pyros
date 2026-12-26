@@ -10,7 +10,7 @@ export type TalentId =
   | 'rapidFire' | 'wideWave' | 'burningSkin'
   | 'overcharge' | 'ricochet' | 'backdraft'
   | 'pyroblast' | 'scorchedEarth' | 'meteor'
-  | 'fireWard' | 'twinOrbs'
+  | 'fireWard' | 'ignite' | 'twinOrbs'
   | 'fireTotem' | 'combustion' | 'meteorShower';
 
 export interface TalentDef {
@@ -76,6 +76,8 @@ export const TALENTS: readonly TalentDef[] = [
 
   { id: 'fireWard', icon: 'fire-ward', name: 'Fire Ward', row: 6, col: 0, maxPoints: 1, requires: 'pyroblast',
     description: 'Needs Pyroblast. While you cast Pyroblast, nothing can hurt you, not even a boss charge.' },
+  { id: 'ignite', icon: 'ignite', name: 'Ignite', row: 6, col: 1, maxPoints: 1,
+    description: `Great Fireball and Pyroblast set every enemy they hit on fire for ${pct(TUNING.ignite.damageFraction)} of the hit's damage over ${TUNING.ignite.seconds} s. Each hit burns on its own, so they add up.` },
   { id: 'twinOrbs', icon: 'twin-orbs', name: 'Twin Orbs', row: 6, col: 2, maxPoints: 1,
     description: 'The Great Fireball comes in twos: the second orb flies at the nearest other enemy.' },
 

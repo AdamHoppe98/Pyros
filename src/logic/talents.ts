@@ -138,6 +138,8 @@ export interface TalentEffects {
   combustionChance: number;
   meteorShower: boolean;
   fireTotem: boolean;
+  /** Great Fireball and Pyroblast hits burn on. */
+  ignite: boolean;
   /** Blast Wave sucks enemies to where it was cast. */
   backdraft: boolean;
   burningSkinDamage: number;
@@ -170,6 +172,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     combustionChance: TUNING.combustion.chancePerPoint * p('combustion'),
     meteorShower: p('meteorShower') > 0,
     fireTotem: p('fireTotem') > 0,
+    ignite: p('ignite') > 0,
     backdraft: p('backdraft') > 0,
     burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
     fireWard: p('fireWard') > 0,

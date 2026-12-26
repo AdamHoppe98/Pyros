@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { MonsterType } from '../logic/monsters';
 import { TUNING } from '../config/tuning';
 import { advanceStride, movePose, REST_POSE, withHit, withSwell, withTremble, type Pose } from '../logic/motion';
+import type { Ignite } from '../logic/ignite';
 import { centerCircle, playArt } from './body';
 import { drawPosed, type Posed } from './motion';
 
@@ -18,6 +19,8 @@ export class Monster extends Phaser.Physics.Arcade.Sprite implements Posed {
   fuseEndsAt: number | null = null;
   /** When it last took damage (scene time, ms), for the hit squash. */
   hitAt = -Infinity;
+  /** Burns from Ignite, each on its own timer. */
+  ignites: Ignite[] = [];
   pose: Pose = REST_POSE;
   private stride = 0;
 
@@ -35,6 +38,7 @@ export class Monster extends Phaser.Physics.Arcade.Sprite implements Posed {
     this.xp = stats.xp;
     this.fuseEndsAt = null;
     this.hitAt = -Infinity;
+    this.ignites = [];
     this.stride = Math.random() * 2; // out of step with its pack
     centerCircle(this, stats.radius);
     this.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);

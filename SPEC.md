@@ -448,10 +448,10 @@ Designed with the user on 2026-12-15, starting from `talentTree.md`.
 - Points are spent **only on the start screen**, between runs. **[PROPOSAL]** Free respec there.
 - Rows can hold **1, 2 or 3 talents** (user, 2026-12-17). The tree has **8 rows** since
   2026-12-17 (was 5).
-- The tree holds **43 points** (since 2026-12-26: Backdraft and Fire Totem came in; 41 since 2026-12-23: Steady Hands and Cauterize left, Hot Feet came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
+- The tree holds **44 points** (since 2026-12-26: Backdraft, Fire Totem and Ignite came in; 41 since 2026-12-23: Steady Hands and Cauterize left, Hot Feet came in; before that 44: 43 since the second batch, 2026-12-17; +1 for Fire Ward and −2 for
   Cauterize going to 1 point, 2026-12-20; −3 for the burning-ground merge, +1 Scorched Earth, +3
   Combustion, +1 Meteor Shower, 2026-12-22). Level 30 gives 39 (10 at the start + 29). So at max
-  level you leave 4 points out. A level-1 player (10 points) can open
+  level you leave 5 points out. A level-1 player (10 points) can open
   rows 1–4.
 - **Layout:** each row shows only its talents, **centred**: a row with one talent has it in the
   middle, a row with two has the pair centred. Empty slots aren't drawn (user, 2026-12-16).
@@ -472,10 +472,10 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22) |
-| 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Twin Orbs** *new* (1): Q throws two Great Fireballs | |
+| 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Ignite** (1, user, 2026-12-26): Great Fireball and Pyroblast burn what they hit for 40% of their damage over 10 s | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
 | 8 | **Fire Totem** (1, user, 2026-12-26): new ability on **V**, a totem that pulses half-strength Blast Waves for 10 s | **Combustion** (3, user, 2026-12-22): a dying monster may explode, 10% per point | **Meteor Shower** (1, needs Meteor, user, 2026-12-22): 2 smaller meteors fall with it |
 
-Points per row: 9, 7, 3, 9, 5, 3, 2, 5 = 43. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
+Points per row: 9, 7, 3, 9, 5, 3, 3, 5 = 44. Row unlock costs: 3, 6, 9, 12, 15, 18, 21 points in
 the rows above.
 
 **Second batch (user, 2026-12-17),** picked from a list of ideas: Ember Field, Ricochet, Living
@@ -564,6 +564,13 @@ and Chain Blast. Their E key goes to Pyroblast.
   has a **10% chance per point** (30% at 3) to explode **0.15 s [P]** later: **32 damage [P]** to
   every enemy within **60 px [P]**, bosses too. A monster an explosion kills rolls again, so
   explosions can chain through a crowd. They never hurt you.
+- **Ignite** (user, 2026-12-26; row 7, 1 point [P], passive): every enemy a Great Fireball or Pyroblast hits
+  burns for **40% of that hit's damage over 10 s**, in 10 equal ticks, one a second [P].
+  - **Each hit is its own burn with its own timer.** A new one doesn't remove or refresh the ones already
+    there; they all run at once and add up (both orbs of Twin Orbs count).
+  - The share is of the damage the hit did, so Bigger Bang and Overcharge raise it [P]. Without
+    talents: 26 from a Great Fireball, 128 from a Pyroblast. Bosses burn too.
+  - Burning enemies shed embers. The burn can kill, and counts as a normal kill. A lit Bombling isn't hurt by it.
 - **Fire Totem (V)** (user, 2026-12-26; row 8, 1 point): plants a totem beside the mage that stands for
   **10 s [P]** and sends out a **Blast Wave around itself every 2 s [P]** (5 in all). **25 s cooldown [P]**,
   instant, on the global cooldown; it needs no target. Only one stands at a time.
@@ -587,7 +594,7 @@ and Chain Blast. Their E key goes to Pyroblast.
 The first batch was built on 2026-12-17; the talent cards got shorter (56 px) so 8 rows fit above
 the buttons.
 
-**More talents:** on hold (user, 2026-12-23), apart from Backdraft and Fire Totem (user, 2026-12-26). Row 7 has a free slot.
+**More talents:** on hold (user, 2026-12-23), apart from Backdraft, Fire Totem and Ignite (user, 2026-12-26). Every slot in the 8 rows is taken.
 
 ### 6.3 Milestones
 
@@ -789,9 +796,9 @@ How to get *good* assets (no quick fixes):
   the art list like any sprite (`icon-<name>`, a PNG in `assets/sprites/` replaces the interim
   one). Interim icons are drawn in code until then. `docs/ART_PROMPTS.md` gets a **base prompt
   for icons** (shared frame, palette, lighting, readable at small size) and **one prompt per
-  icon**: the 6 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Fire Totem), the 23
+  icon**: the 6 abilities (Flame Dash, Great Fireball, Pyroblast, Blast Wave, Meteor, Fire Totem), the 24
   talents, and Cauterize (built in). Ability talents (Pyroblast, Blast Wave, Meteor, Fire Totem) use the same icon as the ability, so
-  there are 26 icons. The two Milestones (§6.3) add one each: 28 (2026-12-26).
+  there are 27 icons. The two Milestones (§6.3) add one each: 29 (2026-12-26).
 - **Favicon (2026-12-23):** a pixel flame, `public/favicon.svg`.
   Talents that upgrade an ability show that ability's symbol with a small badge in the corner
   (clock = cooldown, plus = damage, bolt = Overcharge, flame = Cauterize, shield = Fire Ward).
@@ -837,7 +844,7 @@ Each one ends with something you can play.
 4. **XP with boss-rush runs (2026-12-16):** runs are now a few minutes shorter, so they give less
    monster XP. Leveling per minute played is about the same, but per run it's slower. Retune
    the XP curve or boss XP after playtests?
-5. **Tree vs max level:** the tree holds 43 points, level 30 gives 39 (2026-12-26). Fine as is,
+5. **Tree vs max level:** the tree holds 44 points, level 30 gives 39 (2026-12-26). Fine as is,
    or should a maxed player own the whole tree?
 6. **Level 1 with 10 points (2026-12-17):** "barely winnable at level 1" (M5a) was tuned for a
    player with 0 points. With 10 points and the difficulty rebase, the first run needs a new
