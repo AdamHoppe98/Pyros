@@ -95,6 +95,8 @@ export const ART: readonly ArtEntry[] = [
       once('castHold', [6], 4),
       once('dash', [9, 10], 14),
       once('blast', [11, 12, 13], 12),
+      // 0.5 s: as long as the global cooldown, and his flames are biggest just before the meteor lands (0.6 s).
+      once('meteor', [14, 15, 16, 17, 18, 19], 12),
     ],
   },
   { key: textureKeys.monster('ghoul'), pixel: { art: S.GHOUL, pixelSize: 2 }, anims: [loop('walk', [0, 1], 5)] },

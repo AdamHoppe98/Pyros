@@ -142,11 +142,11 @@ Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`
 `mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
 
 ```
-npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/Hooded Fire Mage Throwing Sequence.png:3:fit:at=0-620,620-1341,1342-1867" "assets/source/mage-dash.png:2:at=0-746@338,746-1774@1225" "assets/source/mage-blast.png:3"
+npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/Hooded Fire Mage Throwing Sequence.png:3:fit:at=0-620,620-1341,1342-1867" "assets/source/mage-dash.png:2:at=0-746@338,746-1774@1225" "assets/source/mage-blast.png:3" "assets/source/Hooded Mage Casting Twin Flames.png:6:fit:black:rows=180-518:at=0-362@177,362-724@536,724-1086@896,1086-1448@1255,1448-1810@1614,1810-2172@1974"
 ```
 
 This is the command that built the current mage: the 2 standing frames of the first sheet,
-then the walk cycle, cast, dash and Blast Wave. The order matters.
+then the walk cycle, cast, dash, Blast Wave and Meteor. The order matters.
 - `:use=0-1` takes only frames 0 and 1 of a sheet.
 - `:fit` scales an upright sheet (walk, cast) so he's exactly as tall as when standing; image
   tools tend to draw each sheet at a slightly different size. Crouched sheets (dash, Blast Wave)
@@ -155,6 +155,8 @@ then the walk cycle, cast, dash and Blast Wave. The order matters.
   evenly spaced, or to leave something out. The throwing sheet has a fireball painted next to his
   last pose; it's cut off there, because the game throws a real one. `0-746@338` also says which
   column is his middle, for the dash.
+- `:black` makes a black background transparent. `:rows=180-518` (with `:at`) says where the top of his
+  head and the ground are, when embers fall below his feet.
 - `:flip` mirrors a sheet where he faces left. The tool lines all sheets up by his feet
 and keeps the scale of the first sheet, so he doesn't jump between animations. Animations you
 haven't made yet just show him standing.
@@ -569,7 +571,7 @@ To go back to the placeholder art, delete (or rename) the PNG.
 
 | File | Frames | Art size per frame | Shown in game at |
 |---|---|---|---|
-| `player` | 14: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave (fewer is fine) | 32 tall in 56 × 56 frames (use the command above) | 48 tall |
+| `player` | 20: 2 idle, 4 walk, 3 cast, 2 dash, 3 Blast Wave, 6 Meteor (fewer is fine) | 32 tall in 56 × 56 frames (use the command above) | 48 tall |
 | `monster-ghoul` | 2 | 16 × 16 | 32 × 32 |
 | `monster-imp` | 2 | 12 × 12 | 24 × 24 |
 | `monster-brute` | 2 | 24 × 24 | 48 × 48 |

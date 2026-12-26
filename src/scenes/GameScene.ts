@@ -1237,7 +1237,7 @@ export class GameScene extends Phaser.Scene {
     this.lastMeteorAt = now;
     this.lastCastAt = now;
     this.faceTowards(spot.x - this.player.x);
-    this.playAction('castQuick');
+    this.playAction('meteor');
     this.events.emit(GameEvent.MeteorCast);
     this.dropMeteor(spot, m.radiusPx, m.damage, 0);
 

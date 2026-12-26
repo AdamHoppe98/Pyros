@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Clean up AI-made sprite sheets for the game (docs/ART_PROMPTS.md):
 //
-//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip][:use=…][:at=…]> [ … ]
+//   npm run sprite -- <name> --size <pixels> [--frame <pixels>] <sheet.png:frames[:flip][:use=…][:at=…][:rows=…][:black]> [ … ]
 //
 // Each sheet holds <frames> frames side by side. Add `:flip` to mirror a sheet whose
 // character faces left (the game's art faces right), `:use=0-1` or `:use=0,2,3` to take
@@ -11,7 +11,9 @@
 // `:at=0-620,620-1341,1342-1867` gives each frame's own columns [start, end) in the image, for poses
 // that aren't evenly spaced (each is then lined up by its own feet), or to leave out something
 // painted next to him, such as a thrown fireball. `0-746@396` also says which column is his middle,
-// for a pose where the feet don't show it (a dash with a fire trail).
+// for a pose where the feet don't show it (a dash with a fire trail). With `:at`, `:rows=180-518`
+// gives the top of his head and his ground line [start, end), when embers fly above or below him.
+// `:black` makes a black background transparent, from the edges inward (dark parts inside him stay).
 //
 // - The first sheet sets the scale: its art is snapped to a grid <size> pixels tall.
 //   Image tools often draw later sheets at a different pixel size, so each sheet's own art
@@ -47,13 +49,14 @@ if (!name || sheetArgs.length === 0 || frame < size) {
 }
 
 const sheets = sheetArgs.map((arg) => {
-  const m = arg.match(/^(.*?):(\d+)((?::flip|:fit|:use=[\d,-]+|:at=[\d,@-]+)*)$/);
+  const m = arg.match(/^(.*?):(\d+)((?::flip|:fit|:use=[\d,-]+|:at=[\d,@-]+|:rows=\d+-\d+|:black)*)$/);
   if (!m) {
     console.error(`"${arg}": add the number of frames after a colon, e.g. "${arg}:6"`);
     process.exit(1);
   }
   const png = PNG.sync.read(fs.readFileSync(m[1]));
   const frames = Number(m[2]);
+  if (m[3].includes(':black')) clearBlack(png);
   const flipped = m[3].includes(':flip');
   if (flipped) mirrorFrames(png, frames);
   const useArg = m[3].match(/:use=([\d,-]+)/)?.[1];
@@ -63,11 +66,16 @@ const sheets = sheetArgs.map((arg) => {
     console.error(`"${arg}": :at needs ${frames} column ranges inside the image, and doesn't go with :flip or --center.`);
     process.exit(1);
   }
+  const rows = m[3].match(/:rows=(\d+)-(\d+)/)?.slice(1).map(Number);
+  if (rows && (!at || rows[0] >= rows[1] || rows[1] > png.height)) {
+    console.error(`"${arg}": :rows needs :at and a range of rows inside the image.`);
+    process.exit(1);
+  }
   if (use.some((f) => f >= frames)) {
     console.error(`"${arg}": :use asks for a frame past the last one (${frames - 1}).`);
     process.exit(1);
   }
-  return { file: m[1], frames, png, flipped, use, columns: at, fit: m[3].includes(':fit') };
+  return { file: m[1], frames, png, flipped, use, columns: at, rows, fit: m[3].includes(':fit') };
 });
 
 /** "0-1" → [0, 1]; "0,2,3" → [0, 2, 3]. */
@@ -76,6 +84,26 @@ function parseFrameList(text) {
     const [a, b] = part.split('-').map(Number);
     return b === undefined ? [a] : Array.from({ length: b - a + 1 }, (_, i) => a + i);
   });
+}
+
+/** Make a black background transparent: near-black pixels connected to the image's edge. His outline is a bit lighter. */
+function clearBlack({ width: W, height: H, data }) {
+  const seen = new Uint8Array(W * H);
+  const stack = [];
+  const visit = (x, y) => {
+    const p = y * W + x;
+    if (x < 0 || y < 0 || x >= W || y >= H || seen[p]) return;
+    if (Math.max(data[p * 4], data[p * 4 + 1], data[p * 4 + 2]) > 9) return;
+    seen[p] = 1;
+    stack.push(p);
+  };
+  for (let x = 0; x < W; x++) { visit(x, 0); visit(x, H - 1); }
+  for (let y = 0; y < H; y++) { visit(0, y); visit(W - 1, y); }
+  while (stack.length) {
+    const p = stack.pop(), x = p % W, y = (p - x) / W;
+    data[p * 4 + 3] = 0;
+    visit(x - 1, y); visit(x + 1, y); visit(x, y - 1); visit(x, y + 1);
+  }
 }
 
 /** Mirror every frame of a sheet left-to-right, in place. */
@@ -183,6 +211,7 @@ function analyseColumns(sheet, { W, H, data, at, solid }) {
     if (x1 < 0) { console.error(`${sheet.file}: no visible pixels in columns ${ranges[f].slice(0, 2).join('-')}.`); process.exit(1); }
     widest = Math.max(widest, x1 - x0 + 1);
   }
+  if (sheet.rows) [y0, y1] = [sheet.rows[0], sheet.rows[1] - 1];
   const footTop = y1 - Math.floor((y1 - y0 + 1) / 4);
   const feet = ranges.map(([a, b, middle]) => {
     if (middle !== undefined) return middle + 0.5;
