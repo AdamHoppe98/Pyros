@@ -7,7 +7,7 @@ export type TalentId =
   | 'quickFuse' | 'toughened' | 'flameGuard'
   | 'biggerBang' | 'blastWave' | 'hotterFlames'
   | 'twinFlame' | 'quickWave' | 'meteor'
-  | 'rapidFire' | 'wideWave' | 'burningSkin'
+  | 'rapidFire' | 'wideWave' | 'thickSkin'
   | 'overcharge' | 'ricochet' | 'scorchedEarth'
   | 'pyroblast' | 'backdraft' | 'hotFeet'
   | 'fireWard' | 'ignite' | 'twinOrbs'
@@ -57,8 +57,8 @@ export const TALENTS: readonly TalentDef[] = [
     description: `Auto-attack fires ${pct(T.rapidFireIntervalPerPoint)} faster per point.` },
   { id: 'wideWave', icon: 'wide-wave', name: 'Wide Wave', row: 3, col: 1, maxPoints: 3,
     description: `Blast Wave reaches +${T.wideWaveRadiusPerPoint} px per point.` },
-  { id: 'burningSkin', icon: 'burning-skin', name: 'Burning Skin', row: 3, col: 2, maxPoints: 3,
-    description: `Monsters touching you take ${T.burningSkinDamagePerPoint} damage per point, every ${T.burningSkinIntervalSeconds} s.` },
+  { id: 'thickSkin', icon: 'thick-skin', name: 'Thick Skin', row: 3, col: 2, maxPoints: 3,
+    description: `You take ${pct(T.thickSkinReductionPerPoint)} less damage per point, from everything.` },
 
   { id: 'overcharge', icon: 'overcharge', name: 'Overcharge', row: 4, col: 0, maxPoints: 1,
     description: `Great Fireball does ×${T.overchargeMultiplier} damage to the first enemy it hits.` },

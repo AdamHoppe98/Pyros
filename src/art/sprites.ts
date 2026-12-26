@@ -1122,7 +1122,7 @@ export const EMBER: PixelArt = {
 export const ICON_NAMES = [
   'flame-dash', 'great-fireball', 'pyroblast', 'blast-wave',
   'quick-fuse', 'toughened', 'flame-guard', 'bigger-bang', 'hotter-flames', 'twin-flame',
-  'cauterize', 'burning-skin', 'overcharge', 'quick-wave',
+  'cauterize', 'thick-skin', 'overcharge', 'quick-wave',
   'rapid-fire', 'wide-wave', 'scorched-earth', 'combustion', 'meteor-shower',
   'meteor', 'ricochet', 'twin-orbs', 'fire-ward', 'hot-feet',
   'warm-start', 'shield-potion', 'fire-totem', 'backdraft', 'ignite',
@@ -1321,19 +1321,19 @@ const GLYPH = {
     '.kdkfF',
     '.kkkkk',
   ]),
-  burningSkin: mirror([
-    '.F....',
-    'FF..kk',
-    'F..kdd',
-    '.Fkddd',
-    'FFkdde',
-    'F.kddd',
-    '.Fkddd',
-    'Fkdddd',
-    'Fkdddd',
-    'Fkdddd',
-    '.Fkddd',
-    'FFFFFF',
+  mage: mirror([
+    '......',
+    '....kk',
+    '...kdd',
+    '..kddd',
+    '..kdde',
+    '..kddd',
+    '..kddd',
+    '.kdddd',
+    '.kdddd',
+    '.kdddd',
+    '..kddd',
+    '......',
   ]),
 };
 
@@ -1348,7 +1348,7 @@ const BADGE = {
   inward: ['gk...kg', 'kgk.kgk', '.kgkgk.', '..kwk..', '.kgkgk.', 'kgk.kgk', 'gk...kg'],
   /** Three small falling rocks: Meteor Shower. */
   rocks: ['Fk.....', '.dd....', '.dd.Fk.', '.....dd', 'Fk...dd', '.dd....', '.dd....'],
-  /** A small shield: Fire Ward. */
+  /** A small shield: Fire Ward, Thick Skin. */
   shield: ['kkkkkkk', 'kgggggk', 'kgwwwgk', 'kgwwwgk', '.kgwgk.', '..kgk..', '...k...'],
 };
 
@@ -1373,7 +1373,7 @@ export const ICONS: Record<IconName, PixelArt> = {
   'hotter-flames': icon(GLYPH.flame, BADGE.plus),
   'twin-flame': icon(GLYPH.twinFlame),
   cauterize: icon(GLYPH.heart, BADGE.flame),
-  'burning-skin': icon(GLYPH.burningSkin),
+  'thick-skin': icon(GLYPH.mage, BADGE.shield),
   overcharge: icon(GLYPH.greatFireball, BADGE.bolt),
   'quick-wave': icon(GLYPH.blastWave, BADGE.clock),
   'rapid-fire': icon(GLYPH.flame, BADGE.clock),

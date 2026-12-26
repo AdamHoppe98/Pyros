@@ -98,7 +98,7 @@ describe('save data', () => {
     expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v8) }))).toEqual(sample);
     const late = { ...maxAllTalents(), twinOrbs: 0, combustion: 0, meteorShower: 0, ricochet: 0, cauterize: 1, steadyHands: 1 };
     const talents = loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify({ ...sample, version: 8, totalXp: 1e6, talents: late }) })).talents;
-    expect(talents).toMatchObject({ pyroblast: 1, fireWard: 1, burningSkin: 3 });
+    expect(talents).toMatchObject({ pyroblast: 1, fireWard: 1, thickSkin: 3 });
     expect(talents).not.toHaveProperty('cauterize');
     expect(talents).not.toHaveProperty('steadyHands');
   });
@@ -135,6 +135,13 @@ describe('save data', () => {
     // Meteor and Scorched Earth moved up, so they always stay; so does everything in a deep build.
     const { fireTotem: _, combustion: __, meteorShower: ___, ...deep } = maxAllTalents(); // 39 points, all level 30 gives
     expect(load(deep)).toEqual(deep);
+  });
+
+  it('upgrades a version 13 save: points in Burning Skin move to Thick Skin, the rest is kept', () => {
+    const talents = { quickFuse: 3, toughened: 3, flameGuard: 3, blastWave: 1 };
+    const v13 = { ...sample, version: 13, totalXp: 1e6, talents: { ...talents, burningSkin: 2 } };
+    expect(loadSave(memoryStore({ [SAVE_KEY]: JSON.stringify(v13) })).talents).toEqual({ ...talents, thickSkin: 2 });
+    expect(loadTestTalents(memoryStore({ [TEST_TALENTS_KEY]: JSON.stringify(v13.talents) }))).toEqual({ ...talents, thickSkin: 2 });
   });
 
   it('refunds only what a removed talent held open in a version 8 build', () => {

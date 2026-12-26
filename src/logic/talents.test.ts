@@ -174,18 +174,18 @@ describe('talentEffects', () => {
     expect(e.blastWave).toBe(false);
     expect(e.quickWave).toBe(false);
     expect(e.twinFlame).toBe(false);
-    expect(e.burningSkinDamage).toBe(0);
+    expect(e.damageTakenMult).toBe(1);
     expect(e.dashShield).toBe(0);
   });
 
   it('applies per-point values', () => {
-    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, burningSkin: 3 });
+    const e = talentEffects({ quickFuse: 3, toughened: 2, flameGuard: 1, biggerBang: 2, hotterFlames: 3, thickSkin: 3 });
     expect(e.greatFireballCooldownSeconds).toBe(7);
     expect(e.maxHp).toBe(120);
     expect(e.dashShield).toBe(2);
     expect(e.greatFireballDamageMult).toBeCloseTo(1.2);
     expect(e.autoAttackDamageMult).toBeCloseTo(1.3);
-    expect(e.burningSkinDamage).toBe(48);
+    expect(e.damageTakenMult).toBeCloseTo(0.85); // Thick Skin: 5% less per point (user, 2026-12-26)
   });
 
   it('Cauterize and Steady Hands are not in the tree: Cauterize is built in (user, 2026-12-23)', () => {

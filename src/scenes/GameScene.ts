@@ -146,8 +146,6 @@ export class GameScene extends Phaser.Scene {
   private lastBlastWaveAt = 0;
   /** The rings of fire spreading now. */
   private waves: Wave[] = [];
-  /** When Burning Skin last hurt each monster or boss. */
-  private burnedAt = new WeakMap<object, number>();
   /** When each monster or boss last attacked you by touch (ms): every enemy has its own cooldown. */
   private touchedAt = new WeakMap<object, number>();
   /** Burning ground (Scorched Earth, Meteor), and when each enemy last burned. */
@@ -217,7 +215,6 @@ export class GameScene extends Phaser.Scene {
     this.actionUntil = 0;
     this.lastBlastWaveAt = -Infinity;
     this.waves = [];
-    this.burnedAt = new WeakMap();
     this.touchedAt = new WeakMap();
     this.ground = [];
     this.groundBurnedAt = new WeakMap();
@@ -311,12 +308,10 @@ export class GameScene extends Phaser.Scene {
       this.orbHit(b as Boss, (g as Projectile).hitDamage());
     });
     this.physics.add.overlap(this.player, this.monsters, (_p, m) => {
-      this.burn(m as Monster);
       if ((m as Monster).contactDamage > 0) this.touchAttack(m as Monster, (m as Monster).contactDamage);
     });
     this.physics.add.overlap(this.player, this.bosses, (_p, b) => {
       const boss = b as Boss;
-      this.burn(boss);
       if (!boss.isCharging()) this.touchAttack(boss, boss.def.contactDamage);
       // A charge lands even right after this boss touched you, but only once.
       else if (!boss.chargeHasHit) boss.chargeHasHit = this.touchAttack(boss, TUNING.bossAttacks.chargeDamage, { ignoreCooldown: true });
@@ -494,7 +489,7 @@ export class GameScene extends Phaser.Scene {
   /** Every hit lands, also during a dash, unless you're warded (Fire Ward). There is no shared invulnerability window. */
   private damagePlayer(amount: number): void {
     if (this.ended || this.isWarded()) return;
-    this.vitals = applyDamage(this.vitals, amount);
+    this.vitals = applyDamage(this.vitals, amount * this.talents.damageTakenMult); // Thick Skin
     this.events.emit(GameEvent.PlayerHit);
     this.cameras.main.shake(80, 0.004);
     this.flash(this.player, 0xff4040, 100);
@@ -1479,16 +1474,6 @@ export class GameScene extends Phaser.Scene {
     }
     ring.destroy();
     return false;
-  }
-
-  /** Burning Skin: whatever touches you burns, at most once per interval per enemy. */
-  private burn(enemy: Monster | Boss): void {
-    const damage = this.talents.burningSkinDamage;
-    if (damage <= 0 || !enemy.active) return;
-    const now = this.time.now;
-    if (now - (this.burnedAt.get(enemy) ?? -Infinity) < TUNING.talents.burningSkinIntervalSeconds * 1000) return;
-    this.burnedAt.set(enemy, now);
-    this.damageEnemy(enemy, damage);
   }
 
   /**

@@ -469,7 +469,7 @@ talents added in this rework, all of them [P] except Pyroblast, which the user s
 | 1 | **Quick Fuse** (3): Great Fireball cooldown −1 s per point (10 → 7 s) | **Toughened** (3): +10 max HP per point | **Flame Guard** (3): each dash gives +2 shield per point (was 10, too strong; changed 2026-12-15) |
 | 2 | **Bigger Bang** (3): Great Fireball +10% damage per point | **Blast Wave** (1): new ability on **F** (moved up from row 4) | **Hotter Flames** (3): auto-attack +10% damage per point |
 | 3 | **Twin Flame** (1): auto-attack fires a second shot at a *different* enemy | **Quick Wave** (1): each enemy Blast Wave hits takes 1 s off its cooldown, up to 10 s (moved up from row 5) | **Meteor** *new* (1): new ability on **R**, a meteor on the thickest crowd (moved up from row 8, 2026-12-22, then from row 6, user, 2026-12-26) |
-| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Burning Skin** (3): monsters touching you take 16 damage per point |
+| 4 | **Rapid Fire** *new* (3): auto-attack fires 8% faster per point | **Wide Wave** *new* (3): Blast Wave reaches +20 px per point (180 → 240 px) | **Thick Skin** (3, user, 2026-12-26; replaced Burning Skin, which burned monsters touching you): you take 5% less damage per point |
 | 5 | **Overcharge** (1): Great Fireball does +100% damage to the first enemy it hits | **Ricochet** *new* (3): a fireball that kills bounces on, 1 bounce per point (moved up from row 6, 2026-12-22) | **Scorched Earth** (1, user, 2026-12-22): the dash, Blast Wave and Pyroblast leave burning ground (moved up from row 6, user, 2026-12-26) |
 | 6 | **Pyroblast** *new* (1): new ability on **E**, a huge fireball with a 1 s cast | **Backdraft** (1, needs Blast Wave, user, 2026-12-26): Blast Wave sucks monsters and bosses to its middle for 2 s (moved down from row 5, user, 2026-12-26) | **Hot Feet** (1, user, 2026-12-23; first tried as Long Dash, a 50% longer dash): each time a monster or boss hits you **by touch** (a boss charge too), the dash cooldown drops by 0.5 s [P]. Shots, spells and explosions don't count; touch during a dash does (moved down from row 3, user, 2026-12-26) |
 | 7 | **Fire Ward** (1, needs Pyroblast): nothing hurts you while you cast Pyroblast, not even a charge (user, 2026-12-20; moved up from row 8, 2026-12-23) | **Ignite** (1, user, 2026-12-26): Great Fireball and Pyroblast burn what they hit for 40% of their damage over 10 s | **Twin Orbs** *new* (1): Q throws two Great Fireballs |
@@ -516,8 +516,9 @@ and Chain Blast. Their E key goes to Pyroblast.
   2026-12-16 nerf, when a Blast Wave into a crowd healed for every kill). This is the only
   healing outside chests.
 - **Wide Wave:** Blast Wave's reach +20 px per point; the ring takes the same 0.4 s to get there [P].
-- **Burning Skin:** a monster touching you takes 16 damage per point, at most once every
-  **0.5 s [P]** per monster. 1 point kills an imp on contact; bosses take it too.
+- **Thick Skin** (user, 2026-12-26; replaced Burning Skin): every hit on you does **5% less damage per
+  point** (15% at 3 points), whatever it comes from: touch, shots, explosions and boss attacks [P].
+  It works before the shield, so the shield lasts longer too [P].
 - **Flame Guard:** shield from the dash follows the normal shield cap (below).
 
 - **Burning ground** (shared by Scorched Earth and Meteor): patches of
@@ -737,6 +738,8 @@ difficulty screen itself, not in the start menu or on the results screen (user's
   letter if V is already bound. Talents need no migration: the new ones only fill empty slots.
 - **Version 13 (swaps, 2026-12-26):** Scorched Earth swapped places with Backdraft, and Meteor with Hot Feet.
   Only talents whose row isn't open any more are refunded; the rest of the build is kept (test builds too).
+- **Version 14 (Thick Skin, 2026-12-26):** points in Burning Skin move to Thick Skin, which took its place
+  (test builds too).
 - Key bindings read from a save are checked: unknown actions or keys, duplicates or a missing
   action reset the bindings to the defaults (the rest of the save is kept).
 - Talents read from a save are checked: unknown talents are dropped, and if the points don't fit the level or leave a locked row with points, the talents are cleared (XP is kept).

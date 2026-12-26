@@ -142,7 +142,8 @@ export interface TalentEffects {
   ignite: boolean;
   /** Blast Wave sucks enemies to where it was cast. */
   backdraft: boolean;
-  burningSkinDamage: number;
+  /** Thick Skin: every hit on you is multiplied by this. */
+  damageTakenMult: number;
   /** Immune to all damage while casting Pyroblast. */
   fireWard: boolean;
 }
@@ -174,7 +175,7 @@ export function talentEffects(points: TalentPoints): TalentEffects {
     fireTotem: p('fireTotem') > 0,
     ignite: p('ignite') > 0,
     backdraft: p('backdraft') > 0,
-    burningSkinDamage: t.burningSkinDamagePerPoint * p('burningSkin'),
+    damageTakenMult: 1 - t.thickSkinReductionPerPoint * p('thickSkin'),
     fireWard: p('fireWard') > 0,
   };
 }

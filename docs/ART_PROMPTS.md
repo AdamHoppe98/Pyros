@@ -530,7 +530,7 @@ Now we make ICONS for the abilities and talents of the fire mage. Rules for ever
 | `icon-hot-feet` | Hot Feet (touch hits shorten the dash cooldown) | The Flame Dash arrow with a white clock badge. |
 | `icon-warm-start` | Warm Start (level 10 Milestone: start with shield) | The light-blue kite shield with a small flame badge. |
 | `icon-shield-potion` | Shield Potion (C, level 20 Milestone) | A round glass flask with a cork, half full of glowing light-blue liquid (#7fd8ff). |
-| `icon-burning-skin` | Burning Skin (monsters touching you burn) | The mage's hooded silhouette (dark grey-brown robe, two glowing yellow eyes) with small orange flames all around its outline. |
+| `icon-thick-skin` | Thick Skin (you take less damage) | The mage's hooded silhouette (dark grey-brown robe, two glowing yellow eyes) with a small gold shield badge. |
 
 ---
 

@@ -22,9 +22,10 @@ import { keepOpenTalents, sanitizeTalents, TREE_POINTS, type TalentPoints } from
 // v11: + the `shieldPotion` key (C, or the first free letter)
 // v12: + the `fireTotem` key (V, or the first free letter)
 // v13: Scorched Earth swaps places with Backdraft, and Meteor with Hot Feet; talents no longer open are refunded
+// v14: Burning Skin becomes Thick Skin, in the same place
 
 export const SAVE_KEY = 'pyros.save';
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export interface SaveData {
   version: number;
@@ -67,7 +68,7 @@ export function loadSave(store: KeyValueStore): SaveData {
     const difficulty = version >= 2 && isDifficultySettings(d.difficulty) ? d.difficulty : { ...NORMAL_DIFFICULTY };
     // v6 reshaped the tree, so older builds are refunded.
     const level = levelInfo(d.totalXp).level;
-    const talents = version < 6 ? {} : version <= 12 ? keepOpenTalents(upgradeTalents(d.talents), level) : sanitizeTalents(d.talents, level);
+    const talents = version < 6 ? {} : version <= 13 ? keepOpenTalents(upgradeTalents(d.talents), level) : sanitizeTalents(d.talents, level);
     const unlockedMap = version >= 4 ? validMap(d.unlockedMap) : 0;
     const selectedMap = version >= 4 ? Math.min(unlockedMap, validMap(d.selectedMap)) : 0;
     let rawKeys = version >= 5 ? d.keys : undefined;
@@ -106,14 +107,14 @@ export function mergeBurningGround(talents: unknown): unknown {
 
 /** Old talents by the names that replaced them. Builds without old names come out unchanged. */
 function upgradeTalents(talents: unknown): unknown {
-  return renameLongDash(mergeBurningGround(talents));
+  return renameTalent(renameTalent(mergeBurningGround(talents), 'longDash', 'hotFeet'), 'burningSkin', 'thickSkin');
 }
 
-/** v9 → v10: a point in Long Dash becomes one in Hot Feet, which replaced it. */
-function renameLongDash(talents: unknown): unknown {
+/** Points in a talent go to the one that replaced it in the same place. */
+function renameTalent(talents: unknown, from: string, to: string): unknown {
   if (typeof talents !== 'object' || talents === null) return talents;
-  const { longDash, ...rest } = talents as Record<string, unknown>;
-  return longDash === undefined ? talents : { ...rest, hotFeet: longDash };
+  const { [from]: points, ...rest } = talents as Record<string, unknown>;
+  return points === undefined ? talents : { ...rest, [to]: points };
 }
 
 /** v5 → v6: Fireblast's key goes to Pyroblast, which took its place on E. */

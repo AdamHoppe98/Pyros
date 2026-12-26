@@ -180,8 +180,8 @@ export const TUNING = {
     hotFeetSecondsPerHit: 0.5,
     biggerBangDamagePerPoint: 0.1,
     hotterFlamesDamagePerPoint: 0.1,
-    burningSkinDamagePerPoint: 16,
-    burningSkinIntervalSeconds: 0.5,
+    /** Thick Skin: every hit on you does this share less per point (user, 2026-12-26). */
+    thickSkinReductionPerPoint: 0.05,
     overchargeMultiplier: 2,
     /** Rapid Fire: the auto-attack interval shrinks this share per point. */
     rapidFireIntervalPerPoint: 0.08,
