@@ -142,7 +142,7 @@ Save the three images in `assets/source/` (e.g. `mage-cast.png`, `mage-dash.png`
 `mage-blast.png`) and run this to combine them with the first sheet into the game's mage:
 
 ```
-npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/Hooded Fire Mage Throwing Sequence.png:3:fit:at=0-620,620-1341,1342-1867" "assets/source/mage-dash.png:2:at=0-746@338,746-1774@1225" "assets/source/mage-blast.png:3" "assets/source/Hooded Mage Casting Twin Flames.png:6:fit:black:rows=180-518:at=0-362@177,362-724@536,724-1086@896,1086-1448@1255,1448-1810@1614,1810-2172@1974"
+npm run sprite -- player --size 32 --frame 56 "assets/source/Hooded Mage Flame Animation Spritesheet.png:6:use=0-1" "assets/source/Hooded Fire Mage Walk Cycle.png:4:fit" "assets/source/Hooded Fire Mage Throwing Sequence.png:3:fit:at=0-620,620-1341,1342-1867" "assets/source/mage-dash.png:2:at=0-746@338,746-1774@1225" "assets/source/mage-blast.png:3" "assets/source/Hooded Mage’s Flamecasting Sprite Sheet.png:6:use=0-4:fit:black:rows=180-510:at=0-374@183,374-733@539,733-1091@897,1091-1452@1260,1452-1808@1620,1808-2172@1983" "assets/source/Hooded Mage’s Flamecasting Sprite Sheet.png:6:use=5:fit:black:rows=184-514:at=0-374@183,374-733@539,733-1091@897,1091-1452@1260,1452-1808@1620,1808-2172@1983"
 ```
 
 This is the command that built the current mage: the 2 standing frames of the first sheet,
@@ -155,8 +155,9 @@ then the walk cycle, cast, dash, Blast Wave and Meteor. The order matters.
   evenly spaced, or to leave something out. The throwing sheet has a fireball painted next to his
   last pose; it's cut off there, because the game throws a real one. `0-746@338` also says which
   column is his middle, for the dash.
-- `:black` makes a black background transparent. `:rows=180-518` (with `:at`) says where the top of his
-  head and the ground are, when embers fall below his feet.
+- `:black` makes a black background transparent. `:rows=180-510` (with `:at`) says where the top of his
+  head and the ground are, when embers fall below his feet. Meteor's last frame is listed on its own
+  because it's drawn a little lower; without that his eyes are lost.
 - `:flip` mirrors a sheet where he faces left. The tool lines all sheets up by his feet
 and keeps the scale of the first sheet, so he doesn't jump between animations. Animations you
 haven't made yet just show him standing.
