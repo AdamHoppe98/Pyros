@@ -94,7 +94,8 @@ export const ART: readonly ArtEntry[] = [
       // Pyroblast's cast: hold the wind-up until the throw (castQuick).
       once('castHold', [6], 4),
       once('dash', [9, 10], 14),
-      once('blast', [11, 12, 13], 12),
+      // Starts with Meteor's raised hands. The burst (13) shows at 0.25 s, when the ring comes out (blastWaveReleaseSeconds).
+      once('blast', [14, 15, 11, 12, 13], 16),
       // 0.5 s: as long as the global cooldown, and his flames are biggest just before the meteor lands (0.6 s).
       once('meteor', [14, 15, 16, 17, 18, 19], 12),
     ],

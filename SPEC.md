@@ -402,7 +402,8 @@ with its three bosses, is mostly a matter of picking from the kit in `src/config
 - **Mage animation frames** (one sheet, `assets/sprites/player.png`, square frames side by side):
   0–1 idle, 2–5 walk, 6–8 cast (wind up, sweep, throw), 9–10 dash (lean, dash), 11–13 Blast
   Wave (hands down, fire at the feet, burst), 14–19 Meteor (hands to the sky, then pulled down as
-  they catch fire; user's art, 2026-12-26). A sheet with fewer frames still works: missing
+  they catch fire; user's art, 2026-12-26). Blast Wave starts with Meteor's first two frames (hands
+  raised), then 11–13 (user, 2026-12-26). A sheet with fewer frames still works: missing
   animations show the idle frame.
 - **Healing:** no built-in regen. HP only comes back from **chests** and from **Cauterize**, which is built in (heal on every kill, 50 HP on a boss kill, §6.2).
 - **Pause:** Esc (fixed, not rebindable).
